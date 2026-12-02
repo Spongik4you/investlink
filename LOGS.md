@@ -5,6 +5,20 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-02 · Git: unificare istoric cu GitHub (`Spongik4you/investlink`)
+
+**Problemă:** repo-ul local avea 2 commit-uri fără strămoș comun cu `origin/main` (28 de commit-uri), iar pe GitHub proiectul e în subfolderul `investlink/`.
+
+**Ce s-a făcut:** am făcut un singur commit (`5eb1125`) peste `origin/main` (`666ea08`) al cărui conținut e identic cu codul local. Proiectul se mută din `investlink/` în rădăcină. Istoricul local vechi e păstrat în ramura `backup-local-main`.
+
+**Starea:** push reușit, `666ea08..5eb1125  main -> main`. `main` local urmărește acum `origin/main`.
+
+**Autentificare:** pe mașina asta `gh` era un alias din `~/.bashrc` (`alias gh='web https://github.com'`), de aceea `gh auth login` nu rula. Se folosește `command gh auth login`. Login-ul se face o singură dată și nu trebuie întrerupt cu Ctrl+C. Acum e logat contul `Spongik4you` (HTTPS, keyring).
+
+**Observații:** dacă ai deploy (Vercel etc.) cu Root Directory = `investlink`, trebuie schimbat în rădăcină după push. `.env` nu e în commit.
+
+---
+
 ## 2026-12-02 · Fix: `PrismaClientInitializationError` pe Home (Can't reach database server)
 
 **Simptom:** pe pagina principală, `getPlatformStats()` (`investorProfile.count()`) arunca „Can't reach database server at …neon.tech:5432”.
