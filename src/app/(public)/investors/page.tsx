@@ -54,7 +54,7 @@ export default function InvestorsPage() {
   return (
     <>
       <section className="bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-14">
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-14 text-center">
           <div className="inline-block rounded-full border border-blue-100 bg-blue-50 px-4 py-1 text-xs font-semibold text-blue-700">
             For Investors
           </div>

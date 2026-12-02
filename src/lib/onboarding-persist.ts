@@ -193,14 +193,14 @@ export function buildStartupProfileData(
 
   return {
     companyName: cleanString(s1.companyName),
-    legalEntityType: cleanString(s1.legalEntityType),
+    legalEntityType: cleanString(s1.legalEntityType ?? s1.legalType),
     country: cleanString(s1.country),
     city: cleanString(s1.city),
     website: cleanString(s1.website),
     linkedinUrl: cleanString(s1.linkedIn),
 
     oneLiner: cleanString(s1.oneLiner),
-    shortPitch: cleanString(s1.shortPitch ?? s1.pitch),
+    shortPitch: cleanString(s1.shortPitch ?? s1.pitch ?? s1.description),
     problem: cleanString(s1.problem),
     solution: cleanString(s1.solution),
 
@@ -214,7 +214,7 @@ export function buildStartupProfileData(
     ],
     companyStage: cleanString(s2.companyStage ?? s2.stage),
     fundingStage: cleanString(s2.fundingStage ?? s2.stageOther),
-    foundedYear: cleanInt(s1.foundedYear),
+    foundedYear: cleanInt(s1.foundedYear ?? s1.yearFounded),
 
     fundraisingGoalUsd: fundraisingParsed.max ?? fundraisingParsed.min,
     minCheckUsd: checkParsed.min,

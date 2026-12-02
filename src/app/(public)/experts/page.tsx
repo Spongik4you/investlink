@@ -76,7 +76,7 @@ export default async function ExpertsPage() {
   return (
     <>
       <section className="bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-14">
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-14 text-center">
           <div className="inline-block rounded-full border border-violet-100 bg-violet-50 px-4 py-1 text-xs font-semibold text-violet-700">
             For Experts
           </div>
