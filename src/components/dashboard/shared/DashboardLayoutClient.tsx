@@ -6,6 +6,7 @@ import { Search, TrendingUp, type LucideIcon } from "lucide-react";
 
 import { NotificationBell } from "./NotificationBell";
 import { AccountMenu } from "./AccountMenu";
+import { UnreadMessagesBadge } from "./messages/UnreadMessagesBadge";
 import type { ReactNode } from "react";
 
 export type DashboardNavData = {
@@ -108,6 +109,7 @@ export function DashboardLayoutClient<TPageKey extends string>({
         >
           <Icon className="h-4 w-4" />
           <span>{item.label}</span>
+          {item.key === "messages" && <UnreadMessagesBadge />}
         </Link>
       );
     });

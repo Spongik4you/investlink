@@ -7,6 +7,8 @@ export type StartupInvestmentInterestItem = {
   createdAt: string;
   respondedAt: string | null;
   investor: {
+    /** Pentru „Message" (doar când interesul e ACCEPTED). */
+    userId: string;
     name: string;
     title: string | null;
     investorType: string | null;
@@ -49,6 +51,7 @@ export async function getStartupInvestmentInterests(
       respondedAt: true,
       investorProfile: {
         select: {
+          userId: true,
           firstName: true,
           lastName: true,
           professionalTitle: true,
@@ -68,6 +71,7 @@ export async function getStartupInvestmentInterests(
     createdAt: i.createdAt.toISOString(),
     respondedAt: i.respondedAt?.toISOString() ?? null,
     investor: {
+      userId: i.investorProfile.userId,
       name: nameFrom(i.investorProfile.firstName, i.investorProfile.lastName),
       title: i.investorProfile.professionalTitle,
       investorType: i.investorProfile.investorType,

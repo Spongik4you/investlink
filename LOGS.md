@@ -5,6 +5,72 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-07 · Mesagerie — faza 1 implementată
+
+**Ce s-a făcut:** mesageria de bază, după `docs/messenger-plan.md`.
+
+- **Baza de date:** modelele `Conversation`, `ConversationParticipant`, `Message` și enumurile `ConversationType` și `MessageKind`. Migrarea `20261207120000_add_messaging` (doar adaugă tabele) e aplicată cu `migrate deploy`, fără reset.
+- **Membrii se actualizează automat**, în aceeași tranzacție cu acțiunea:
+  - invitație/aplicație acceptată → expertul intră în General + Experts;
+  - colaborare încheiată → expertul iese din ambele canale, dacă nu mai are altă colaborare vie cu startup-ul;
+  - interes acceptat → investitorul intră în General și se deschide conversația privată cu fondatorul;
+  - la fiecare intrare/ieșire apare un mesaj automat în canal.
+- **Reguli pentru conversațiile private**, verificate la fiecare mesaj:
+  - permise: fondator ↔ expert, fondator ↔ investitor, expert ↔ expert din același startup;
+  - interzise: expert ↔ investitor;
+  - după finalul colaborării, conversația devine doar citire.
+- **API:** `GET /api/conversations`, `GET|POST /api/conversations/[id]/messages` (paginare `before`, polling `after`), `POST /api/conversations/[id]/read`, `POST /api/conversations/direct`, `GET /api/conversations/unread-count`. Mesaj de max 4000 de caractere; limită de 30 de mesaje pe minut.
+- **Interfața:** pagina Messages pentru startup, expert și investitor:
+  - lista conversațiilor, grupate pe startup + secțiunea „Direct messages”;
+  - firul de mesaje, cu zile, grupare pe expeditor și mesaje automate;
+  - lista de membri, cu buton de mesaj privat unde e permis;
+  - bara „doar citire”;
+  - polling la 4 s în conversația deschisă și la 30 s pentru listă și badge; se oprește când tab-ul e ascuns.
+- **Meniu:** intrarea „Messages” e nouă la startup și investitor, iar la expert a înlocuit „coming soon”. Lângă ea apare un badge cu numărul de necitite.
+- **Butoane „Message”** pe: colaborările active (startup ↔ expert), portofoliul expertului, interesele acceptate (ambele părți).
+- **Backfill:** `npm run db:backfill-conversations` creează canalele pentru relațiile existente; e idempotent. Rulat o dată → 8 conversații, 18 participanți.
+- `src/lib/prisma.ts`: timeout-ul tranzacțiilor e mărit la 20 s, din cauza latenței către Neon.
+
+**Fișiere noi:**
+- `src/lib/messaging/` (`db`, `names`, `access`, `membership`, `server`, `types`);
+- `src/app/api/conversations/**`;
+- `src/components/dashboard/shared/messages/**`;
+- `src/app/dashboard/{startup,expert,investor}/messages/page.tsx`;
+- `prisma/backfill-conversations.ts`;
+- migrarea.
+
+**Fișiere modificate:**
+- `prisma/schema.prisma`, `src/lib/prisma.ts`, `package.json`;
+- cele 3 rute API de accept/final;
+- configurațiile meniului și `DashboardLayoutClient.tsx`;
+- 4 loadere (`get-startup-collaborations`, `get-expert-collaborations`, `get-startup-investment-interests`, `get-investor-received-interests`) și 4 carduri.
+
+**Testat:**
+- `tsc` și `eslint` trec; au rămas doar 3 avertismente, care existau dinainte.
+- API cu conturile seed: trimitere și listare; necitite corecte; investitorul primește 404 pe canalul Experts; expert → investitor privat dă 403; un startup străin primește 404; polling cu `after`; marcare ca citit; mesaj gol → 400; fără login → 401.
+- Final de colaborare și reintrare: testate într-o tranzacție anulată. Expertul iese din canale, conversația privată devine doar citire, apar mesajele automate; la reintrare redevine membru.
+- În browser (expert Ana): lista, firul, trimiterea cu Enter, lista de membri, badge-ul; fără erori în consolă.
+
+**Observații:**
+- În conversațiile Plativo au rămas mesajele de test (conțin „TEST”).
+- Pe mobil, meniul lateral al dashboard-ului are lățime fixă și strivește conținutul. Problema exista dinainte, pe toate paginile dashboard-ului.
+- `next dev` trebuie repornit după `prisma generate`, altfel modelele noi lipsesc (eroare 500).
+
+---
+
+## 2026-12-07 · Plan: mesageria platformei (fără cod)
+
+**Ce s-a făcut:** am scris planul concret al mesageriei în `docs/messenger-plan.md`, după deciziile discutate:
+- **Canale per startup:** General (fondator + experți + investitori) și Experți (fondator + experți).
+- **Conversații private:** fondator ↔ expert, fondator ↔ investitor (deschisă automat când se acceptă interesul), expert ↔ expert din același startup. **Fără** expert ↔ investitor.
+- **La final de colaborare:** expertul iese din canalele de grup, iar conversațiile private devin doar citire. Nimic nu se șterge.
+- **Tehnic:** polling la început, timp real mai târziu; un badge de necitite, nu o notificare pentru fiecare mesaj.
+- **Implementare în 4 faze;** faza 1 = schema, sincronizarea automată a membrilor, API-ul, pagina de mesaje pentru cele 3 roluri.
+
+**Fișiere:** nou `docs/messenger-plan.md`. Nicio schimbare de cod.
+
+---
+
 ## 2026-12-02 · Git: unificare istoric cu GitHub (`Spongik4you/investlink`)
 
 **Problemă:** repo-ul local avea 2 commit-uri fără strămoș comun cu `origin/main` (28 de commit-uri), iar pe GitHub proiectul e în subfolderul `investlink/`.

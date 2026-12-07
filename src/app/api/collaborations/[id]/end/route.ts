@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentStartupProfile } from "@/lib/dashboard/get-current-startup";
 import { getCurrentExpertProfile } from "@/lib/dashboard/get-current-expert";
 import { notifyCollaborationEnded } from "@/lib/notifications/notify";
+import { onExpertCollaborationEnded } from "@/lib/messaging/membership";
 
 const endSchema = z.object({
   outcome: z.enum(["completed", "cancelled"]),
@@ -109,10 +110,16 @@ export async function PATCH(
         endedAt: new Date(),
         ...ratingFields,
       },
-      select: { id: true, status: true },
+      select: { id: true, status: true, startupProfileId: true, expertProfileId: true },
     });
 
     await notifyCollaborationEnded(tx, collaboration.id);
+
+    // Mesagerie: expertul iese din canalele de grup dacă nu mai are altă
+    // colaborare vie cu acest startup. Conversațiile private devin doar citire.
+    if (result.expertProfileId) {
+      await onExpertCollaborationEnded(tx, result.startupProfileId, result.expertProfileId);
+    }
 
     return result;
   });

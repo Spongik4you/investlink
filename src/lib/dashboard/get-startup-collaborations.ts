@@ -11,6 +11,8 @@ export type StartupCollaborationItem = {
   startedAt: string | null;
   /** true dacă expertul e pe platformă (are profil), false dacă e extern/manual */
   onPlatform: boolean;
+  /** userId-ul expertului — pentru „Message". null la experți externi. */
+  expertUserId: string | null;
 };
 
 export type StartupSentInvitationItem = {
@@ -69,7 +71,7 @@ export async function getStartupCollaborations(
         startedAt: true,
         expertProfileId: true,
         expertProfile: {
-          select: { firstName: true, lastName: true },
+          select: { firstName: true, lastName: true, userId: true },
         },
       },
     }),
@@ -103,6 +105,7 @@ export async function getStartupCollaborations(
     hourlyRateUsd: c.hourlyRate ? Number(c.hourlyRate) : null,
     startedAt: c.startedAt?.toISOString() ?? null,
     onPlatform: c.expertProfileId != null,
+    expertUserId: c.expertProfile?.userId ?? null,
   }));
 
   const sentInvitations: StartupSentInvitationItem[] = invitations.map(

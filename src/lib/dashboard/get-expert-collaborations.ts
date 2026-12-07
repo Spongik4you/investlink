@@ -10,6 +10,8 @@ export type ExpertCollaborationItem = {
   endedAt: string | null;
   /** nota pe care ACEST expert a dat-o startup-ului (dacă a terminat el) */
   myRating: number | null;
+  /** userId-ul fondatorului — pentru „Message". */
+  startupUserId: string;
 };
 
 export type ExpertCollaborationsData = {
@@ -41,7 +43,7 @@ export async function getExpertCollaborations(
       endedAt: true,
       expertRating: true,
       startupProfile: {
-        select: { companyName: true },
+        select: { companyName: true, userId: true },
       },
     },
   });
@@ -55,6 +57,7 @@ export async function getExpertCollaborations(
     startedAt: c.startedAt?.toISOString() ?? null,
     endedAt: c.endedAt?.toISOString() ?? null,
     myRating: c.expertRating,
+    startupUserId: c.startupProfile.userId,
   }));
 
   const isLive = (s: string) =>

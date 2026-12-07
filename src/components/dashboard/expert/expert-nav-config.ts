@@ -50,7 +50,7 @@ export const EXPERT_PAGE_META: Record<
   },
   messages: {
     title: "Messages",
-    subtitle: "Conversations with startups and investors.",
+    subtitle: "Conversations with your startup teams.",
   },
   payments: {
     title: "Payments",

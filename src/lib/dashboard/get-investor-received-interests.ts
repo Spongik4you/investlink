@@ -7,6 +7,8 @@ export type InvestorReceivedInterestItem = {
   createdAt: string;
   respondedAt: string | null;
   startup: {
+    /** userId-ul fondatorului — pentru „Message" (doar când e ACCEPTED). */
+    userId: string;
     companyName: string;
     oneLiner: string | null;
     location: string | null;
@@ -45,6 +47,7 @@ export async function getInvestorReceivedInterests(
       respondedAt: true,
       startupProfile: {
         select: {
+          userId: true,
           companyName: true,
           oneLiner: true,
           country: true,
@@ -63,6 +66,7 @@ export async function getInvestorReceivedInterests(
     createdAt: i.createdAt.toISOString(),
     respondedAt: i.respondedAt?.toISOString() ?? null,
     startup: {
+      userId: i.startupProfile.userId,
       companyName: i.startupProfile.companyName ?? "Unnamed startup",
       oneLiner: i.startupProfile.oneLiner,
       location: locationOf(i.startupProfile.country, i.startupProfile.city),

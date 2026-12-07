@@ -1,6 +1,7 @@
 import { Briefcase } from "lucide-react";
 import type { ExpertCollaborationsData } from "@/lib/dashboard/get-expert-collaborations";
 import { EndCollaborationButton } from "@/components/dashboard/shared/EndCollaborationButton";
+import { MessageButton } from "@/components/dashboard/shared/messages/MessageButton";
 
 const STATUS_BADGE: Record<string, string> = {
   ACTIVE: "bg-green-50 text-green-600",
@@ -94,7 +95,8 @@ export function ExpertPortfolioSection({
                   )}
                 </div>
 
-                <div className="mt-auto flex justify-end border-t border-[#F1F3F5] pt-[14px]">
+                <div className="mt-auto flex items-center justify-end gap-2 border-t border-[#F1F3F5] pt-[14px]">
+                  <MessageButton otherUserId={c.startupUserId} label="Message founder" />
                   <EndCollaborationButton
                     collaborationId={c.id}
                     counterpartLabel="startup"

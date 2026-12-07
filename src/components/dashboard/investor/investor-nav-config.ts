@@ -6,6 +6,7 @@ import {
     FolderLock,
     LayoutGrid,
     LineChart,
+    MessageSquare,
     MessageSquareMore,
     Settings,
     UserRound,
@@ -16,6 +17,7 @@ import {
     | "dashboard"
     | "browse"
     | "interests"
+    | "messages"
     | "portfolio"
     | "experts"
     | "analytics"
@@ -62,6 +64,10 @@ import {
       title: "Market Analytics",
       subtitle: "Signals, market watch, and sector performance.",
     },
+    messages: {
+      title: "Messages",
+      subtitle: "Conversations with the startups you work with.",
+    },
     consultations: {
       title: "Consultations",
       subtitle: "Upcoming and completed investor consultations.",
@@ -104,6 +110,13 @@ import {
       label: "Startup Interest",
       href: "/dashboard/investor/interests",
       icon: Inbox,
+      section: "core",
+    },
+    {
+      key: "messages",
+      label: "Messages",
+      href: "/dashboard/investor/messages",
+      icon: MessageSquare,
       section: "core",
     },
     {
@@ -161,6 +174,7 @@ import {
     "dashboard",
     "browse",
     "interests",
+    "messages",
     "portfolio",
     "experts",
     "analytics",

@@ -4,6 +4,7 @@ import {
     BriefcaseBusiness,
     Inbox,
     LayoutGrid,
+    MessageSquare,
     LineChart,
     ScrollText,
     Settings,
@@ -20,6 +21,7 @@ import {
     | "browse-investors"
     | "experts"
     | "applications"
+    | "messages"
     | "auditlogs"
     | "settings"
     | "notifications";
@@ -55,6 +57,10 @@ import {
     applications: {
       title: "Applications",
       subtitle: "Experts who applied to work with you.",
+    },
+    messages: {
+      title: "Messages",
+      subtitle: "Talk with your experts and investors.",
     },
     auditlogs: {
       title: "Audit Logs",
@@ -129,6 +135,13 @@ import {
       section: "collaboration",
     },
     {
+      key: "messages",
+      label: "Messages",
+      href: "/dashboard/startup/messages",
+      icon: MessageSquare,
+      section: "collaboration",
+    },
+    {
       key: "auditlogs",
       label: "Audit Logs",
       href: "/dashboard/startup/auditlogs",
@@ -159,6 +172,7 @@ import {
     "browse-investors",
     "experts",
     "applications",
+    "messages",
     "auditlogs",
     "settings",
     "notifications",

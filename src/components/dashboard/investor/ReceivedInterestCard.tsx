@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Loader2, MapPin, X } from "lucide-react";
 import type { InvestorReceivedInterestItem } from "@/lib/dashboard/get-investor-received-interests";
+import { MessageButton } from "@/components/dashboard/shared/messages/MessageButton";
 
 function initialsFrom(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -102,6 +103,12 @@ export function ReceivedInterestCard({
       {error && (
         <div className="mb-3 rounded-[7px] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#DC2626]">
           {error}
+        </div>
+      )}
+
+      {interest.status === "ACCEPTED" && (
+        <div className="flex justify-end">
+          <MessageButton otherUserId={interest.startup.userId} />
         </div>
       )}
 

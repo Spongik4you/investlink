@@ -46,6 +46,9 @@ model User {
   sessions      Session[]
   notifications Notification[]
 
+  conversationParticipations ConversationParticipant[]
+  sentMessages               Message[]
+
   expertProfile   ExpertProfile?
   investorProfile InvestorProfile?
   startupProfile  StartupProfile?
@@ -215,7 +218,7 @@ model StartupProfile {
   pitchVideoUrl String?
 
   /// flexible storage
-  extras Json?
+  extras               Json?
   expertCollaborations StartupExpertCollaboration[]
   /// Numele spune "sent" din motive istorice (pasul 2, când doar startup-ul
   /// trimitea). De la fluxul bidirecțional, relația conține TOATE cererile
@@ -227,6 +230,9 @@ model StartupProfile {
   // Investitor↔startup (fluxul nou).
   investmentInterests InvestmentInterest[]
   investmentRecords   Investment[]
+
+  // Canalele de grup ale startup-ului (General, Experți).
+  conversations Conversation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -303,12 +309,12 @@ model StartupExpertCollaboration {
   /// Setate la încheierea colaborării. endedBy = cine a apăsat "termină".
   /// Rating-urile sunt 1-5, private pe colaborare (nu publice, nu în director).
   /// startupRating = nota pe care startup-ul o dă expertului; expertRating = invers.
-  endReason           String?
-  endedBy             CollaborationParty?
-  startupRating       Int?
-  startupComment      String?
-  expertRating        Int?
-  expertComment       String?
+  endReason      String?
+  endedBy        CollaborationParty?
+  startupRating  Int?
+  startupComment String?
+  expertRating   Int?
+  expertComment  String?
 
   startedAt DateTime?
   endedAt   DateTime?
@@ -336,7 +342,7 @@ enum InvitationStatus {
 }
 
 model CollaborationInvitation {
-  id               String           @id @default(cuid())
+  id               String             @id @default(cuid())
   startupProfileId String
   expertProfileId  String
   roleTitle        String
@@ -345,10 +351,10 @@ model CollaborationInvitation {
   /// (se propune la un rol). Determină cine RĂSPUNDE: partea opusă lui initiatedBy.
   /// Default STARTUP păstrează invitațiile existente corecte fără migrare de date.
   initiatedBy      CollaborationParty @default(STARTUP)
-  status           InvitationStatus @default(PENDING)
+  status           InvitationStatus   @default(PENDING)
   respondedAt      DateTime?
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
 
   startupProfile StartupProfile @relation(fields: [startupProfileId], references: [id], onDelete: Cascade)
   expertProfile  ExpertProfile  @relation(fields: [expertProfileId], references: [id], onDelete: Cascade)
@@ -425,18 +431,18 @@ model InvestmentInterest {
 /// un investitor care NU e pe platformă (înger extern, fond) — atunci doar
 /// investorName. Simetric cu displayName de la colaborări externe.
 model Investment {
-  id                String    @id @default(cuid())
+  id                String   @id @default(cuid())
   startupProfileId  String
   investorProfileId String?
   /// Nume afișat — pentru investitori externi (fără profil) sau ca fallback.
   investorName      String
-  amountUsd         Decimal   @db.Decimal(18, 2)
+  amountUsd         Decimal  @db.Decimal(18, 2)
   round             String?
-  equityPercent     Decimal?  @db.Decimal(8, 4)
+  equityPercent     Decimal? @db.Decimal(8, 4)
   investedAt        DateTime
   note              String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
 
   startupProfile  StartupProfile   @relation(fields: [startupProfileId], references: [id], onDelete: Cascade)
   investorProfile InvestorProfile? @relation(fields: [investorProfileId], references: [id], onDelete: SetNull)
@@ -487,4 +493,82 @@ model Notification {
   // Necitite pentru badge + listare cronologică.
   @@index([userId, readAt])
   @@index([userId, createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// MESAGERIE (vezi docs/messenger-plan.md)
+// ═══════════════════════════════════════════════════════════════════
+
+enum ConversationType {
+  /// Fondator + experți activi + investitori acceptați.
+  STARTUP_GENERAL
+  /// Fondator + experți activi.
+  STARTUP_EXPERTS
+  /// 1 la 1. Permisiunea de a scrie se verifică la fiecare mesaj.
+  DIRECT
+}
+
+/// O conversație. Canalele de grup aparțin unui startup (unul de fiecare tip);
+/// conversațiile DIRECT aparțin unei perechi de utilizatori, global.
+model Conversation {
+  id               String           @id @default(cuid())
+  type             ConversationType
+  /// Setat doar pentru canalele de grup.
+  startupProfileId String?
+  /// Doar pentru DIRECT: "<userIdMic>:<userIdMare>" — o conversație per pereche.
+  directKey        String?          @unique
+  /// Pentru sortarea listei de conversații.
+  lastMessageAt    DateTime?
+  createdAt        DateTime         @default(now())
+
+  startupProfile StartupProfile?           @relation(fields: [startupProfileId], references: [id], onDelete: Cascade)
+  participants   ConversationParticipant[]
+  messages       Message[]
+
+  // NULL e distinct în Postgres, deci DIRECT (startupProfileId null) nu se lovește aici.
+  @@unique([startupProfileId, type])
+  @@index([lastMessageAt])
+}
+
+/// Apartenența unui utilizator la o conversație.
+/// leftAt != null → a ieșit (colaborare încheiată): vede doar mesajele de până
+/// la leftAt și nu mai poate scrie. Reintrarea șterge leftAt.
+model ConversationParticipant {
+  id             String    @id @default(cuid())
+  conversationId String
+  userId         String
+  joinedAt       DateTime  @default(now())
+  leftAt         DateTime?
+  /// Ultimul moment în care a citit — baza pentru „necitite".
+  lastReadAt     DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId, leftAt])
+}
+
+enum MessageKind {
+  /// Scris de un om.
+  USER
+  /// Generat de platformă: „Ana s-a alăturat echipei".
+  SYSTEM
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  /// null pentru mesajele SYSTEM.
+  senderId       String?
+  kind           MessageKind @default(USER)
+  body           String
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  createdAt      DateTime    @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+
+  @@index([conversationId, createdAt])
 }

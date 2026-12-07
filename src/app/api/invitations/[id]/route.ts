@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentExpertProfile } from "@/lib/dashboard/get-current-expert";
 import { getCurrentStartupProfile } from "@/lib/dashboard/get-current-startup";
 import { notifyCollaborationRequestAnswered } from "@/lib/notifications/notify";
+import { onExpertJoined } from "@/lib/messaging/membership";
 
 const respondSchema = z.object({
   action: z.enum(["accept", "decline"]),
@@ -141,6 +142,9 @@ export async function PATCH(
     });
 
     await notifyCollaborationRequestAnswered(tx, invitation.id, "accept");
+
+    // Mesagerie: expertul intră în canalele General și Experți ale startup-ului.
+    await onExpertJoined(tx, invitation.startupProfileId, invitation.expertProfileId);
 
     return created;
   });

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentInvestorProfile } from "@/lib/dashboard/get-current-investor";
 import { getCurrentStartupProfile } from "@/lib/dashboard/get-current-startup";
 import { notifyInvestmentInterestAnswered } from "@/lib/notifications/notify";
+import { onInvestorAccepted } from "@/lib/messaging/membership";
 
 const respondSchema = z.object({
   action: z.enum(["accept", "decline"]),
@@ -101,6 +102,12 @@ export async function PATCH(
       },
     });
     await notifyInvestmentInterestAnswered(tx, interest.id, action);
+
+    // Mesagerie: investitorul intră în General și se deschide conversația
+    // privată fondator ↔ investitor.
+    if (action === "accept") {
+      await onInvestorAccepted(tx, interest.startupProfileId, interest.investorProfileId);
+    }
   });
 
   return NextResponse.json({

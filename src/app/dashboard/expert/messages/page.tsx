@@ -1,10 +1,12 @@
-import { ComingSoonPage } from "@/components/dashboard/shared/ComingSoonPage";
+import { Suspense } from "react";
+
+import { MessagesPageContent } from "@/components/dashboard/shared/messages/MessagesPageContent";
 
 export default function ExpertMessagesPage() {
+  // Suspense: MessagesPageContent citește ?c= din URL (useSearchParams).
   return (
-    <ComingSoonPage
-      feature="Messages"
-      description="Conversations with startups and investors will appear here."
-    />
+    <Suspense fallback={null}>
+      <MessagesPageContent role="expert" />
+    </Suspense>
   );
 }

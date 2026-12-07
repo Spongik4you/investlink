@@ -1,5 +1,6 @@
 import type { StartupCollaborationItem } from "@/lib/dashboard/get-startup-collaborations";
 import { EndCollaborationButton } from "@/components/dashboard/shared/EndCollaborationButton";
+import { MessageButton } from "@/components/dashboard/shared/messages/MessageButton";
 
 const AVATAR_GRADIENTS = [
   "linear-gradient(135deg,#60a5fa,#2563eb)",
@@ -99,7 +100,8 @@ export function ActiveCollaborationCard({
         )}
       </div>
 
-      <div className="mt-[14px] flex justify-end border-t border-[#F1F3F5] pt-[14px]">
+      <div className="mt-[14px] flex items-center justify-end gap-2 border-t border-[#F1F3F5] pt-[14px]">
+        {item.expertUserId && <MessageButton otherUserId={item.expertUserId} />}
         <EndCollaborationButton
           collaborationId={item.id}
           counterpartLabel="expert"
