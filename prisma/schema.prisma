@@ -466,6 +466,9 @@ enum NotificationType {
   INVESTMENT_INTEREST_RECEIVED
   INVESTMENT_INTEREST_ACCEPTED
   INVESTMENT_INTEREST_DECLINED
+  /// Mesaj nou într-o conversație. Max O notificare necitită per conversație
+  /// (se actualizează, nu se înmulțește) — vezi lib/notifications/notify.ts.
+  MESSAGE_RECEIVED
 }
 
 /// O notificare in-app pentru un utilizator.
@@ -504,6 +507,8 @@ enum ConversationType {
   STARTUP_GENERAL
   /// Fondator + experți activi.
   STARTUP_EXPERTS
+  /// Fondator + investitori acceptați (fără experți). Apare la primul investitor.
+  STARTUP_INVESTORS
   /// 1 la 1. Permisiunea de a scrie se verifică la fiecare mesaj.
   DIRECT
 }

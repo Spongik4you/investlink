@@ -3,48 +3,20 @@ import type { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
-import { loadChatUsers } from "@/lib/messaging/names";
+import { MAX_MESSAGE_LENGTH } from "@/lib/messaging/constants";
 import {
   getChatUserId,
   getConversationHeader,
   getParticipation,
+  messageSelect,
+  otherReadAt,
+  toDtos,
   writeAccess,
 } from "@/lib/messaging/server";
-import type { ChatMessageDto } from "@/lib/messaging/types";
+import { notifyMessageReceived } from "@/lib/notifications/notify";
 
 const PAGE_SIZE = 50;
 const RATE_LIMIT_PER_MINUTE = 30;
-
-const messageSelect = {
-  id: true,
-  kind: true,
-  body: true,
-  senderId: true,
-  createdAt: true,
-  editedAt: true,
-  deletedAt: true,
-} as const;
-
-type MessageRow = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
-
-async function toDtos(rows: MessageRow[]): Promise<ChatMessageDto[]> {
-  const users = await loadChatUsers(
-    prisma,
-    rows.flatMap((r) => (r.senderId ? [r.senderId] : [])),
-  );
-  return rows.map((r) => {
-    const u = r.senderId ? users.get(r.senderId) : undefined;
-    return {
-      id: r.id,
-      kind: r.kind,
-      body: r.deletedAt ? null : r.body,
-      deleted: r.deletedAt !== null,
-      createdAt: r.createdAt.toISOString(),
-      editedAt: r.editedAt?.toISOString() ?? null,
-      sender: u ? { id: u.id, name: u.name, initials: u.initials } : null,
-    };
-  });
-}
 
 /** Condiție pentru „mesaje strict după/înainte de mesajul cursor" (createdAt, apoi id). */
 async function cursorWhere(
@@ -70,7 +42,8 @@ async function cursorWhere(
  * Mesajele unei conversații.
  *  - fără cursor: ultimele 50 + antetul conversației (titlu, membri, doar-citire)
  *  - ?before=<id>: 50 mai vechi (paginare în sus)
- *  - ?after=<id>:  doar cele noi (polling)
+ *  - ?after=<id>&since=<iso>: polling — mesajele noi + cele editate/șterse
+ *    de la `since` (serverTime din răspunsul anterior)
  * Un membru care a ieșit vede doar mesajele de până la ieșire.
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -81,25 +54,52 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const part = await getParticipation(id, userId);
   if (!part) return NextResponse.json({ error: "Conversația nu a fost găsită." }, { status: 404 });
 
+  // Momentul serverului ÎNAINTE de citire: clientul îl trimite înapoi ca `since`,
+  // deci o editare făcută în timpul acestei cereri e prinsă la următorul ciclu.
+  const serverTime = new Date().toISOString();
+
   const url = new URL(req.url);
   const before = url.searchParams.get("before");
   const after = url.searchParams.get("after");
+  const sinceRaw = url.searchParams.get("since");
 
   const visible: Prisma.MessageWhereInput = {
     conversationId: id,
     ...(part.leftAt ? { createdAt: { lte: part.leftAt } } : {}),
   };
 
-  if (after) {
-    const cw = await cursorWhere(id, after, "after");
+  // `after` prezent dar gol = conversație goală la client: orice mesaj e nou.
+  if (after !== null) {
+    const cw = after ? await cursorWhere(id, after, "after") : {};
     if (!cw) return NextResponse.json({ error: "Cursor invalid." }, { status: 400 });
-    const rows = await prisma.message.findMany({
-      where: { AND: [visible, cw] },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      take: 200,
-      select: messageSelect,
-    });
-    return NextResponse.json({ messages: await toDtos(rows) });
+
+    const since = sinceRaw ? new Date(sinceRaw) : null;
+    const validSince = since && !Number.isNaN(since.getTime()) ? since : null;
+
+    const [rows, changedRows, readAt] = await Promise.all([
+      prisma.message.findMany({
+        where: { AND: [visible, cw] },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        take: 200,
+        select: messageSelect,
+      }),
+      validSince
+        ? prisma.message.findMany({
+            where: {
+              AND: [
+                visible,
+                { OR: [{ editedAt: { gt: validSince } }, { deletedAt: { gt: validSince } }] },
+              ],
+            },
+            take: 200,
+            select: messageSelect,
+          })
+        : Promise.resolve([]),
+      otherReadAt(id, userId),
+    ]);
+
+    const [messages, changed] = await Promise.all([toDtos(rows), toDtos(changedRows)]);
+    return NextResponse.json({ messages, changed, serverTime, otherReadAt: readAt });
   }
 
   let where: Prisma.MessageWhereInput = visible;
@@ -121,12 +121,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const messages = await toDtos(page);
   if (before) return NextResponse.json({ messages, hasMore });
 
-  const header = await getConversationHeader(part, userId);
-  return NextResponse.json({ messages, hasMore, header, meId: userId });
+  const [header, readAt] = await Promise.all([
+    getConversationHeader(part, userId),
+    otherReadAt(id, userId),
+  ]);
+  return NextResponse.json({ messages, hasMore, header, meId: userId, serverTime, otherReadAt: readAt });
 }
 
 const sendSchema = z.object({
-  body: z.string().trim().min(1, "Mesajul e gol.").max(4000, "Mesajul e prea lung (max 4000 de caractere)."),
+  body: z
+    .string()
+    .trim()
+    .min(1, "Mesajul e gol.")
+    .max(MAX_MESSAGE_LENGTH, `Mesajul e prea lung (max ${MAX_MESSAGE_LENGTH} de caractere).`),
 });
 
 /** Trimite un mesaj. Verifică apartenența și dreptul de scriere LA FIECARE mesaj. */
@@ -171,6 +178,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       where: { id: part.id },
       data: { lastReadAt: now },
     });
+    await notifyMessageReceived(tx, id, userId, parsed.data.body);
     return msg;
   });
 

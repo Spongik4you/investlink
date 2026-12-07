@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canMessageDirect } from "./access";
 import { loadChatUsers, type ChatUser } from "./names";
+import type { ChatMessageDto } from "./types";
 
 /** userId-ul utilizatorului autentificat. NICIODATĂ din input-ul clientului. */
 export async function getChatUserId(): Promise<string | null> {
@@ -35,7 +36,7 @@ export async function unreadByConversation(userId: string): Promise<Map<string, 
 
 export type ConversationListItem = {
   id: string;
-  type: "STARTUP_GENERAL" | "STARTUP_EXPERTS" | "DIRECT";
+  type: "STARTUP_GENERAL" | "STARTUP_EXPERTS" | "STARTUP_INVESTORS" | "DIRECT";
   title: string;
   subtitle: string;
   initials: string;
@@ -47,7 +48,11 @@ export type ConversationListItem = {
   left: boolean;
 };
 
-const CHANNEL_TITLE = { STARTUP_GENERAL: "General", STARTUP_EXPERTS: "Experts" } as const;
+const CHANNEL_TITLE = {
+  STARTUP_GENERAL: "General",
+  STARTUP_EXPERTS: "Experts",
+  STARTUP_INVESTORS: "Investors",
+} as const;
 
 export async function listConversations(userId: string): Promise<ConversationListItem[]> {
   const participations = await prisma.conversationParticipant.findMany({
@@ -230,4 +235,49 @@ export async function getConversationHeader(part: Participation, userId: string)
     readOnlyReason: access.ok ? null : access.reason,
     members,
   };
+}
+
+// ─── mesaje → DTO ────────────────────────────────────────────────────
+
+export const messageSelect = {
+  id: true,
+  kind: true,
+  body: true,
+  senderId: true,
+  createdAt: true,
+  editedAt: true,
+  deletedAt: true,
+} as const;
+
+export type MessageRow = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
+
+export async function toDtos(rows: MessageRow[]): Promise<ChatMessageDto[]> {
+  const users = await loadChatUsers(
+    prisma,
+    rows.flatMap((r) => (r.senderId ? [r.senderId] : [])),
+  );
+  return rows.map((r) => {
+    const u = r.senderId ? users.get(r.senderId) : undefined;
+    return {
+      id: r.id,
+      kind: r.kind,
+      body: r.deletedAt ? null : r.body,
+      deleted: r.deletedAt !== null,
+      createdAt: r.createdAt.toISOString(),
+      editedAt: r.editedAt?.toISOString() ?? null,
+      sender: u ? { id: u.id, name: u.name, initials: u.initials } : null,
+    };
+  });
+}
+
+/**
+ * Doar pentru conversații private: când a citit CEALALTĂ persoană ultima oară.
+ * Baza pentru indicatorul „Seen". null în canale de grup.
+ */
+export async function otherReadAt(conversationId: string, userId: string): Promise<string | null> {
+  const other = await prisma.conversationParticipant.findFirst({
+    where: { conversationId, userId: { not: userId }, conversation: { type: "DIRECT" } },
+    select: { lastReadAt: true },
+  });
+  return other?.lastReadAt?.toISOString() ?? null;
 }

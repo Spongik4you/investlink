@@ -16,5 +16,12 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if (res.count === 0) {
     return NextResponse.json({ error: "Conversația nu a fost găsită." }, { status: 404 });
   }
+
+  // Notificarea „mesaj nou" pentru conversația asta nu mai e relevantă.
+  await prisma.notification.updateMany({
+    where: { userId, type: "MESSAGE_RECEIVED", readAt: null, linkPath: { endsWith: `?c=${id}` } },
+    data: { readAt: new Date() },
+  });
+
   return NextResponse.json({ ok: true });
 }

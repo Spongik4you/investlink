@@ -144,7 +144,7 @@ export async function onExpertCollaborationEnded(db: Db, startupProfileId: strin
   }
 }
 
-/** Un interes investitor ↔ startup a fost acceptat. */
+/** Un interes investitor ↔ startup a fost acceptat → General + Investors + privat cu fondatorul. */
 export async function onInvestorAccepted(db: Db, startupProfileId: string, investorProfileId: string) {
   const [investor, startup] = await Promise.all([
     db.investorProfile.findUnique({ where: { id: investorProfileId }, select: { userId: true } }),
@@ -154,9 +154,14 @@ export async function onInvestorAccepted(db: Db, startupProfileId: string, inves
 
   const name = (await loadChatUser(db, investor.userId))?.name ?? "An investor";
 
-  const general = await ensureStartupChannel(db, startupProfileId, "STARTUP_GENERAL");
-  if (general && (await joinConversation(db, general.id, investor.userId))) {
-    await postSystemMessage(db, general.id, `${name} joined as an investor.`);
+  // General (cu toată echipa) + canalul „Doar investitori" (fără experți).
+  // Un interes acceptat e definitiv, deci nu există eveniment de ieșire.
+  for (const type of ["STARTUP_GENERAL", "STARTUP_INVESTORS"] as const) {
+    const conv = await ensureStartupChannel(db, startupProfileId, type);
+    if (!conv) break;
+    if (await joinConversation(db, conv.id, investor.userId)) {
+      await postSystemMessage(db, conv.id, `${name} joined as an investor.`);
+    }
   }
 
   await getOrCreateDirect(db, startup.userId, investor.userId);

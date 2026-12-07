@@ -4,7 +4,7 @@
  *
  *  - fiecare colaborare vie (ACTIVE/BUSY/PAUSED) → expertul intră în
  *    General + Experți ai startup-ului
- *  - fiecare interes ACCEPTED → investitorul intră în General + conversație
+ *  - fiecare interes ACCEPTED → investitorul intră în General + Investors + conversație
  *    privată cu fondatorul
  *
  * Idempotent: funcțiile din membership.ts nu duplică nimic, deci scriptul se

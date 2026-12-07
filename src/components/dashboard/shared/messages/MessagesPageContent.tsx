@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Hash, Loader2, Lock, MessageSquare, SendHorizontal, Users } from "lucide-react";
+import { ArrowLeft, Hash, Loader2, Lock, MessageSquare, Pencil, SendHorizontal, Trash2, Users } from "lucide-react";
 
+import { EDIT_WINDOW_MS } from "@/lib/messaging/constants";
 import type { ChatMessageDto, ConversationHeader, ConversationListItem } from "@/lib/messaging/types";
 import { announceMessagesRead, usePolling } from "./use-polling";
 
@@ -52,6 +53,14 @@ function Avatar({ text, channel, size = 36 }: { text: string; channel?: boolean;
 }
 
 // ─── pagina ──────────────────────────────────────────────────────────
+
+/** Ordinea canalelor sub fiecare startup. */
+const CHANNEL_ORDER: Record<ConversationListItem["type"], number> = {
+  STARTUP_GENERAL: 0,
+  STARTUP_EXPERTS: 1,
+  STARTUP_INVESTORS: 2,
+  DIRECT: 3,
+};
 
 const ROLE_EMPTY_HINT: Record<string, string> = {
   startup:
@@ -176,7 +185,7 @@ function ConversationList({
     }
     // În cadrul unui startup: General înaintea Experts, stabil.
     for (const g of byStartup.values()) {
-      g.items.sort((a, b) => (a.type === b.type ? 0 : a.type === "STARTUP_GENERAL" ? -1 : 1));
+      g.items.sort((a, b) => CHANNEL_ORDER[a.type] - CHANNEL_ORDER[b.type]);
     }
     return { startups: Array.from(byStartup.values()), direct };
   }, [items]);
@@ -275,6 +284,15 @@ function Thread({
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [showMembers, setShowMembers] = useState(false);
+  /** Când a citit celălalt (doar conversații private) — pentru „Seen". */
+  const [otherRead, setOtherRead] = useState<string | null>(null);
+  /** Ceasul folosit pentru fereastra de editare; actualizat la fiecare încărcare/poll. */
+  const [clock, setClock] = useState(0);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState("");
+  const [editBusy, setEditBusy] = useState(false);
+  /** serverTime din ultimul răspuns: de aici cerem editările/ștergerile noi. */
+  const sinceRef = useRef<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
@@ -307,6 +325,9 @@ function Thread({
         setMeId(data.meId);
         setMessages(data.messages);
         setHasMore(data.hasMore);
+        setOtherRead(data.otherReadAt ?? null);
+        setClock(Date.now());
+        sinceRef.current = data.serverTime ?? null;
         stickToBottom.current = true;
         void markRead();
       } catch (e) {
@@ -320,20 +341,34 @@ function Thread({
     };
   }, [conversationId, markRead]);
 
-  // Polling pentru mesaje noi.
+  // Polling: mesaje noi + editări/ștergeri + „Seen".
   const pollNew = useCallback(async () => {
     const last = messagesRef.current[messagesRef.current.length - 1];
-    if (!last) return;
+    const qs = new URLSearchParams({ after: last?.id ?? "" });
+    if (sinceRef.current) qs.set("since", sinceRef.current);
     try {
-      const res = await fetch(`/api/conversations/${conversationId}/messages?after=${last.id}`);
+      const res = await fetch(`/api/conversations/${conversationId}/messages?${qs}`);
       if (!res.ok) return;
-      const data: { messages: ChatMessageDto[] } = await res.json();
-      if (!data.messages.length) return;
+      const data: {
+        messages: ChatMessageDto[];
+        changed: ChatMessageDto[];
+        serverTime: string;
+        otherReadAt: string | null;
+      } = await res.json();
+      sinceRef.current = data.serverTime;
+      setOtherRead(data.otherReadAt);
+      setClock(Date.now());
+      if (!data.messages.length && !data.changed.length) return;
+
       const el = scrollRef.current;
       stickToBottom.current = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+      const changed = new Map(data.changed.map((m) => [m.id, m]));
       setMessages((prev) => {
         const seen = new Set(prev.map((m) => m.id));
-        return [...prev, ...data.messages.filter((m) => !seen.has(m.id))];
+        return [
+          ...prev.map((m) => changed.get(m.id) ?? m),
+          ...data.messages.filter((m) => !seen.has(m.id)),
+        ];
       });
       if (data.messages.some((m) => m.sender?.id !== meId)) void markRead();
     } catch {
@@ -394,6 +429,47 @@ function Thread({
       setSendError(e instanceof Error ? e.message : "Message not sent.");
     } finally {
       setSending(false);
+    }
+  }
+
+  function replaceMessage(m: ChatMessageDto) {
+    setMessages((prev) => prev.map((x) => (x.id === m.id ? m : x)));
+  }
+
+  async function saveEdit() {
+    const body = editDraft.trim();
+    if (!editingId || !body || editBusy) return;
+    setEditBusy(true);
+    setSendError(null);
+    try {
+      const res = await fetch(`/api/messages/${editingId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "Could not edit the message.");
+      replaceMessage(data.message);
+      setEditingId(null);
+      onActivity();
+    } catch (e) {
+      setSendError(e instanceof Error ? e.message : "Could not edit the message.");
+    } finally {
+      setEditBusy(false);
+    }
+  }
+
+  async function deleteMessage(id: string) {
+    if (!window.confirm("Delete this message? Others will see “Message deleted”.")) return;
+    setSendError(null);
+    try {
+      const res = await fetch(`/api/messages/${id}`, { method: "DELETE" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "Could not delete the message.");
+      replaceMessage(data.message);
+      onActivity();
+    } catch (e) {
+      setSendError(e instanceof Error ? e.message : "Could not delete the message.");
     }
   }
 
@@ -510,7 +586,27 @@ function Thread({
             No messages yet. Say hello 👋
           </div>
         ) : (
-          <MessageList messages={messages} meId={meId} showNames={!isDirect} />
+          <MessageList
+            messages={messages}
+            meId={meId}
+            showNames={!isDirect}
+            canModify={!header.readOnly}
+            clock={clock}
+            otherRead={isDirect ? otherRead : null}
+            editing={{
+              id: editingId,
+              draft: editDraft,
+              busy: editBusy,
+              start: (m) => {
+                setEditingId(m.id);
+                setEditDraft(m.body ?? "");
+              },
+              change: setEditDraft,
+              save: () => void saveEdit(),
+              cancel: () => setEditingId(null),
+            }}
+            onDelete={(id) => void deleteMessage(id)}
+          />
         )}
       </div>
 
@@ -554,15 +650,48 @@ function Thread({
   );
 }
 
+type EditingState = {
+  id: string | null;
+  draft: string;
+  busy: boolean;
+  start: (m: ChatMessageDto) => void;
+  change: (v: string) => void;
+  save: () => void;
+  cancel: () => void;
+};
+
 function MessageList({
   messages,
   meId,
   showNames,
+  canModify,
+  clock,
+  otherRead,
+  editing,
+  onDelete,
 }: {
   messages: ChatMessageDto[];
   meId: string | null;
   showNames: boolean;
+  canModify: boolean;
+  clock: number;
+  /** Doar în conversații private: când a citit celălalt. */
+  otherRead: string | null;
+  editing: EditingState;
+  onDelete: (id: string) => void;
 }) {
+  // Ultimul mesaj al meu, neșters — sub el afișăm „Sent" / „Seen" (doar privat).
+  let lastMineId: string | null = null;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m.kind === "USER" && m.sender?.id === meId && !m.deleted) {
+      lastMineId = m.id;
+      break;
+    }
+    // Dacă celălalt a scris după mine, indicatorul nu mai are sens.
+    if (m.kind === "USER" && m.sender?.id !== meId) break;
+  }
+
   return (
     <div className="space-y-[2px]">
       {messages.map((m, i) => {
@@ -597,16 +726,21 @@ function MessageList({
         }
 
         const mine = m.sender?.id === meId;
+        const isEditing = editing.id === m.id;
+        const modifiable =
+          mine && canModify && !m.deleted && clock > 0 && clock - new Date(m.createdAt).getTime() < EDIT_WINDOW_MS;
+        const seen = otherRead !== null && new Date(otherRead).getTime() >= new Date(m.createdAt).getTime();
+
         return (
           <div key={m.id}>
             {dayHeader}
-            <div className={cn("flex gap-2", mine ? "justify-end" : "justify-start", grouped ? "mt-[2px]" : "mt-3")}>
+            <div className={cn("group flex gap-2", mine ? "justify-end" : "justify-start", grouped ? "mt-[2px]" : "mt-3")}>
               {!mine && (
                 <div className="w-[30px] shrink-0">
                   {!grouped && <Avatar text={m.sender?.initials ?? "?"} size={30} />}
                 </div>
               )}
-              <div className={cn("flex max-w-[75%] flex-col", mine ? "items-end" : "items-start")}>
+              <div className={cn("flex max-w-[75%] flex-col", mine ? "items-end" : "items-start", isEditing && "w-[75%]")}>
                 {!grouped && (
                   <div className="mb-[3px] flex items-baseline gap-2 text-[11px]">
                     {!mine && showNames && (
@@ -615,18 +749,84 @@ function MessageList({
                     <span className="text-[#9CA3AF]">{clockTime(m.createdAt)}</span>
                   </div>
                 )}
-                <div
-                  className={cn(
-                    "whitespace-pre-wrap break-words rounded-[12px] px-3 py-2 text-[13px] leading-relaxed",
-                    m.deleted
-                      ? "border border-dashed border-[#E5E7EB] italic text-[#9CA3AF]"
-                      : mine
-                        ? "bg-[#2563EB] text-white"
-                        : "bg-[#F3F4F6] text-[#111827]",
-                  )}
-                >
-                  {m.deleted ? "Message deleted" : m.body}
-                </div>
+
+                {isEditing ? (
+                  <div className="w-full">
+                    <textarea
+                      autoFocus
+                      value={editing.draft}
+                      onChange={(e) => editing.change(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                          e.preventDefault();
+                          editing.save();
+                        } else if (e.key === "Escape") {
+                          editing.cancel();
+                        }
+                      }}
+                      maxLength={4000}
+                      className="min-h-[60px] w-full resize-y rounded-[10px] border border-[#2563EB] px-3 py-2 text-[13px] leading-relaxed outline-none"
+                    />
+                    <div className="mt-1 flex items-center justify-end gap-2 text-[11.5px]">
+                      <span className="mr-auto text-[#9CA3AF]">Enter to save · Esc to cancel</span>
+                      <button onClick={editing.cancel} className="font-semibold text-[#6B7280] hover:underline">
+                        Cancel
+                      </button>
+                      <button
+                        onClick={editing.save}
+                        disabled={editing.busy || !editing.draft.trim()}
+                        className="flex items-center gap-1 rounded-[6px] bg-[#2563EB] px-2 py-[3px] font-semibold text-white disabled:opacity-50"
+                      >
+                        {editing.busy && <Loader2 className="h-3 w-3 animate-spin" />}
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className={cn("flex items-center gap-1", mine ? "flex-row-reverse" : "flex-row")}>
+                    <div
+                      className={cn(
+                        "whitespace-pre-wrap break-words rounded-[12px] px-3 py-2 text-[13px] leading-relaxed",
+                        m.deleted
+                          ? "border border-dashed border-[#E5E7EB] italic text-[#9CA3AF]"
+                          : mine
+                            ? "bg-[#2563EB] text-white"
+                            : "bg-[#F3F4F6] text-[#111827]",
+                      )}
+                    >
+                      {m.deleted ? "Message deleted" : m.body}
+                    </div>
+                    {modifiable && (
+                      <div className="flex shrink-0 gap-[2px] opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                        <button
+                          onClick={() => editing.start(m)}
+                          className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
+                          title="Edit (within 15 minutes)"
+                          aria-label="Edit message"
+                        >
+                          <Pencil className="h-[13px] w-[13px]" />
+                        </button>
+                        <button
+                          onClick={() => onDelete(m.id)}
+                          className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                          title="Delete (within 15 minutes)"
+                          aria-label="Delete message"
+                        >
+                          <Trash2 className="h-[13px] w-[13px]" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!isEditing && (m.editedAt && !m.deleted || (otherRead !== null && m.id === lastMineId)) && (
+                  <div className="mt-[2px] flex gap-2 text-[10.5px] text-[#9CA3AF]">
+                    {m.editedAt && !m.deleted && <span>edited</span>}
+                    {otherRead !== null && m.id === lastMineId && (
+                      <span className={seen ? "font-semibold text-[#2563EB]" : ""}>{seen ? "Seen" : "Sent"}</span>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
           </div>

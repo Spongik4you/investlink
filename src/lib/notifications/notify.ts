@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
+import { loadChatUser } from "@/lib/messaging/names";
 
 /**
  * Client Prisma SAU client de tranzacție. Notificările se creează ÎN aceeași
@@ -236,4 +237,108 @@ export async function notifyInvestmentInterestAnswered(
       },
     });
   }
+}
+
+// ─── Mesagerie ───────────────────────────────────────────────────────
+
+const CHANNEL_SLUG = {
+  STARTUP_GENERAL: "general",
+  STARTUP_EXPERTS: "experts",
+  STARTUP_INVESTORS: "investors",
+} as const;
+
+const ROLE_PATH = { STARTUP: "startup", EXPERT: "expert", INVESTOR: "investor" } as const;
+
+/** Linkul notificării de mesaj; servește și drept cheie de deduplicare per conversație. */
+export function messagesLinkPath(type: keyof typeof ROLE_PATH, conversationId: string): string {
+  return `/dashboard/${ROLE_PATH[type]}/messages?c=${conversationId}`;
+}
+
+function messagePreview(type: string, senderName: string, body: string): string {
+  const preview = body.length > 140 ? `${body.slice(0, 137)}…` : body;
+  return type === "DIRECT" ? preview : `${senderName}: ${preview}`;
+}
+
+/**
+ * Mesaj nou → notificăm membrii activi, în afară de expeditor.
+ *
+ * NU o notificare per mesaj: dacă destinatarul are deja una NECITITĂ pentru
+ * aceeași conversație, o actualizăm (text + dată) în loc să creăm alta.
+ * Badge-ul de necitite din meniu e cel care numără mesajele; notificarea doar
+ * semnalează „ai ceva nou în conversația X". Se marchează citită automat când
+ * conversația e deschisă (POST /api/conversations/[id]/read).
+ */
+export async function notifyMessageReceived(
+  db: Db,
+  conversationId: string,
+  senderId: string,
+  body: string,
+): Promise<void> {
+  const conv = await db.conversation.findUnique({
+    where: { id: conversationId },
+    select: {
+      type: true,
+      startupProfile: { select: { companyName: true } },
+      participants: {
+        where: { leftAt: null, userId: { not: senderId } },
+        select: { user: { select: { id: true, type: true } } },
+      },
+    },
+  });
+  if (!conv || conv.participants.length === 0) return;
+
+  const sender = await loadChatUser(db, senderId);
+  const senderName = sender?.name ?? "Someone";
+  const company = conv.startupProfile?.companyName?.trim() || "your startup";
+
+  const title =
+    conv.type === "DIRECT"
+      ? `New message from ${senderName}`
+      : `New messages in #${CHANNEL_SLUG[conv.type]} · ${company}`;
+  const notifBody = messagePreview(conv.type, senderName, body);
+  const now = new Date();
+
+  for (const { user } of conv.participants) {
+    const linkPath = messagesLinkPath(user.type, conversationId);
+    const existing = await db.notification.findFirst({
+      where: { userId: user.id, type: "MESSAGE_RECEIVED", linkPath, readAt: null },
+      select: { id: true },
+    });
+    if (existing) {
+      await db.notification.update({
+        where: { id: existing.id },
+        data: { title, body: notifBody, createdAt: now },
+      });
+    } else {
+      await db.notification.create({
+        data: { userId: user.id, type: "MESSAGE_RECEIVED", title, body: notifBody, linkPath, createdAt: now },
+      });
+    }
+  }
+}
+
+/**
+ * Mesaj editat sau șters → notificările NECITITE care încă afișează textul
+ * vechi primesc textul nou (sau „Message deleted"). Altfel un mesaj șters ar
+ * rămâne lizibil în clopoțel.
+ */
+export async function refreshMessagePreview(
+  db: Db,
+  conversationId: string,
+  senderId: string,
+  oldBody: string,
+  newBody: string | null,
+): Promise<void> {
+  const conv = await db.conversation.findUnique({ where: { id: conversationId }, select: { type: true } });
+  if (!conv) return;
+  const senderName = (await loadChatUser(db, senderId))?.name ?? "Someone";
+  await db.notification.updateMany({
+    where: {
+      type: "MESSAGE_RECEIVED",
+      readAt: null,
+      linkPath: { endsWith: `?c=${conversationId}` },
+      body: messagePreview(conv.type, senderName, oldBody),
+    },
+    data: { body: messagePreview(conv.type, senderName, newBody ?? "Message deleted") },
+  });
 }

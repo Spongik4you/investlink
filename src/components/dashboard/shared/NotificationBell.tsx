@@ -5,6 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Bell, Check, Loader2 } from "lucide-react";
 
+import { MESSAGES_READ_EVENT } from "./messages/use-polling";
+
 type NotificationItem = {
   id: string;
   type: string;
@@ -58,6 +60,9 @@ export function NotificationBell() {
 
   useEffect(() => {
     load();
+    // Deschiderea unei conversații marchează citită și notificarea ei de mesaj.
+    window.addEventListener(MESSAGES_READ_EVENT, load);
+    return () => window.removeEventListener(MESSAGES_READ_EVENT, load);
   }, [load]);
 
   // Închide dropdown-ul la click în afară.

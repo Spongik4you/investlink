@@ -5,6 +5,76 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-07 · Mesagerie — canalul „Doar investitori”
+
+**Ce s-a făcut:**
+- Canal nou per startup, **Investors**: fondatorul + investitorii cu interes acceptat, fără experți.
+  - Se creează la primul investitor acceptat, deci fondatorii fără investitori nu au un canal gol.
+  - La acceptarea unui interes, investitorul intră acum în General **și** în Investors, plus conversația privată cu fondatorul (ca înainte).
+  - Un interes acceptat e definitiv (nu există tranziție din ACCEPTED), deci nu există ieșire din canal.
+- În listă, canalele unui startup apar în ordinea General → Experts → Investors.
+- Notificările din acest canal au titlul „New messages in #investors · Firma”.
+- Backfill rulat pentru investitorii deja acceptați: 4 interese → 14 conversații, 32 de participanți în total.
+- `package.json`: scriptul `db:backfill-conversations` nu pornea; argumentul JSON pentru ts-node își pierdea ghilimelele. Acum e pus între ghilimele simple.
+
+**Fișiere:**
+- `prisma/schema.prisma` + migrarea `20261208110000_add_investors_channel` (doar adaugă valoarea `STARTUP_INVESTORS` în enum; aplicată cu `migrate deploy`);
+- `src/lib/messaging/membership.ts`, `src/lib/messaging/server.ts`;
+- `src/lib/notifications/notify.ts`;
+- `src/components/dashboard/shared/messages/MessagesPageContent.tsx`;
+- `prisma/backfill-conversations.ts` (comentariu), `package.json`;
+- `docs/messenger-plan.md`.
+
+**Testat (API):**
+- investitorul Andrei vede canalele Investors ale Plativo și AgroSense;
+- fondatorul Plativo vede Investors;
+- expertul Ana nu-l vede: GET și POST → 404;
+- un mesaj al investitorului → 201 și notificarea fondatorului „New messages in #investors · Plativo”;
+- antetul arată 2 membri.
+- `tsc` și eslint trec.
+
+**Observații:**
+- Nu e verificat vizual în browser: browserul e logat ca expert, iar canalul nu îi e vizibil.
+- Mesaj de test „P2 TEST investitori” în canalul Investors · Plativo.
+
+---
+
+## 2026-12-07 · Mesagerie — faza 2 implementată
+
+**Ce s-a făcut:**
+- **Notificare pentru mesaje noi** (`MESSAGE_RECEIVED`):
+  - cel mult o notificare necitită per conversație; un mesaj nou o actualizează (text + oră) în loc să creeze alta;
+  - titlu „New message from X” în privat sau „New messages in #general · Firma” în canale; textul e un rezumat de max 140 de caractere;
+  - se marchează citită automat la deschiderea conversației, iar clopoțelul se reîncarcă imediat;
+  - dacă mesajul e editat sau șters cât notificarea e necitită, rezumatul se actualizează („Message deleted”), ca textul șters să nu rămână vizibil.
+- **Editare și ștergere** a propriilor mesaje, în primele 15 minute:
+  - `PATCH` / `DELETE /api/messages/[id]`;
+  - mesajul altcuiva → 404, deja șters → 409, după 15 minute → 403, conversație doar-citire → 403;
+  - ștergerea e „soft”: ceilalți văd „Message deleted”;
+  - în interfață: butoane creion/coș la hover, editare pe loc (Enter salvează, Esc anulează), eticheta „edited”.
+- **Sincronizare:** polling-ul trimite `since` și primește și mesajele editate/șterse între timp, deci celălalt vede modificările fără reîncărcare.
+- **„Sent” / „Seen”** sub ultimul meu mesaj în conversațiile private, după `lastReadAt` al celuilalt.
+- **Bug reparat din faza 1:** într-o conversație goală polling-ul nu pornea; acum serverul acceptă `after` gol.
+
+**Fișiere:**
+- `prisma/schema.prisma` + migrarea `20261208100000_add_message_notification` (doar adaugă valoarea în enum; aplicată cu `migrate deploy`);
+- `src/lib/notifications/notify.ts` (`notifyMessageReceived`, `refreshMessagePreview`);
+- `src/lib/messaging/constants.ts` (nou), `src/lib/messaging/server.ts`;
+- `src/app/api/conversations/[id]/messages/route.ts`, `src/app/api/conversations/[id]/read/route.ts`;
+- `src/app/api/messages/[id]/route.ts` (nou);
+- `src/components/dashboard/shared/messages/MessagesPageContent.tsx`, `src/components/dashboard/shared/NotificationBell.tsx`.
+
+**Testat:**
+- API (curl, fondator Plativo + expert Ana): 2 mesaje → o singură notificare; citirea o marchează; edit/delete propriu → 200; repetarea ștergerii → 409; editarea mesajului altcuiva → 404; text gol → 400; polling-ul celuilalt primește modificările în `changed`; `otherReadAt` se actualizează după citire; rezumatul notificării urmează editarea și ștergerea.
+- Browser (Ana): trimitere, „Seen” după ce fondatorul citește, editare pe loc, ștergere.
+- `tsc` și eslint trec.
+
+**Observații:**
+- Canalul „Doar investitori” a fost făcut separat (intrarea de mai sus).
+- Au rămas mesaje de test („P2 TEST…”) în conversația privată Elena Bors ↔ Ana Rusu.
+
+---
+
 ## 2026-12-07 · Mesagerie — faza 1 implementată
 
 **Ce s-a făcut:** mesageria de bază, după `docs/messenger-plan.md`.

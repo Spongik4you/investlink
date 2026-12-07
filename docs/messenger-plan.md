@@ -1,6 +1,6 @@
 # Mesagerie InvestLink — plan concret
 
-Status: **faza 1 implementată** (2026-12-07). Fazele 2–4 nu sunt începute.
+Status: **fazele 1 și 2 implementate** (2026-12-07), inclusiv canalul „Doar investitori”. Fazele 3–4 nu sunt începute.
 
 ---
 
@@ -14,6 +14,7 @@ Totul se organizează în jurul **startup-ului**. Un expert care lucrează cu tr
 |---|---|---|
 | **General** | fondatorul + experții cu colaborare activă + investitorii cu interes acceptat | apare primul colaborator (expert sau investitor) |
 | **Experți** | fondatorul + experții cu colaborare activă | e acceptat primul expert |
+| **Investitori** | fondatorul + investitorii cu interes acceptat (fără experți) | e acceptat primul investitor |
 
 ### Conversații private (1 la 1)
 
@@ -43,6 +44,7 @@ Statusurile `ACTIVE`, `BUSY` și `PAUSED` înseamnă colaborare activă; `COMPLE
 enum ConversationType {
   STARTUP_GENERAL   // fondator + experți + investitori
   STARTUP_EXPERTS   // fondator + experți
+  STARTUP_INVESTORS // fondator + investitori (adăugat în faza 2)
   DIRECT            // 1 la 1
 }
 
@@ -180,11 +182,11 @@ Nu se trimite o notificare pentru fiecare mesaj. Adăugăm `MESSAGE_RECEIVED` î
 6. Butoanele „Trimite mesaj” din cardurile existente.
 7. Teste: un expert iese la final de colaborare; un expert ↔ investitor e respins; necititele se numără corect.
 
-### Faza 2: confort
+### Faza 2: confort (implementată)
 - Notificarea `MESSAGE_RECEIVED`.
 - Editare/ștergere în primele 15 minute.
 - Indicator „văzut” în conversațiile private (din `lastReadAt` al celuilalt).
-- *De decis:* canal separat **Doar investitori** (fondator + investitori).
+- Canal separat **Doar investitori** (fondator + investitori). *Decis: da.*
 
 ### Faza 3: bogat
 - Fișiere atașate (necesită stocare: Vercel Blob, S3 sau Supabase Storage).
@@ -200,5 +202,5 @@ Nu se trimite o notificare pentru fiecare mesaj. Adăugăm `MESSAGE_RECEIVED` î
 ## 8. Întrebări deschise (nu blochează faza 1)
 
 1. Un membru nou al unui canal de grup vede tot istoricul sau doar de la intrare? *(Propunere: tot.)*
-2. Canalul „Doar investitori”: îl facem în faza 2?
+2. ~~Canalul „Doar investitori”: îl facem în faza 2?~~ *Decis: da, făcut.*
 3. Mesajele sunt doar în engleză în UI, ca restul dashboard-ului? *(Propunere: da.)*
