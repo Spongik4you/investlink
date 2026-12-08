@@ -5,6 +5,89 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-08 · Mesagerie — faza 3: timp real, fișiere, mențiuni, bază mai solidă
+
+**Decizii:** hosting pe Vercel, timp real prin Ably, fișiere în Cloudflare R2.
+
+**Ce s-a făcut:**
+- **Timp real (Ably):**
+  - serverul publică după commit, cu `after()`: mesaje noi/editate/șterse, citiri („Seen” instant), schimbări de membri;
+  - fiecare utilizator are un canal personal pentru listă, badge și clopoțel;
+  - token de 10 min doar pentru conversațiile în care e membru activ, cu `clientId` = userId;
+  - indicator „X is typing…”;
+  - la reconectare se resincronizează din DB.
+  - **Fără `ABLY_API_KEY` totul merge pe polling, ca înainte.**
+- **Client rescris, mai stabil și mai rapid:**
+  - trimitere optimistă (mesajul apare imediat), cu 3 reîncercări automate și apoi „Retry / Discard”;
+  - `clientNonce` unic per expeditor: o retrimitere nu dublează mesajul;
+  - cache per conversație: comutarea între conversații e instantă;
+  - editare și ștergere optimiste, cu revenire la eroare;
+  - buton „New messages / Latest” când nu ești jos în fir;
+  - linkurile http(s) sunt clicabile;
+  - componenta de 837 de linii e spartă în module: `ConversationList`, `Thread`, `MessageList`, `Composer`, `use-thread`, `use-uploads`, `realtime-client`, `ui`.
+- **Server mai rapid:**
+  - lista de conversații: 3 query-uri în paralel (ultimele mesaje printr-un singur `LATERAL`), în loc de câte unul per conversație;
+  - prima încărcare a unei conversații: mesaje, antet și „Seen” în paralel;
+  - notificările se scriu în lot (`createMany` / `updateMany`).
+- **Fișiere atașate:**
+  - max 5 per mesaj, 10 MB fiecare; imagini, PDF, Office, TXT, CSV (fără SVG, arhive, executabile);
+  - încărcare directă în stocare cu URL semnat, cu bară de progres; din buton, paste sau drag & drop;
+  - imaginile se afișează în fir, restul ca fișiere de descărcat;
+  - descărcarea trece prin `/api/attachments/[id]`, care verifică accesul și face redirect la un URL semnat de 5 min;
+  - mesaj șters → fișierele lui se șterg din stocare și nu mai pot fi descărcate;
+  - local, fără chei R2, fișierele stau în `.uploads/` (ignorat de git).
+- **Mențiuni:**
+  - `@` în canalele de grup deschide lista membrilor; navigare cu săgeți, Enter/Tab alege;
+  - serverul păstrează doar membrii activi al căror `@Nume` apare în text;
+  - notificare separată `MESSAGE_MENTION`, iar cel menționat nu mai primește și cea obișnuită;
+  - mențiunea ta e evidențiată în galben.
+- Deschiderea conversației marchează citite și notificările de mențiune.
+
+**Fișiere:**
+- migrarea `20261208120000_messaging_phase3`: `clientNonce`, `mentionIds`, tabela `MessageAttachment`, tipul `MESSAGE_MENTION`. Doar adaugă; aplicată cu `migrate deploy`;
+- noi:
+  - `src/lib/realtime/{channels,server}.ts`, `src/lib/storage/index.ts`;
+  - `src/lib/messaging/{mentions,realtime-sync}.ts`;
+  - `src/app/api/realtime/token`, `src/app/api/conversations/[id]/attachments`, `src/app/api/attachments/[id]`, `src/app/api/uploads/local`;
+  - componentele din `src/components/dashboard/shared/messages/`;
+  - `docs/realtime-and-storage-setup.md`;
+- modificate:
+  - rutele de mesaje, citire, editare/ștergere și conversație directă;
+  - rutele de invitații, final de colaborare și interese;
+  - `notify.ts`, `server.ts`, `constants.ts`, `types.ts`;
+  - badge-ul și clopoțelul;
+  - `.gitignore`, `package.json` (`ably`, `@aws-sdk/client-s3`, `@aws-sdk/s3-request-presigner`).
+
+**Testat:**
+- API:
+  - tip interzis → 400, prea mare → 400;
+  - trimitere înainte de încărcare → 400, Content-Type greșit la încărcare → 400;
+  - atașamentul altcuiva → 400;
+  - neatașat, văzut de alt utilizator → 404;
+  - același nonce de 2 ori → același mesaj (201, apoi 200);
+  - descărcare pentru membri → 302 → 200, cu numele fișierului corect (diacritice);
+  - mesaj șters → fișierul dă 404;
+  - mențiune → `MESSAGE_MENTION` pentru Ana, notificare obișnuită pentru investitor;
+  - mențiunea unui non-membru e ignorată;
+  - lista arată „📎 Attachment”;
+  - fără cheie Ably, token-ul dă 404.
+- Browser (Ana):
+  - lista de mențiuni și alegerea cu Enter, evidențierea;
+  - trimiterea optimistă („Sending…” → confirmat);
+  - imagine prin drag & drop: previzualizare locală, apoi servită de server;
+  - rețea căzută → „Retry”, după revenire → trimis o singură dată (verificat în DB);
+  - lista se actualizează.
+- `tsc`, eslint (doar 3 avertismente vechi, din alte fișiere) și `next build` trec.
+
+**Neverificat:**
+- Timpul real cu Ably și stocarea în R2 nu sunt verificate, pentru că lipsesc cheile. Codul de rezervă (polling și `.uploads/`) e cel testat. Pașii de configurare sunt în `docs/realtime-and-storage-setup.md`.
+
+**Observații:**
+- Fișierele încărcate, dar netrimise rămân orfane în stocare; curățarea lor e planificată în faza 4.
+- Mesaje de test „P3 TEST…” în General și Experts · Plativo.
+
+---
+
 ## 2026-12-07 · Mesagerie — canalul „Doar investitori”
 
 **Ce s-a făcut:**

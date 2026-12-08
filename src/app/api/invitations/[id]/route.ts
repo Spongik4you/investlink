@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
@@ -6,6 +6,7 @@ import { getCurrentExpertProfile } from "@/lib/dashboard/get-current-expert";
 import { getCurrentStartupProfile } from "@/lib/dashboard/get-current-startup";
 import { notifyCollaborationRequestAnswered } from "@/lib/notifications/notify";
 import { onExpertJoined } from "@/lib/messaging/membership";
+import { announceStartupMembershipChanged } from "@/lib/messaging/realtime-sync";
 
 const respondSchema = z.object({
   action: z.enum(["accept", "decline"]),
@@ -148,6 +149,8 @@ export async function PATCH(
 
     return created;
   });
+
+  after(() => announceStartupMembershipChanged(invitation.startupProfileId));
 
   return NextResponse.json({
     ok: true,

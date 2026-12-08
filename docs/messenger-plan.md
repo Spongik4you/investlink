@@ -1,6 +1,6 @@
 # Mesagerie InvestLink — plan concret
 
-Status: **fazele 1 și 2 implementate** (2026-12-07), inclusiv canalul „Doar investitori”. Fazele 3–4 nu sunt începute.
+Status: **fazele 1 și 2 implementate** (2026-12-07), inclusiv canalul „Doar investitori”. **faza 3 implementată** (2026-12-08); timpul real și R2 așteaptă cheile (vezi `docs/realtime-and-storage-setup.md`). Faza 4 nu e începută.
 
 ---
 
@@ -188,10 +188,41 @@ Nu se trimite o notificare pentru fiecare mesaj. Adăugăm `MESSAGE_RECEIVED` î
 - Indicator „văzut” în conversațiile private (din `lastReadAt` al celuilalt).
 - Canal separat **Doar investitori** (fondator + investitori). *Decis: da.*
 
-### Faza 3: bogat
-- Fișiere atașate (necesită stocare: Vercel Blob, S3 sau Supabase Storage).
-- Mențiuni `@nume`, cu notificare.
-- Timp real (Pusher / Ably / Supabase Realtime) în locul polling-ului.
+### Faza 3: timp real, fișiere, mențiuni — și o bază mai solidă (implementată)
+
+Decizii (2026-12-08): hosting pe **Vercel**, timp real prin **Ably**, fișiere în **Cloudflare R2**.
+
+**Timp real (Ably)**
+- Serverul publică DUPĂ commit-ul în DB (cu `after()` din Next, ca răspunsul să nu aștepte).
+- Canale: `chat:conv:<id>` (mesaj nou/editat/șters, citire), `chat:user:<id>` (lista și badge-ul s-au schimbat, notificare nouă), `chat:typing:<id>` (scrie acum…).
+- Clienții primesc un token de la `/api/realtime/token`: doar pe canalele conversațiilor unde sunt membri activi, cu `clientId` = userId (nu se pot da drept altcineva). TTL scurt (10 min), reînnoit automat.
+- Fără cheie Ably (local, dev): totul merge pe polling, ca înainte.
+- Stabilitate: la reconectare se face resincronizare din DB; un poll lent (60 s) rămâne plasă de siguranță.
+
+**Client mai solid și mai rapid**
+- Trimitere optimistă: mesajul apare imediat, cu stare „se trimite” / „eșuat → reîncearcă”.
+- Idempotență: fiecare mesaj are un `clientNonce`; o retrimitere nu dublează mesajul.
+- Cache per conversație: comutarea între conversații e instantă, datele se reîmprospătează în fundal.
+- Lista conversațiilor: un singur query SQL pentru ultimele mesaje (în loc de unul per conversație).
+- Notificările se scriu în lot, nu una câte una.
+- Componenta mare se sparge în module (listă, fir, câmp de scriere, hook-uri).
+
+**Fișiere atașate (R2)**
+- Max 5 fișiere per mesaj, max 10 MB fiecare. Tipuri: imagini (PNG, JPG, WebP, GIF), PDF, Word, Excel, PowerPoint, TXT, CSV. Fără SVG, ZIP, executabile.
+- Încărcare directă din browser în R2, cu URL semnat (serverul nu transportă fișierul).
+- Descărcare prin `/api/attachments/<id>`: verifică dreptul de acces, apoi redirect spre un URL semnat de 5 min.
+- Mesaj șters → fișierele lui nu mai pot fi descărcate.
+- Local fără chei R2: fișierele se salvează în `.uploads/` (doar în dev).
+
+**Mențiuni**
+- Doar în canalele de grup. `@` deschide lista membrilor; Enter/Tab alege.
+- Se salvează `mentionIds` pe mesaj; serverul păstrează doar membrii activi care apar ca `@Nume` în text.
+- Notificare separată `MESSAGE_MENTION` („X mentioned you in #general · Firma”), fără deduplicare; cel menționat nu mai primește și notificarea obișnuită pentru același mesaj.
+- Editarea nu trimite notificări noi.
+
+**Indicator „scrie…”** prin Ably (doar când timpul real e activ).
+
+**De făcut de utilizator** (conturi, nu le pot crea eu): cont Ably + cheie API; bucket R2 + token API + regula CORS. Pașii sunt în `docs/realtime-and-storage-setup.md`.
 
 ### Faza 4: scală
 - Căutare în mesaje.

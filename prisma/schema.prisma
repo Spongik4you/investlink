@@ -48,6 +48,7 @@ model User {
 
   conversationParticipations ConversationParticipant[]
   sentMessages               Message[]
+  uploadedAttachments        MessageAttachment[]       @relation("AttachmentUploader")
 
   expertProfile   ExpertProfile?
   investorProfile InvestorProfile?
@@ -469,6 +470,8 @@ enum NotificationType {
   /// Mesaj nou într-o conversație. Max O notificare necitită per conversație
   /// (se actualizează, nu se înmulțește) — vezi lib/notifications/notify.ts.
   MESSAGE_RECEIVED
+  /// Cineva te-a menționat (@nume) într-un canal de grup. Fără deduplicare.
+  MESSAGE_MENTION
 }
 
 /// O notificare in-app pentru un utilizator.
@@ -529,6 +532,7 @@ model Conversation {
   startupProfile StartupProfile?           @relation(fields: [startupProfileId], references: [id], onDelete: Cascade)
   participants   ConversationParticipant[]
   messages       Message[]
+  attachments    MessageAttachment[]
 
   // NULL e distinct în Postgres, deci DIRECT (startupProfileId null) nu se lovește aici.
   @@unique([startupProfileId, type])
@@ -567,13 +571,41 @@ model Message {
   /// null pentru mesajele SYSTEM.
   senderId       String?
   kind           MessageKind @default(USER)
+  /// Poate fi gol dacă mesajul are doar fișiere atașate.
   body           String
+  /// Generat de client la trimitere: o retrimitere (rețea instabilă) nu dublează mesajul.
+  clientNonce    String?
+  /// Utilizatorii menționați (@nume), validați de server la trimitere.
+  mentionIds     String[]    @default([])
   editedAt       DateTime?
   deletedAt      DateTime?
   createdAt      DateTime    @default(now())
 
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  sender       User?        @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  conversation Conversation        @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?               @relation(fields: [senderId], references: [id], onDelete: SetNull)
+  attachments  MessageAttachment[]
 
+  @@unique([senderId, clientNonce])
   @@index([conversationId, createdAt])
+}
+
+/// Fișier atașat. Se creează la începutul încărcării (messageId = null) și se
+/// leagă de mesaj la trimitere. Fișierul propriu-zis stă în R2, sub `storageKey`.
+model MessageAttachment {
+  id             String   @id @default(cuid())
+  conversationId String
+  uploaderId     String
+  messageId      String?
+  storageKey     String   @unique
+  fileName       String
+  contentType    String
+  size           Int
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  uploader     User         @relation("AttachmentUploader", fields: [uploaderId], references: [id], onDelete: Cascade)
+  message      Message?     @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@index([uploaderId, messageId, createdAt])
 }

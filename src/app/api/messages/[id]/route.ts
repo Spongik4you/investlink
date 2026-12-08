@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { EDIT_WINDOW_MS, MAX_MESSAGE_LENGTH } from "@/lib/messaging/constants";
+import { loadChatUsers } from "@/lib/messaging/names";
 import {
   getChatUserId,
   getParticipation,
@@ -11,6 +12,8 @@ import {
   writeAccess,
 } from "@/lib/messaging/server";
 import { refreshMessagePreview } from "@/lib/notifications/notify";
+import { publishToConversation, publishToUsers } from "@/lib/realtime/server";
+import { deleteObject } from "@/lib/storage";
 
 /**
  * Găsește un mesaj pe care utilizatorul are voie să-l modifice:
@@ -28,9 +31,11 @@ async function loadEditable(messageId: string, userId: string) {
       senderId: true,
       kind: true,
       body: true,
+      mentionIds: true,
       createdAt: true,
       deletedAt: true,
       conversationId: true,
+      attachments: { select: { storageKey: true } },
     },
   });
   if (!msg || msg.senderId !== userId || msg.kind !== "USER") {
@@ -55,18 +60,27 @@ async function loadEditable(messageId: string, userId: string) {
   const access = await writeAccess(part, userId);
   if (!access.ok) return { error: NextResponse.json({ error: access.reason }, { status: 403 }) };
 
-  return { msg };
+  return { msg, part };
+}
+
+/** Timp real după o modificare: mesajul nou pe canal + lista membrilor reîmprospătată. */
+function announce(conversationId: string, memberIds: string[], dto: Awaited<ReturnType<typeof toDtos>>[number]) {
+  after(async () => {
+    await Promise.all([
+      publishToConversation(conversationId, "message", dto),
+      publishToUsers(memberIds, "inbox", { conversationId, notifications: true }),
+    ]);
+  });
 }
 
 const editSchema = z.object({
   body: z
     .string()
     .trim()
-    .min(1, "Mesajul e gol.")
     .max(MAX_MESSAGE_LENGTH, `Mesajul e prea lung (max ${MAX_MESSAGE_LENGTH} de caractere).`),
 });
 
-/** Editează propriul mesaj (în primele 15 minute). */
+/** Editează propriul mesaj (în primele 15 minute). Editarea nu trimite notificări noi de mențiune. */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const userId = await getChatUserId();
@@ -82,24 +96,41 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const res = await loadEditable(id, userId);
   if ("error" in res) return res.error;
+  const { msg, part } = res;
+  const body = parsed.data.body;
+  if (!body && msg.attachments.length === 0) {
+    return NextResponse.json({ error: "Mesajul e gol." }, { status: 400 });
+  }
 
-  const { msg } = res;
+  // Mențiunile rămân doar dacă `@Nume` mai apare în textul nou.
+  const names = await loadChatUsers(prisma, msg.mentionIds);
+  const mentionIds = msg.mentionIds.filter((mid) => {
+    const name = names.get(mid)?.name;
+    return Boolean(name) && body.includes(`@${name}`);
+  });
+
   const updated = await prisma.$transaction(async (tx) => {
     const row = await tx.message.update({
       where: { id },
-      data: { body: parsed.data.body, editedAt: new Date() },
+      data: { body, mentionIds, editedAt: new Date() },
       select: messageSelect,
     });
-    await refreshMessagePreview(tx, msg.conversationId, userId, msg.body, parsed.data.body);
+    await refreshMessagePreview(tx, msg.conversationId, userId, msg.body, body, msg.attachments.length);
     return row;
   });
   const [dto] = await toDtos([updated]);
+  announce(
+    msg.conversationId,
+    part.conversation.participants.map((p) => p.userId),
+    dto,
+  );
   return NextResponse.json({ ok: true, message: dto });
 }
 
 /**
  * Șterge propriul mesaj (în primele 15 minute). Ștergere „soft": rândul rămâne
- * cu deletedAt, iar ceilalți văd „Message deleted" — firul nu devine confuz.
+ * cu deletedAt, iar ceilalți văd „Message deleted". Fișierele atașate se șterg
+ * din stocare (după răspuns) — nu mai sunt accesibile nimănui.
  */
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -108,17 +139,25 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const res = await loadEditable(id, userId);
   if ("error" in res) return res.error;
+  const { msg, part } = res;
 
-  const { msg } = res;
   const updated = await prisma.$transaction(async (tx) => {
     const row = await tx.message.update({
       where: { id },
       data: { deletedAt: new Date() },
       select: messageSelect,
     });
-    await refreshMessagePreview(tx, msg.conversationId, userId, msg.body, null);
+    await refreshMessagePreview(tx, msg.conversationId, userId, msg.body, null, msg.attachments.length);
     return row;
   });
   const [dto] = await toDtos([updated]);
+  announce(
+    msg.conversationId,
+    part.conversation.participants.map((p) => p.userId),
+    dto,
+  );
+  if (msg.attachments.length) {
+    after(() => Promise.all(msg.attachments.map((a) => deleteObject(a.storageKey))).then(() => undefined));
+  }
   return NextResponse.json({ ok: true, message: dto });
 }

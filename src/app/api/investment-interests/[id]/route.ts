@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
@@ -6,6 +6,7 @@ import { getCurrentInvestorProfile } from "@/lib/dashboard/get-current-investor"
 import { getCurrentStartupProfile } from "@/lib/dashboard/get-current-startup";
 import { notifyInvestmentInterestAnswered } from "@/lib/notifications/notify";
 import { onInvestorAccepted } from "@/lib/messaging/membership";
+import { announceStartupMembershipChanged } from "@/lib/messaging/realtime-sync";
 
 const respondSchema = z.object({
   action: z.enum(["accept", "decline"]),
@@ -109,6 +110,9 @@ export async function PATCH(
       await onInvestorAccepted(tx, interest.startupProfileId, interest.investorProfileId);
     }
   });
+
+  // Timp real: canale noi pentru investitor, mesaje automate pentru echipă.
+  after(() => announceStartupMembershipChanged(interest.startupProfileId));
 
   return NextResponse.json({
     ok: true,

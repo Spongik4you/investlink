@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 /**
  * Rulează `fn` la fiecare `intervalMs`, DOAR cât tab-ul e vizibil.
  * La revenirea în tab rulează imediat, ca utilizatorul să nu aștepte un ciclu.
- * (Faza 3 înlocuiește polling-ul cu timp real; până atunci, ăsta e tot.)
+ * Cu timp real activ, rămâne doar o plasă de siguranță cu interval lung.
  */
 export function usePolling(fn: () => void | Promise<void>, intervalMs: number, enabled = true) {
   const fnRef = useRef(fn);

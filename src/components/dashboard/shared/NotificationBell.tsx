@@ -5,7 +5,8 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Bell, Check, Loader2 } from "lucide-react";
 
-import { MESSAGES_READ_EVENT } from "./messages/use-polling";
+import { useRealtimeStatus, useUserChannel } from "./messages/realtime-client";
+import { MESSAGES_READ_EVENT, usePolling } from "./messages/use-polling";
 
 type NotificationItem = {
   id: string;
@@ -64,6 +65,13 @@ export function NotificationBell() {
     window.addEventListener(MESSAGES_READ_EVENT, load);
     return () => window.removeEventListener(MESSAGES_READ_EVENT, load);
   }, [load]);
+
+  // Notificările noi apar imediat (timp real); fără timp real, verificăm la un minut.
+  const live = useRealtimeStatus() === "live";
+  useUserChannel((m) => {
+    if (m.name === "inbox" && (m.data as { notifications?: boolean } | undefined)?.notifications) void load();
+  });
+  usePolling(load, live ? 5 * 60_000 : 60_000);
 
   // Închide dropdown-ul la click în afară.
   useEffect(() => {

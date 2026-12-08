@@ -3,7 +3,9 @@ import { Prisma } from "@prisma/client";
 
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { storageMode } from "@/lib/storage";
 import { canMessageDirect } from "./access";
+import { isImageType } from "./constants";
 import { loadChatUsers, type ChatUser } from "./names";
 import type { ChatMessageDto } from "./types";
 
@@ -54,51 +56,80 @@ const CHANNEL_TITLE = {
   STARTUP_INVESTORS: "Investors",
 } as const;
 
+type LastMessageRow = {
+  conversationId: string;
+  body: string;
+  createdAt: Date;
+  kind: "USER" | "SYSTEM";
+  deletedAt: Date | null;
+  senderId: string | null;
+  attachmentCount: number;
+};
+
+/**
+ * Ultimul mesaj vizibil din fiecare conversație a utilizatorului — un singur
+ * query (LATERAL + LIMIT 1 folosește indexul conversationId+createdAt).
+ */
+async function lastMessages(userId: string): Promise<Map<string, LastMessageRow>> {
+  const rows = await prisma.$queryRaw<LastMessageRow[]>(Prisma.sql`
+    SELECT p."conversationId", lm.body, lm."createdAt", lm.kind, lm."deletedAt", lm."senderId",
+      (SELECT COUNT(*) FROM "MessageAttachment" a WHERE a."messageId" = lm.id)::int AS "attachmentCount"
+    FROM "ConversationParticipant" p
+    CROSS JOIN LATERAL (
+      SELECT m.id, m.body, m."createdAt", m.kind, m."deletedAt", m."senderId"
+      FROM "Message" m
+      WHERE m."conversationId" = p."conversationId"
+        AND (p."leftAt" IS NULL OR m."createdAt" <= p."leftAt")
+      ORDER BY m."createdAt" DESC, m.id DESC
+      LIMIT 1
+    ) lm
+    WHERE p."userId" = ${userId}
+  `);
+  return new Map(rows.map((r) => [r.conversationId, r]));
+}
+
+/** Textul scurt din listă pentru ultimul mesaj. */
+function previewOf(m: LastMessageRow): string {
+  if (m.deletedAt) return "Message deleted";
+  if (m.body.trim()) return m.body;
+  if (m.attachmentCount > 0) return m.attachmentCount === 1 ? "📎 Attachment" : `📎 ${m.attachmentCount} attachments`;
+  return "";
+}
+
 export async function listConversations(userId: string): Promise<ConversationListItem[]> {
-  const participations = await prisma.conversationParticipant.findMany({
-    where: { userId },
-    select: {
-      leftAt: true,
-      conversation: {
-        select: {
-          id: true,
-          type: true,
-          lastMessageAt: true,
-          createdAt: true,
-          startupProfile: { select: { id: true, companyName: true } },
-          participants: { select: { userId: true } },
+  // Trei query-uri în paralel, indiferent de numărul de conversații.
+  const [participations, unread, lastByConv] = await Promise.all([
+    prisma.conversationParticipant.findMany({
+      where: { userId },
+      select: {
+        leftAt: true,
+        conversation: {
+          select: {
+            id: true,
+            type: true,
+            createdAt: true,
+            startupProfile: { select: { id: true, companyName: true } },
+            participants: { select: { userId: true } },
+          },
         },
       },
-    },
-  });
-
-  const [unread, lastMessages] = await Promise.all([
+    }),
     unreadByConversation(userId),
-    Promise.all(
-      participations.map((p) =>
-        prisma.message.findFirst({
-          where: {
-            conversationId: p.conversation.id,
-            ...(p.leftAt ? { createdAt: { lte: p.leftAt } } : {}),
-          },
-          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-          select: { body: true, createdAt: true, kind: true, deletedAt: true, senderId: true },
-        }),
-      ),
-    ),
+    lastMessages(userId),
   ]);
+  const lastMessagesList = participations.map((p) => lastByConv.get(p.conversation.id) ?? null);
 
   const otherIds = participations.flatMap((p) =>
     p.conversation.type === "DIRECT"
       ? p.conversation.participants.map((x) => x.userId).filter((id) => id !== userId)
       : [],
   );
-  const senderIds = lastMessages.flatMap((m) => (m?.senderId ? [m.senderId] : []));
+  const senderIds = lastMessagesList.flatMap((m) => (m?.senderId ? [m.senderId] : []));
   const users = await loadChatUsers(prisma, [...otherIds, ...senderIds]);
 
   const items = participations.map((p, i): ConversationListItem => {
     const c = p.conversation;
-    const last = lastMessages[i];
+    const last = lastMessagesList[i];
     const startupName = c.startupProfile?.companyName?.trim() || "Startup";
 
     let title: string;
@@ -125,7 +156,7 @@ export async function listConversations(userId: string): Promise<ConversationLis
       startup: c.startupProfile ? { id: c.startupProfile.id, name: startupName } : null,
       lastMessage: last
         ? {
-            body: last.deletedAt ? "Message deleted" : last.body,
+            body: previewOf(last),
             at: last.createdAt.toISOString(),
             senderName: last.senderId ? (users.get(last.senderId)?.name ?? null) : null,
             system: last.kind === "SYSTEM",
@@ -153,6 +184,8 @@ export type ConversationHeader = {
   readOnly: boolean;
   readOnlyReason: string | null;
   members: Array<ChatUser & { me: boolean; canDirect: boolean }>;
+  /** Fișierele atașate sunt disponibile (stocare configurată). */
+  attachmentsEnabled: boolean;
 };
 
 /**
@@ -234,6 +267,7 @@ export async function getConversationHeader(part: Participation, userId: string)
     readOnly: !access.ok,
     readOnlyReason: access.ok ? null : access.reason,
     members,
+    attachmentsEnabled: storageMode() !== "disabled",
   };
 }
 
@@ -247,25 +281,50 @@ export const messageSelect = {
   createdAt: true,
   editedAt: true,
   deletedAt: true,
-} as const;
+  clientNonce: true,
+  mentionIds: true,
+  attachments: {
+    select: { id: true, fileName: true, contentType: true, size: true },
+    orderBy: { createdAt: "asc" },
+  },
+} as const satisfies Prisma.MessageSelect;
 
 export type MessageRow = Prisma.MessageGetPayload<{ select: typeof messageSelect }>;
 
 export async function toDtos(rows: MessageRow[]): Promise<ChatMessageDto[]> {
   const users = await loadChatUsers(
     prisma,
-    rows.flatMap((r) => (r.senderId ? [r.senderId] : [])),
+    rows.flatMap((r) => [...(r.senderId ? [r.senderId] : []), ...r.mentionIds]),
   );
   return rows.map((r) => {
     const u = r.senderId ? users.get(r.senderId) : undefined;
+    const deleted = r.deletedAt !== null;
     return {
       id: r.id,
       kind: r.kind,
-      body: r.deletedAt ? null : r.body,
-      deleted: r.deletedAt !== null,
+      body: deleted ? null : r.body,
+      deleted,
       createdAt: r.createdAt.toISOString(),
       editedAt: r.editedAt?.toISOString() ?? null,
       sender: u ? { id: u.id, name: u.name, initials: u.initials } : null,
+      clientNonce: r.clientNonce,
+      mentions: deleted
+        ? []
+        : r.mentionIds.flatMap((id) => {
+            const m = users.get(id);
+            return m ? [{ id, name: m.name }] : [];
+          }),
+      // Un mesaj șters nu-și mai expune fișierele.
+      attachments: deleted
+        ? []
+        : r.attachments.map((a) => ({
+            id: a.id,
+            name: a.fileName,
+            size: a.size,
+            contentType: a.contentType,
+            isImage: isImageType(a.contentType),
+            url: `/api/attachments/${a.id}`,
+          })),
     };
   });
 }

@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
-import type { Prisma } from "@prisma/client";
+import { after, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
-import { MAX_MESSAGE_LENGTH } from "@/lib/messaging/constants";
+import { MAX_ATTACHMENTS_PER_MESSAGE, MAX_MESSAGE_LENGTH } from "@/lib/messaging/constants";
+import { resolveMentions } from "@/lib/messaging/mentions";
 import {
   getChatUserId,
   getConversationHeader,
@@ -14,6 +15,8 @@ import {
   writeAccess,
 } from "@/lib/messaging/server";
 import { notifyMessageReceived } from "@/lib/notifications/notify";
+import { publishToConversation, publishToUsers } from "@/lib/realtime/server";
+import { objectSize } from "@/lib/storage";
 
 const PAGE_SIZE = 50;
 const RATE_LIMIT_PER_MINUTE = 30;
@@ -109,32 +112,52 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     where = { AND: [visible, cw] };
   }
 
-  const rows = await prisma.message.findMany({
-    where,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: PAGE_SIZE + 1,
-    select: messageSelect,
-  });
-  const hasMore = rows.length > PAGE_SIZE;
-  const page = rows.slice(0, PAGE_SIZE).reverse();
+  const loadPage = async () => {
+    const rows = await prisma.message.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: PAGE_SIZE + 1,
+      select: messageSelect,
+    });
+    return {
+      hasMore: rows.length > PAGE_SIZE,
+      messages: await toDtos(rows.slice(0, PAGE_SIZE).reverse()),
+    };
+  };
 
-  const messages = await toDtos(page);
-  if (before) return NextResponse.json({ messages, hasMore });
+  if (before) return NextResponse.json(await loadPage());
 
-  const [header, readAt] = await Promise.all([
+  // Prima încărcare: mesajele, antetul și „Seen" în paralel.
+  const [page, header, readAt] = await Promise.all([
+    loadPage(),
     getConversationHeader(part, userId),
     otherReadAt(id, userId),
   ]);
-  return NextResponse.json({ messages, hasMore, header, meId: userId, serverTime, otherReadAt: readAt });
+  return NextResponse.json({ ...page, header, meId: userId, serverTime, otherReadAt: readAt });
 }
 
-const sendSchema = z.object({
-  body: z
-    .string()
-    .trim()
-    .min(1, "Mesajul e gol.")
-    .max(MAX_MESSAGE_LENGTH, `Mesajul e prea lung (max ${MAX_MESSAGE_LENGTH} de caractere).`),
-});
+const sendSchema = z
+  .object({
+    body: z
+      .string()
+      .trim()
+      .max(MAX_MESSAGE_LENGTH, `Mesajul e prea lung (max ${MAX_MESSAGE_LENGTH} de caractere).`)
+      .default(""),
+    /** Generat de client; o retrimitere cu același nonce întoarce mesajul existent. */
+    clientNonce: z.string().min(8).max(64).optional(),
+    mentionIds: z.array(z.string()).max(50).default([]),
+    attachmentIds: z.array(z.string()).max(MAX_ATTACHMENTS_PER_MESSAGE).default([]),
+  })
+  .refine((d) => d.body.length > 0 || d.attachmentIds.length > 0, { message: "Mesajul e gol." });
+
+async function existingByNonce(conversationId: string, userId: string, nonce: string | undefined) {
+  if (!nonce) return null;
+  const row = await prisma.message.findUnique({
+    where: { senderId_clientNonce: { senderId: userId, clientNonce: nonce } },
+    select: { ...messageSelect, conversationId: true },
+  });
+  return row && row.conversationId === conversationId ? row : null;
+}
 
 /** Trimite un mesaj. Verifică apartenența și dreptul de scriere LA FIECARE mesaj. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -148,6 +171,14 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       { error: parsed.error.issues[0]?.message ?? "Date invalide." },
       { status: 400 },
     );
+  }
+  const { body, clientNonce, attachmentIds } = parsed.data;
+
+  // Retrimitere (rețeaua a căzut după ce serverul salvase): același mesaj, fără dublură.
+  const duplicate = await existingByNonce(id, userId, clientNonce);
+  if (duplicate) {
+    const [dto] = await toDtos([duplicate]);
+    return NextResponse.json({ ok: true, message: dto });
   }
 
   const part = await getParticipation(id, userId);
@@ -166,22 +197,83 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     );
   }
 
-  const now = new Date();
-  const created = await prisma.$transaction(async (tx) => {
-    const msg = await tx.message.create({
-      data: { conversationId: id, senderId: userId, body: parsed.data.body, createdAt: now },
-      select: messageSelect,
-    });
-    await tx.conversation.update({ where: { id }, data: { lastMessageAt: now } });
-    // Propriul mesaj nu e „necitit" pentru mine.
-    await tx.conversationParticipant.update({
-      where: { id: part.id },
-      data: { lastReadAt: now },
-    });
-    await notifyMessageReceived(tx, id, userId, parsed.data.body);
-    return msg;
+  // Fișierele: ale mele, din conversația asta, încă nelegate și încărcate complet.
+  const attachments = attachmentIds.length
+    ? await prisma.messageAttachment.findMany({
+        where: { id: { in: attachmentIds }, uploaderId: userId, conversationId: id, messageId: null },
+        select: { id: true, storageKey: true, size: true },
+      })
+    : [];
+  if (attachments.length !== new Set(attachmentIds).size) {
+    return NextResponse.json({ error: "Some attachments are no longer available." }, { status: 400 });
+  }
+  const sizes = await Promise.all(attachments.map((a) => objectSize(a.storageKey)));
+  if (sizes.some((size, i) => size !== attachments[i].size)) {
+    return NextResponse.json({ error: "An upload has not finished. Try again." }, { status: 400 });
+  }
+
+  const activeMemberIds = part.conversation.participants.map((p) => p.userId);
+  const mentionIds = await resolveMentions(prisma, {
+    conversationType: part.conversation.type,
+    activeMemberIds,
+    senderId: userId,
+    body,
+    candidateIds: parsed.data.mentionIds,
   });
 
+  const now = new Date();
+  let created;
+  let recipients: string[] = [];
+  try {
+    created = await prisma.$transaction(async (tx) => {
+      const msg = await tx.message.create({
+        data: { conversationId: id, senderId: userId, body, clientNonce, mentionIds, createdAt: now },
+        select: { id: true },
+      });
+      if (attachments.length) {
+        const linked = await tx.messageAttachment.updateMany({
+          where: { id: { in: attachments.map((a) => a.id) }, messageId: null },
+          data: { messageId: msg.id },
+        });
+        if (linked.count !== attachments.length) throw new Error("ATTACHMENT_RACE");
+      }
+      await tx.conversation.update({ where: { id }, data: { lastMessageAt: now } });
+      // Propriul mesaj nu e „necitit" pentru mine.
+      await tx.conversationParticipant.update({
+        where: { id: part.id },
+        data: { lastReadAt: now },
+      });
+      recipients = await notifyMessageReceived(tx, id, userId, body, {
+        mentionIds,
+        attachmentCount: attachments.length,
+      });
+      return tx.message.findUniqueOrThrow({ where: { id: msg.id }, select: messageSelect });
+    });
+  } catch (e) {
+    // Două cereri cu același nonce în paralel: a doua pierde pe indexul unic.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      const existing = await existingByNonce(id, userId, clientNonce);
+      if (existing) {
+        const [dto] = await toDtos([existing]);
+        return NextResponse.json({ ok: true, message: dto });
+      }
+    }
+    if (e instanceof Error && e.message === "ATTACHMENT_RACE") {
+      return NextResponse.json({ error: "Some attachments are no longer available." }, { status: 400 });
+    }
+    throw e;
+  }
+
   const [dto] = await toDtos([created]);
+
+  // După răspuns: evenimentele de timp real (nu întârzie trimiterea).
+  after(async () => {
+    await Promise.all([
+      publishToConversation(id, "message", dto),
+      publishToUsers(recipients, "inbox", { conversationId: id, notifications: true }),
+      publishToUsers([userId], "inbox", { conversationId: id }),
+    ]);
+  });
+
   return NextResponse.json({ ok: true, message: dto }, { status: 201 });
 }

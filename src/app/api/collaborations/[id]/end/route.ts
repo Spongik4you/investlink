@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
@@ -6,6 +6,7 @@ import { getCurrentStartupProfile } from "@/lib/dashboard/get-current-startup";
 import { getCurrentExpertProfile } from "@/lib/dashboard/get-current-expert";
 import { notifyCollaborationEnded } from "@/lib/notifications/notify";
 import { onExpertCollaborationEnded } from "@/lib/messaging/membership";
+import { announceStartupMembershipChanged } from "@/lib/messaging/realtime-sync";
 
 const endSchema = z.object({
   outcome: z.enum(["completed", "cancelled"]),
@@ -123,6 +124,8 @@ export async function PATCH(
 
     return result;
   });
+
+  after(() => announceStartupMembershipChanged(updated.startupProfileId));
 
   return NextResponse.json({ ok: true, status: updated.status });
 }

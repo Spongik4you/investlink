@@ -241,39 +241,47 @@ export async function notifyInvestmentInterestAnswered(
 
 // ─── Mesagerie ───────────────────────────────────────────────────────
 
+const ROLE_PATH = { STARTUP: "startup", EXPERT: "expert", INVESTOR: "investor" } as const;
+
 const CHANNEL_SLUG = {
   STARTUP_GENERAL: "general",
   STARTUP_EXPERTS: "experts",
   STARTUP_INVESTORS: "investors",
 } as const;
 
-const ROLE_PATH = { STARTUP: "startup", EXPERT: "expert", INVESTOR: "investor" } as const;
-
 /** Linkul notificării de mesaj; servește și drept cheie de deduplicare per conversație. */
 export function messagesLinkPath(type: keyof typeof ROLE_PATH, conversationId: string): string {
   return `/dashboard/${ROLE_PATH[type]}/messages?c=${conversationId}`;
 }
 
-function messagePreview(type: string, senderName: string, body: string): string {
-  const preview = body.length > 140 ? `${body.slice(0, 137)}…` : body;
+function messagePreview(type: string, senderName: string, body: string, attachmentCount = 0): string {
+  let text = body.trim();
+  if (!text && attachmentCount > 0) {
+    text = attachmentCount === 1 ? "📎 Attachment" : `📎 ${attachmentCount} attachments`;
+  }
+  const preview = text.length > 140 ? `${text.slice(0, 137)}…` : text;
   return type === "DIRECT" ? preview : `${senderName}: ${preview}`;
 }
 
 /**
  * Mesaj nou → notificăm membrii activi, în afară de expeditor.
  *
- * NU o notificare per mesaj: dacă destinatarul are deja una NECITITĂ pentru
- * aceeași conversație, o actualizăm (text + dată) în loc să creăm alta.
- * Badge-ul de necitite din meniu e cel care numără mesajele; notificarea doar
- * semnalează „ai ceva nou în conversația X". Se marchează citită automat când
- * conversația e deschisă (POST /api/conversations/[id]/read).
+ *  - Cei MENȚIONAȚI primesc o notificare MESSAGE_MENTION proprie (nu se
+ *    deduplică: o mențiune e adresată direct omului) și nu mai primesc și
+ *    notificarea obișnuită pentru același mesaj.
+ *  - Ceilalți: cel mult O notificare MESSAGE_RECEIVED necitită per conversație;
+ *    dacă există deja, o actualizăm (text + dată) în loc să creăm alta.
+ *
+ * Totul în lot: 3–4 query-uri indiferent de mărimea canalului.
+ * Întoarce destinatarii, ca apelantul să le trimită evenimentul de timp real.
  */
 export async function notifyMessageReceived(
   db: Db,
   conversationId: string,
   senderId: string,
   body: string,
-): Promise<void> {
+  opts: { mentionIds?: string[]; attachmentCount?: number } = {},
+): Promise<string[]> {
   const conv = await db.conversation.findUnique({
     where: { id: conversationId },
     select: {
@@ -285,36 +293,67 @@ export async function notifyMessageReceived(
       },
     },
   });
-  if (!conv || conv.participants.length === 0) return;
+  if (!conv || conv.participants.length === 0) return [];
 
   const sender = await loadChatUser(db, senderId);
   const senderName = sender?.name ?? "Someone";
   const company = conv.startupProfile?.companyName?.trim() || "your startup";
-
-  const title =
-    conv.type === "DIRECT"
-      ? `New message from ${senderName}`
-      : `New messages in #${CHANNEL_SLUG[conv.type]} · ${company}`;
-  const notifBody = messagePreview(conv.type, senderName, body);
+  const where = conv.type === "DIRECT" ? null : `#${CHANNEL_SLUG[conv.type]} · ${company}`;
+  const notifBody = messagePreview(conv.type, senderName, body, opts.attachmentCount);
   const now = new Date();
 
-  for (const { user } of conv.participants) {
-    const linkPath = messagesLinkPath(user.type, conversationId);
-    const existing = await db.notification.findFirst({
-      where: { userId: user.id, type: "MESSAGE_RECEIVED", linkPath, readAt: null },
-      select: { id: true },
+  const mentioned = new Set(opts.mentionIds ?? []);
+  const recipients = conv.participants.map((p) => p.user);
+  const mentionTargets = recipients.filter((u) => mentioned.has(u.id));
+  const regular = recipients.filter((u) => !mentioned.has(u.id));
+
+  if (mentionTargets.length > 0) {
+    await db.notification.createMany({
+      data: mentionTargets.map((u) => ({
+        userId: u.id,
+        type: "MESSAGE_MENTION" as const,
+        title: `${senderName} mentioned you${where ? ` in ${where}` : ""}`,
+        body: notifBody,
+        linkPath: messagesLinkPath(u.type, conversationId),
+        createdAt: now,
+      })),
     });
-    if (existing) {
-      await db.notification.update({
-        where: { id: existing.id },
+  }
+
+  if (regular.length > 0) {
+    const title = where ? `New messages in ${where}` : `New message from ${senderName}`;
+    const existing = await db.notification.findMany({
+      where: {
+        userId: { in: regular.map((u) => u.id) },
+        type: "MESSAGE_RECEIVED",
+        readAt: null,
+        linkPath: { endsWith: `?c=${conversationId}` },
+      },
+      select: { id: true, userId: true },
+    });
+    if (existing.length > 0) {
+      await db.notification.updateMany({
+        where: { id: { in: existing.map((n) => n.id) } },
         data: { title, body: notifBody, createdAt: now },
       });
-    } else {
-      await db.notification.create({
-        data: { userId: user.id, type: "MESSAGE_RECEIVED", title, body: notifBody, linkPath, createdAt: now },
+    }
+    const has = new Set(existing.map((n) => n.userId));
+    const fresh = regular.filter((u) => !has.has(u.id));
+    if (fresh.length > 0) {
+      await db.notification.createMany({
+        data: fresh.map((u) => ({
+          userId: u.id,
+          type: "MESSAGE_RECEIVED" as const,
+          title,
+          body: notifBody,
+          linkPath: messagesLinkPath(u.type, conversationId),
+          createdAt: now,
+        })),
       });
     }
   }
+
+  return recipients.map((u) => u.id);
 }
 
 /**
@@ -328,17 +367,23 @@ export async function refreshMessagePreview(
   senderId: string,
   oldBody: string,
   newBody: string | null,
+  attachmentCount = 0,
 ): Promise<void> {
   const conv = await db.conversation.findUnique({ where: { id: conversationId }, select: { type: true } });
   if (!conv) return;
   const senderName = (await loadChatUser(db, senderId))?.name ?? "Someone";
   await db.notification.updateMany({
     where: {
-      type: "MESSAGE_RECEIVED",
+      type: { in: ["MESSAGE_RECEIVED", "MESSAGE_MENTION"] },
       readAt: null,
       linkPath: { endsWith: `?c=${conversationId}` },
-      body: messagePreview(conv.type, senderName, oldBody),
+      body: messagePreview(conv.type, senderName, oldBody, attachmentCount),
     },
-    data: { body: messagePreview(conv.type, senderName, newBody ?? "Message deleted") },
+    data: {
+      body:
+        newBody === null
+          ? messagePreview(conv.type, senderName, "Message deleted")
+          : messagePreview(conv.type, senderName, newBody, attachmentCount),
+    },
   });
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { useRealtimeReconnect, useRealtimeStatus, useUserChannel } from "./realtime-client";
 import { MESSAGES_READ_EVENT, usePolling } from "./use-polling";
 
 /** Numărul de mesaje necitite, lângă „Messages" în meniul lateral. */
@@ -27,7 +28,13 @@ export function UnreadMessagesBadge() {
     return () => window.removeEventListener(MESSAGES_READ_EVENT, load);
   }, [load]);
 
-  usePolling(load, 30_000);
+  // Timp real: se actualizează la fiecare eveniment „inbox"; polling-ul rămâne plasă de siguranță.
+  const live = useRealtimeStatus() === "live";
+  useUserChannel((m) => {
+    if (m.name === "inbox") void load();
+  });
+  useRealtimeReconnect(() => void load());
+  usePolling(load, live ? 5 * 60_000 : 30_000);
 
   if (total <= 0) return null;
   return (

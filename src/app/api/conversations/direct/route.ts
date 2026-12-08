@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { canMessageDirect } from "@/lib/messaging/access";
 import { getOrCreateDirect } from "@/lib/messaging/membership";
 import { getChatUserId } from "@/lib/messaging/server";
+import { publishToUsers } from "@/lib/realtime/server";
 
 const schema = z.object({ otherUserId: z.string().min(1).max(64) });
 
@@ -41,5 +42,7 @@ export async function POST(req: Request) {
   }
 
   const conversation = await prisma.$transaction((tx) => getOrCreateDirect(tx, userId, otherUserId));
+  // Conversație nouă pentru amândoi: token nou (canal nou) și listă reîncărcată.
+  after(() => publishToUsers([userId, otherUserId], "inbox", { membership: true }).then(() => undefined));
   return NextResponse.json({ ok: true, id: conversation.id }, { status: 201 });
 }
