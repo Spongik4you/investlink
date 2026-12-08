@@ -3,6 +3,7 @@
 import { useState } from "react";
 import styles from "@/app/onboarding/onboarding.module.css";
 import { useOnboardingStepSync } from "@/contexts/OnboardingWizardContext";
+import { GEOGRAPHIES, SECTORS, STAGES } from "@/lib/taxonomy";
 
 type Props = {
   onBack: () => void;
@@ -10,60 +11,29 @@ type Props = {
 };
 
 export default function InvestorStep3({ onBack, onNext }: Props) {
-  const [sectors, setSectors] = useState<string[]>([
-    "🤖 Artificial Intelligence",
-    "🌿 CleanTech / GreenTech",
-    "💳 FinTech",
-  ]);
+  // Opțiunile vin din taxonomia comună; serverul salvează codurile.
+  const [sectors, setSectors] = useState<string[]>(
+    ["ai", "cleantech", "fintech"].map(SECTORS.tag),
+  );
   const [otherSector, setOtherSector] = useState("");
 
-  const [stages, setStages] = useState<string[]>([
-    "Pre-Seed",
-    "Seed",
-    "Series A",
-  ]);
+  const [stages, setStages] = useState<string[]>(
+    ["pre-seed", "seed", "series-a"].map(STAGES.label) as string[],
+  );
   const [otherStage, setOtherStage] = useState("");
 
-  const [geographies, setGeographies] = useState<string[]>([
-    "🌎 North America",
-    "🌐 Global / No Preference",
-  ]);
+  const [geographies, setGeographies] = useState<string[]>(
+    ["north-america", "global"].map(GEOGRAPHIES.tag),
+  );
   const [otherGeo, setOtherGeo] = useState("");
 
-  const sectorOptions = [
-    "🤖 Artificial Intelligence",
-    "🌿 CleanTech / GreenTech",
-    "🏥 HealthTech / BioTech",
-    "💳 FinTech",
-    "🚀 Space Tech",
-    "🔒 Cybersecurity",
-    "🛒 E-Commerce",
-    "🎮 Gaming / Web3",
-    "🏗 PropTech / Real Estate",
-    "🎓 EdTech",
-    "🍔 FoodTech / AgriTech",
-    "🏭 DeepTech / Hardware",
-    "📦 Logistics / Supply Chain",
-    "🧩 SaaS / B2B Software",
-  ];
+  const sectorOptions = SECTORS.tags;
 
-  const stageOptions = [
-    "Pre-Seed",
-    "Seed",
-    "Series A",
-    "Series B",
-    "Series C+",
-    "Growth",
-  ];
+  const stageOptions = ["pre-seed", "seed", "series-a", "series-b", "series-c-plus", "growth"].map(
+    STAGES.label,
+  ) as string[];
 
-  const geographyOptions = [
-    "🌎 North America",
-    "🌍 Europe",
-    "🌏 Asia-Pacific",
-    "🌍 Africa",
-    "🌎 Latin America",
-    "🌐 Global / No Preference",
-  ];
+  const geographyOptions = GEOGRAPHIES.tags;
 
   const toggleMulti = (
     value: string,

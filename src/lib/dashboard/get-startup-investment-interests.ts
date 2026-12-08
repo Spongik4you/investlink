@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { SECTORS, investorTypeLabel } from "@/lib/taxonomy";
 
 export type StartupInvestmentInterestItem = {
   id: string;
@@ -56,6 +57,7 @@ export async function getStartupInvestmentInterests(
           lastName: true,
           professionalTitle: true,
           investorType: true,
+          investorTypeOther: true,
           country: true,
           city: true,
           sectors: true,
@@ -74,9 +76,9 @@ export async function getStartupInvestmentInterests(
       userId: i.investorProfile.userId,
       name: nameFrom(i.investorProfile.firstName, i.investorProfile.lastName),
       title: i.investorProfile.professionalTitle,
-      investorType: i.investorProfile.investorType,
+      investorType: investorTypeLabel(i.investorProfile.investorType, i.investorProfile.investorTypeOther),
       location: locationOf(i.investorProfile.country, i.investorProfile.city),
-      sectors: i.investorProfile.sectors.slice(0, 4),
+      sectors: SECTORS.labels(i.investorProfile.sectors).slice(0, 4),
     },
   }));
 

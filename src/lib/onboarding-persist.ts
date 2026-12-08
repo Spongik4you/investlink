@@ -1,5 +1,19 @@
 import type { UserType, Prisma } from "@prisma/client";
 
+import {
+  AVAILABILITY,
+  EXPERT_CATEGORIES,
+  GEOGRAPHIES,
+  INVESTMENT_FREQUENCIES,
+  INVESTOR_TYPES,
+  RISK_APPETITES,
+  SECTORS,
+  STAGES,
+  canonicalCountry,
+  cleanLabel,
+  cleanLabels,
+} from "@/lib/taxonomy";
+
 export type OnboardingStepPayload = Record<
   string,
   Record<string, unknown> | undefined
@@ -61,6 +75,11 @@ function cleanString(value: unknown): string | null {
   return s || null;
 }
 
+/** Cheia aleasă sau, pentru „other”, textul scris de utilizator. */
+function pickOther(key: unknown, otherText: unknown): unknown {
+  return String(key ?? "").trim().toLowerCase() === "other" ? otherText : key ?? otherText;
+}
+
 function cleanInt(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
@@ -101,13 +120,12 @@ export function buildInvestorProfileData(
   const s5 = step(steps, 5);
   const s6 = step(steps, 6);
 
-  const typeResolved = [
-    investorType,
-    s2.investorType,
-    s2.otherInvestorType,
-  ]
-    .map((x) => String(x ?? "").trim())
-    .find(Boolean) || null;
+  // Tipul e un cod din taxonomie. Un text liber necunoscut devine „other”
+  // + investorTypeOther, ca filtrul să rămână curat.
+  const typeRaw = [investorType, s2.investorType].map((x) => String(x ?? "").trim()).find(Boolean);
+  const typeOther = cleanLabel(s2.otherInvestorType);
+  const typeCode = INVESTOR_TYPES.code(typeRaw) ?? (typeRaw || typeOther ? "other" : null);
+  const typeOtherResolved = typeCode === "other" ? typeOther ?? cleanLabel(typeRaw) : null;
 
   const budgetParsed = parseUsdRange(s4.budgetRange ?? s4.budget ?? s4.totalBudget);
   const ticketParsed = parseUsdRange(s4.ticketSize ?? s4.otherTicket);
@@ -121,37 +139,39 @@ export function buildInvestorProfileData(
   return {
     firstName: cleanString(s1.firstName),
     lastName: cleanString(s1.lastName),
-    country: cleanString(s1.country),
+    country: canonicalCountry(s1.country),
     city: cleanString(s1.city),
     professionalTitle: cleanString(s1.professionalTitle),
     linkedinUrl: cleanString(s1.linkedIn),
     bio: cleanString(s1.bio),
 
-    investorType: typeResolved,
-    investorTypeOther: cleanString(s2.otherInvestorType),
+    investorType: typeCode,
+    investorTypeOther: typeOtherResolved,
 
-    sectors: [
+    sectors: SECTORS.normalizeList([
       ...toStringArray(s3.sectors),
       ...toStringArray(s3.otherSector ? [s3.otherSector] : []),
-    ],
-    stages: [
+    ]),
+    stages: STAGES.normalizeList([
       ...toStringArray(s3.stages),
       ...toStringArray(s3.otherStage ? [s3.otherStage] : []),
-    ],
-    geographies: [
+    ]),
+    geographies: GEOGRAPHIES.normalizeList([
       ...toStringArray(s3.geographies),
       ...toStringArray(s3.otherGeo ? [s3.otherGeo] : []),
-    ],
+    ]),
 
     budgetMinUsd: budgetParsed.min,
     budgetMaxUsd: budgetParsed.max,
     ticketMinUsd: ticketParsed.min,
     ticketMaxUsd: ticketParsed.max,
-    riskAppetite: cleanString(s4.riskTolerance),
-    investmentFrequency: cleanString(s4.investmentFrequency ?? s4.otherFrequency),
+    riskAppetite: RISK_APPETITES.normalize(s4.riskTolerance),
+    investmentFrequency: INVESTMENT_FREQUENCIES.normalize(
+      pickOther(s4.investmentFrequency, s4.otherFrequency),
+    ),
 
-    preferredStartupValues: toStringArray(s5.startupValues),
-    involvementTypes,
+    preferredStartupValues: cleanLabels(toStringArray(s5.startupValues)),
+    involvementTypes: cleanLabels(involvementTypes),
     coInvestingPreference: cleanString(s5.coInvesting ?? s5.otherCoInvesting),
     hearAboutSource: cleanString(s5.hearAbout),
 
@@ -194,7 +214,7 @@ export function buildStartupProfileData(
   return {
     companyName: cleanString(s1.companyName),
     legalEntityType: cleanString(s1.legalEntityType ?? s1.legalType),
-    country: cleanString(s1.country),
+    country: canonicalCountry(s1.country),
     city: cleanString(s1.city),
     website: cleanString(s1.website),
     linkedinUrl: cleanString(s1.linkedIn),
@@ -204,16 +224,16 @@ export function buildStartupProfileData(
     problem: cleanString(s1.problem),
     solution: cleanString(s1.solution),
 
-    industries: [
+    industries: SECTORS.normalizeList([
       ...toStringArray(s2.industries),
       ...toStringArray(s2.industryOther ? [s2.industryOther] : []),
-    ],
-    businessModels: [
+    ]),
+    businessModels: cleanLabels([
       ...toStringArray(s2.businessModels),
       ...toStringArray(s2.businessModelOther ? [s2.businessModelOther] : []),
-    ],
-    companyStage: cleanString(s2.companyStage ?? s2.stage),
-    fundingStage: cleanString(s2.fundingStage ?? s2.stageOther),
+    ]),
+    companyStage: cleanLabel(s2.companyStage ?? s2.stage),
+    fundingStage: STAGES.normalize(pickOther(s2.fundingStage, s2.stageOther)),
     foundedYear: cleanInt(s1.foundedYear ?? s1.yearFounded),
 
     fundraisingGoalUsd: fundraisingParsed.max ?? fundraisingParsed.min,
@@ -231,15 +251,15 @@ export function buildStartupProfileData(
     monthlyGrowthRate: cleanFloat(s4.monthlyGrowthRate),
     usersCount: cleanInt(s4.usersCount ?? s4.users),
 
-    expertNeeds: [
+    expertNeeds: cleanLabels([
       ...toStringArray(s5.categories),
       ...toStringArray(s5.otherCategory ? [s5.otherCategory] : []),
-    ],
-    hiringNeeds: [
+    ]),
+    hiringNeeds: cleanLabels([
       ...toStringArray(s5.hiringNeeds),
       ...toStringArray(s5.hiringOther ? [s5.hiringOther] : []),
-    ],
-    startupValues: toStringArray(s5.startupValues),
+    ]),
+    startupValues: cleanLabels(toStringArray(s5.startupValues)),
 
     deckUrl: cleanString(s1.deckUrl),
     pitchVideoUrl: cleanString(s1.pitchVideoUrl),
@@ -268,44 +288,48 @@ export function buildExpertProfileData(
     title: cleanString(s1.title),
     headline: cleanString(s1.headline ?? s1.title),
     bio: cleanString(s1.bio),
-    country: cleanString(s1.country),
+    country: canonicalCountry(s1.country),
     city: cleanString(s1.city),
     linkedinUrl: cleanString(s1.linkedIn),
     website: cleanString(s1.website),
     portfolioUrl: cleanString(s4.portfolioUrl),
 
     yearsExperience: parseYearsExperience(s1.yearsExp),
-    primaryCategory: cleanString(s2.primaryCategory ?? s2.category),
-    skills: [
+    primaryCategory: EXPERT_CATEGORIES.normalize(
+      pickOther(s2.primaryCategory ?? s2.category, s2.categoryOther),
+    ),
+    skills: cleanLabels([
       ...toStringArray(s2.skills),
       ...toStringArray(s2.skillsOther ? [s2.skillsOther] : []),
-    ],
-    industries: [
+    ]),
+    industries: SECTORS.normalizeList([
       ...toStringArray(s2.industries),
       ...toStringArray(s2.industriesOther ? [s2.industriesOther] : []),
-    ],
-    areasOfExpertise: [
+    ]),
+    // Etichete (nu coduri): e o listă de afișare, competențe + sectoare.
+    areasOfExpertise: cleanLabels([
       ...toStringArray(s2.skills),
-      ...toStringArray(s2.industries),
-    ],
+      ...SECTORS.labels(SECTORS.normalizeList(toStringArray(s2.industries))),
+    ]),
 
     hourlyRateUsd: cleanInt(s3.rate ?? s3.hourlyRate),
     minProjectBudgetUsd: cleanInt(s3.minProjectBudgetUsd ?? s3.projectBudget),
-    availability: cleanString(s3.availability),
+    availability: AVAILABILITY.normalize(pickOther(s3.availability, s3.availOther)),
     noticePeriod: cleanString(s5.notice ?? s5.noticeOther),
 
-    collaborationTypes: [
+    collaborationTypes: cleanLabels([
       ...toStringArray(s5.collab),
       ...toStringArray(s5.collabOther ? [s5.collabOther] : []),
-    ],
-    preferredStartupStages: [
-      ...toStringArray(s5.startupStages),
-      ...toStringArray(s5.stageOther ? [s5.stageOther] : []),
-    ],
-    collaborationInterests: [
+    ]),
+    // Etapele se aleg la pasul 3 (ExpertStep3); s5.startupStages e forma veche.
+    preferredStartupStages: STAGES.normalizeList([
+      ...toStringArray(s3.stages ?? s5.startupStages),
+      ...toStringArray(s3.stageOther ? [s3.stageOther] : s5.stageOther ? [s5.stageOther] : []),
+    ]),
+    collaborationInterests: cleanLabels([
       ...toStringArray(s5.projects),
       ...toStringArray(s5.projectsOther ? [s5.projectsOther] : []),
-    ],
+    ]),
 
     pastClients: cleanString(s4.pastClients),
     certifications: [

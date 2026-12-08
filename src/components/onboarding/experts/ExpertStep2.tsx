@@ -3,6 +3,7 @@
 import { useState } from "react";
 import styles from "@/app/onboarding/onboarding.module.css";
 import { useOnboardingStepSync } from "@/contexts/OnboardingWizardContext";
+import { SECTORS } from "@/lib/taxonomy";
 
 type Props = {
   onBack: () => void;
@@ -16,6 +17,7 @@ type CategoryKey =
   | "marketing"
   | "biotech"
   | "engineering"
+  | "design"
   | "other";
 
 const CATEGORY_CARDS: {
@@ -60,6 +62,12 @@ const CATEGORY_CARDS: {
     name: "Engineering / CTO",
     desc: "Architecture, security, DevOps",
   },
+  {
+    key: "design",
+    icon: "🎨",
+    name: "Design & Product",
+    desc: "UX/UI, product strategy, research",
+  },
 ];
 
 const SKILL_OPTIONS = [
@@ -74,15 +82,8 @@ const SKILL_OPTIONS = [
   "Venture Debt",
 ];
 
-const INDUSTRY_OPTIONS = [
-  "🤖 AI / ML",
-  "🏥 BioTech",
-  "💳 FinTech",
-  "🌿 CleanTech",
-  "🔒 Cybersecurity",
-  "🧩 SaaS",
-  "🚀 DeepTech",
-];
+// Sectoarele din taxonomia comună (aceleași ca la startup-uri și investitori).
+const INDUSTRY_OPTIONS = SECTORS.tags;
 
 function toggleInList(value: string, setFn: React.Dispatch<React.SetStateAction<string[]>>) {
   setFn((prev) =>
@@ -102,7 +103,7 @@ export default function ExpertStep2({ onBack, onNext }: Props) {
   const [skillsOther, setSkillsOther] = useState("");
   const [skillsOtherSel, setSkillsOtherSel] = useState(false);
 
-  const [industries, setIndustries] = useState<string[]>(["🤖 AI / ML", "🏥 BioTech"]);
+  const [industries, setIndustries] = useState<string[]>(["ai", "healthtech"].map(SECTORS.tag));
   const [industriesOther, setIndustriesOther] = useState("");
   const [industriesOtherSel, setIndustriesOtherSel] = useState(false);
 

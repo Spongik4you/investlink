@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { SECTORS, STAGES } from "@/lib/taxonomy";
 
 export type InvestorReceivedInterestItem = {
   id: string;
@@ -70,8 +71,8 @@ export async function getInvestorReceivedInterests(
       companyName: i.startupProfile.companyName ?? "Unnamed startup",
       oneLiner: i.startupProfile.oneLiner,
       location: locationOf(i.startupProfile.country, i.startupProfile.city),
-      industries: i.startupProfile.industries.slice(0, 4),
-      fundingStage: i.startupProfile.fundingStage,
+      industries: SECTORS.labels(i.startupProfile.industries).slice(0, 4),
+      fundingStage: STAGES.label(i.startupProfile.fundingStage),
     },
   }));
 

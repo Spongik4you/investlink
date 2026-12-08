@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { SECTORS, STAGES } from "@/lib/taxonomy";
 
 export type InvestorKpis = {
   totalInvestedUsd: number;
@@ -186,8 +187,8 @@ export async function getInvestorOverview(
     startupProfileId: s.id,
     companyName: s.companyName ?? "Unnamed startup",
     oneLiner: s.oneLiner,
-    fundingStage: s.fundingStage,
-    industries: s.industries.slice(0, 3),
+    fundingStage: STAGES.label(s.fundingStage),
+    industries: SECTORS.labels(s.industries).slice(0, 3),
   }));
 
   const fullName =

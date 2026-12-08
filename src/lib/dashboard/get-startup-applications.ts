@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { EXPERT_CATEGORIES } from "@/lib/taxonomy";
 
 export type StartupApplicationItem = {
   id: string;
@@ -72,7 +73,7 @@ export async function getStartupApplications(
     expert: {
       name: nameFrom(a.expertProfile.firstName, a.expertProfile.lastName),
       title: a.expertProfile.title,
-      primaryCategory: a.expertProfile.primaryCategory,
+      primaryCategory: EXPERT_CATEGORIES.label(a.expertProfile.primaryCategory),
       skills: a.expertProfile.skills.slice(0, 4),
       location: locationOf(a.expertProfile.country, a.expertProfile.city),
     },

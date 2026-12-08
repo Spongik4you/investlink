@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { AVAILABILITY } from "@/lib/taxonomy";
 import type { ExpertDirectoryCard } from "@/lib/dashboard/get-expert-directory";
 import { ExpertDirectoryCardItem } from "./ExpertDirectoryCardItem";
 
@@ -29,7 +30,7 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
   const availabilities = useMemo(() => {
     const set = new Set<string>();
     for (const e of experts) if (e.availability) set.add(e.availability);
-    return Array.from(set).sort();
+    return AVAILABILITY.sortedLabels(Array.from(set));
   }, [experts]);
 
   const filtered = useMemo(() => {

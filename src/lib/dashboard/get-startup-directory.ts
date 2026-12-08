@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { SECTORS, STAGES } from "@/lib/taxonomy";
 
 export type StartupDirectoryCard = {
   startupProfileId: string;
@@ -46,14 +47,14 @@ export async function getStartupDirectory(
       OR: [
         { companyName: { contains: q, mode: "insensitive" } },
         { oneLiner: { contains: q, mode: "insensitive" } },
-        { industries: { has: q } },
+        { industries: { hasSome: SECTORS.variants(q) } },
         { expertNeeds: { has: q } },
       ],
     });
   }
 
   if (filters.stage?.trim()) {
-    and.push({ fundingStage: filters.stage.trim() });
+    and.push({ fundingStage: { in: STAGES.variants(filters.stage.trim()) } });
   }
 
   const startups = await prisma.startupProfile.findMany({
@@ -82,24 +83,21 @@ export async function getStartupDirectory(
     companyName: s.companyName ?? "Unnamed startup",
     oneLiner: s.oneLiner,
     location: locationOf(s.country, s.city),
-    industries: s.industries.slice(0, 4),
+    industries: SECTORS.labels(s.industries).slice(0, 4),
     companyStage: s.companyStage,
-    fundingStage: s.fundingStage,
+    fundingStage: STAGES.label(s.fundingStage),
     expertNeeds: s.expertNeeds.slice(0, 6),
     hasPendingRequest: s.sentInvitations.length > 0,
   }));
 }
 
-/** Etapele de finanțare distincte, pentru dropdown-ul de filtru. */
+/** Etapele de finanțare prezente, ca etichete, în ordinea din taxonomie. */
 export async function getStartupFundingStages(): Promise<string[]> {
   const rows = await prisma.startupProfile.findMany({
-    where: { fundingStage: { not: null } },
+    where: { fundingStage: { not: null }, companyName: { not: null } },
     select: { fundingStage: true },
     distinct: ["fundingStage"],
-    orderBy: { fundingStage: "asc" },
   });
 
-  return rows
-    .map((r) => r.fundingStage)
-    .filter((s): s is string => !!s);
+  return STAGES.sortedLabels(rows.map((r) => r.fundingStage));
 }

@@ -6,15 +6,15 @@ import { Check, Loader2 } from "lucide-react";
 
 import type { StartupSettingsData } from "@/lib/dashboard/get-startup-settings";
 import { COUNTRIES } from "@/lib/countries";
+import { SECTORS, STAGES } from "@/lib/taxonomy";
 
-// Valorile salvate de onboarding (StartupStep2) — cheile, nu etichetele.
+// Codurile din taxonomie (aceleași ca la onboarding, StartupStep2).
 const FUNDING_STAGES: { value: string; label: string }[] = [
-  { value: "pre-seed", label: "Pre-Seed" },
-  { value: "seed", label: "Seed" },
-  { value: "series-a", label: "Series A" },
-  { value: "series-b-plus", label: "Series B+" },
-  { value: "other", label: "Other" },
-];
+  "pre-seed",
+  "seed",
+  "series-a",
+  "series-b-plus",
+].map((code) => ({ value: code, label: STAGES.label(code)! }));
 
 const LEGAL_TYPES = ["LLC", "SRL", "Ltd", "C-Corp", "S-Corp", "GmbH", "SA", "Other"];
 
@@ -32,7 +32,6 @@ type FormState = {
   shortPitch: string;
   problem: string;
   solution: string;
-  industries: string;
   businessModels: string;
   fundingStage: string;
   foundedYear: string;
@@ -80,7 +79,6 @@ function initialState(d: StartupSettingsData): FormState {
     shortPitch: p.shortPitch,
     problem: p.problem,
     solution: p.solution,
-    industries: listToStr(p.industries),
     businessModels: listToStr(p.businessModels),
     fundingStage: p.fundingStage,
     foundedYear: numToStr(p.foundedYear),
@@ -165,10 +163,31 @@ export function StartupSettingsForm({ data }: { data: StartupSettingsData }) {
   const [error, setError] = useState<string | null>(null);
   const [savedAt, setSavedAt] = useState<number | null>(null);
 
+  // Sectoarele: coduri din taxonomie. O valoare liberă veche rămâne ca opțiune bifată.
+  const initialIndustries = useMemo(() => SECTORS.normalizeList(data.profile.industries), [data]);
+  const [industries, setIndustries] = useState<string[]>(initialIndustries);
+
   const dirty = useMemo(
-    () => (Object.keys(form) as (keyof FormState)[]).some((k) => form[k] !== initial[k]),
-    [form, initial],
+    () =>
+      (Object.keys(form) as (keyof FormState)[]).some((k) => form[k] !== initial[k]) ||
+      [...industries].sort().join("|") !== [...initialIndustries].sort().join("|"),
+    [form, initial, industries, initialIndustries],
   );
+  const industryOptions = useMemo(
+    () => [
+      ...SECTORS.options,
+      ...industries
+        .filter((v) => !SECTORS.isCode(v))
+        .map((v) => ({ code: v, label: v, icon: undefined as string | undefined })),
+    ],
+    // Doar la montare: o valoare liberă debifată nu dispare din listă.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const toggleIndustry = (code: string) => {
+    setIndustries((list) => (list.includes(code) ? list.filter((c) => c !== code) : [...list, code]));
+    setSavedAt(null);
+  };
 
   const set =
     (key: keyof FormState) =>
@@ -206,7 +225,7 @@ export function StartupSettingsForm({ data }: { data: StartupSettingsData }) {
         shortPitch: form.shortPitch,
         problem: form.problem,
         solution: form.solution,
-        industries: strToList(form.industries),
+        industries,
         businessModels: strToList(form.businessModels),
         fundingStage: form.fundingStage,
         useOfFunds: strToList(form.useOfFunds),
@@ -244,7 +263,7 @@ export function StartupSettingsForm({ data }: { data: StartupSettingsData }) {
       : LEGAL_TYPES;
   const stageOptions =
     form.fundingStage && !FUNDING_STAGES.some((s) => s.value === form.fundingStage)
-      ? [{ value: form.fundingStage, label: form.fundingStage }, ...FUNDING_STAGES]
+      ? [{ value: form.fundingStage, label: STAGES.label(form.fundingStage) ?? form.fundingStage }, ...FUNDING_STAGES]
       : FUNDING_STAGES;
 
   return (
@@ -311,8 +330,28 @@ export function StartupSettingsForm({ data }: { data: StartupSettingsData }) {
         <Field label="Solution">
           <textarea value={form.solution} onChange={set("solution")} rows={4} className={`${inputCls} resize-y`} />
         </Field>
-        <Field label="Industries" hint="Comma-separated." wide>
-          <input value={form.industries} onChange={set("industries")} className={inputCls} />
+        <Field label="Industries" hint="Pick all that apply." wide>
+          <div className="flex flex-wrap gap-2">
+            {industryOptions.map((o) => {
+              const on = industries.includes(o.code);
+              return (
+                <button
+                  key={o.code}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleIndustry(o.code)}
+                  className={`rounded-full border px-3 py-[6px] text-[12.5px] font-medium transition ${
+                    on
+                      ? "border-[#2563EB] bg-[#EFF4FF] text-[#1D4ED8]"
+                      : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#CBD5E1]"
+                  }`}
+                >
+                  {o.icon ? `${o.icon} ` : ""}
+                  {o.label}
+                </button>
+              );
+            })}
+          </div>
         </Field>
         <Field label="Business models" hint="Comma-separated, e.g. B2B SaaS, Marketplace." wide>
           <input value={form.businessModels} onChange={set("businessModels")} className={inputCls} />
@@ -391,6 +430,7 @@ export function StartupSettingsForm({ data }: { data: StartupSettingsData }) {
           type="button"
           onClick={() => {
             setForm(initial);
+            setIndustries(initialIndustries);
             setError(null);
           }}
           disabled={!dirty || saving}

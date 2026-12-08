@@ -3,6 +3,7 @@
 import { useState } from "react";
 import styles from "@/app/onboarding/onboarding.module.css";
 import { useOnboardingStepSync } from "@/contexts/OnboardingWizardContext";
+import { STAGES } from "@/lib/taxonomy";
 
 type Props = {
   onBack: () => void;
@@ -63,13 +64,9 @@ const EQUITY_OPTIONS = [
   "Yes, equity-only for right opportunity",
 ];
 
-const STAGE_OPTIONS = [
-  "Pre-Seed",
-  "Seed",
-  "Series A",
-  "Series B+",
-  "Any / No preference",
-];
+const STAGE_OPTIONS = ["pre-seed", "seed", "series-a", "series-b-plus", "any"].map(
+  STAGES.label,
+) as string[];
 
 function toggleInList(value: string, setFn: React.Dispatch<React.SetStateAction<string[]>>) {
   setFn((prev) =>

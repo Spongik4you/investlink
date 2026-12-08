@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { STAGES } from "@/lib/taxonomy";
 
 export type ExpertKpis = {
   activeCollaborations: number;
@@ -224,7 +225,7 @@ export async function getExpertOverview(
         startupProfileId: s.id,
         companyName: s.companyName ?? "Unnamed startup",
         oneLiner: s.oneLiner,
-        fundingStage: s.fundingStage,
+        fundingStage: STAGES.label(s.fundingStage),
         matchedNeeds: matched,
         totalNeeds: s.expertNeeds.length,
       };

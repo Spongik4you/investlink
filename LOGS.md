@@ -5,6 +5,51 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-08 · Date de profil unificate: taxonomie comună + script de curățare
+
+**Problema:** aceeași valoare era salvată în mai multe forme: „Angel” / „angel”, „Pre-seed” / „pre-seed”, „🤖 AI / ML” / „AI”, „România” / „Romania”. Filtrele afișau dubluri (`Angel, angel, corp, family, pe`) și sortau greșit.
+
+**Ce s-a făcut:**
+- **Taxonomie comună** în `src/lib/taxonomy/index.ts`, cu cod + etichetă + iconiță + aliasuri pentru: tip investitor, sectoare (o singură listă pentru toate rolurile), etape, regiuni, risc, frecvență, categorie expert, disponibilitate. Mai conține:
+  - `canonicalCountry` pentru țări;
+  - `cleanLabel` / `cleanLabels` pentru textul liber: fără emoji, prima literă mare, acronimele corectate („ui/ux” → „UI/UX”). Nu face Title Case, ca să nu strice „PostgreSQL” sau „Node.js”.
+- **În DB se salvează codul** (`angel`, `pre-seed`, `fintech`). Eticheta se pune doar la afișare. Valorile „Other” rămân text liber, curățat.
+- **Scrieri normalizate:** onboarding (`onboarding-persist.ts`), setările startup-ului (API + formular), seed-ul.
+- **Opțiunile din onboarding** (sectoare, etape, regiuni) vin din taxonomie, deci etichetele sunt identice peste tot. La experți s-a adăugat categoria „Design & Product”.
+- **Setări startup:** „Industries” e acum o listă de chip-uri din taxonomie, nu text separat prin virgulă.
+- **Filtre și carduri:** loader-ele transformă codurile în etichete. Filtrele arată doar valorile prezente, în ordine logică (Pre-Seed → Seed → Series A…). Funcționează și pe date încă necurățate.
+- **Defecte reparate pe drum:**
+  - etapele preferate ale experților nu se salvau deloc (erau citite din pasul 5, dar se aleg la pasul 3);
+  - „Other” la categoria / disponibilitatea expertului și la etapa startup-ului pierdea textul scris.
+- **Script de curățare** `npm run db:normalize-taxonomy`:
+  - implicit e dry run: arată fiecare modificare și valorile fără cod;
+  - cu `-- --apply` scrie în DB;
+  - e idempotent.
+
+**Fișiere:**
+- nou: `src/lib/taxonomy/index.ts`, `prisma/normalize-taxonomy.ts`;
+- modificate: `src/lib/onboarding-persist.ts`, `src/app/api/startup/settings/route.ts`, `StartupSettingsForm.tsx`, `InvestorStep3`, `StartupStep2`, `ExpertStep2`, `ExpertStep3`, loader-ele din `src/lib/dashboard/` (investors-for-startup, expert-directory, startup-directory, startups-for-investor, investment-interests, received-interests, applications, investor-overview, expert-overview), `src/lib/marketing/get-expert-categories.ts`, `InvestorBrowseSection`, `StartupBrowseSection`, `ExpertDirectorySection`, `prisma/seed.ts`, `package.json`.
+
+**Testat:**
+- `tsc` trece. Eslint nu are erori noi (cele 2 din `ExpertStep1` / `InvestorStep1` existau deja).
+- Normalizarea, rulată pe toate valorile reale din DB. Builder-ele de onboarding, rulate cu payload-uri care includ „Other”.
+- `PATCH /api/startup/settings` salvează coduri.
+- Filtrele, verificate prin curl. „Investor type” arată acum: Angel Investor, Family Office, Private Equity, Corporate Investor.
+- Browse Startups, verificat în browser.
+- Dry run: 18 profiluri, 62 de câmpuri de actualizat. Valori fără cod: regiunile „Moldova” și „Romania”, frecvența „2–4 per year”, sectorul „Investments”.
+
+**Curățarea DB (aplicată, la cererea utilizatorului):**
+- `--apply` a actualizat 17 profiluri, 60 de câmpuri. Plativo fusese deja normalizat la testul de setări.
+- Dry run-ul rulat după aceea: 0 modificări, deci scriptul e idempotent.
+- Filtrele și Browse Startups, reverificate după curățare.
+
+**Neverificat / de făcut:**
+- Dacă Vercel folosește aceeași bază Neon, site-ul publicat (cod vechi) afișează acum codurile brute („angel”, „pre-seed”) până la push + deploy.
+- `next build` nu a fost rulat.
+- Ciornele de onboarding salvate cu etichetele vechi („🤖 Artificial Intelligence”) se salvează corect, dar chip-ul nu apare bifat la revenire.
+
+---
+
 ## 2026-12-08 · Mesagerie — faza 3: timp real, fișiere, mențiuni, bază mai solidă
 
 **Decizii:** hosting pe Vercel, timp real prin Ably, fișiere în Cloudflare R2.

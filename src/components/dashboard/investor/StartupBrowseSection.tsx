@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import { SECTORS } from "@/lib/taxonomy";
 import type { StartupForInvestorCard } from "@/lib/dashboard/get-startups-for-investor";
 import { StartupCardItem } from "./StartupCardItem";
 
@@ -18,7 +19,7 @@ export function StartupBrowseSection({
   const industries = useMemo(() => {
     const set = new Set<string>();
     for (const s of startups) for (const i of s.industries) set.add(i);
-    return Array.from(set).sort();
+    return SECTORS.sortedLabels(Array.from(set));
   }, [startups]);
 
   const [industry, setIndustry] = useState("");

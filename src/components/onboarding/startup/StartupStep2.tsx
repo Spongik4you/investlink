@@ -3,26 +3,15 @@
 import { useState } from "react";
 import styles from "@/app/onboarding/onboarding.module.css";
 import { useOnboardingStepSync } from "@/contexts/OnboardingWizardContext";
+import { SECTORS } from "@/lib/taxonomy";
 
 type Props = {
   onBack: () => void;
   onNext: () => void;
 };
 
-const INDUSTRY_OPTIONS = [
-  "🤖 AI / Machine Learning",
-  "🏥 HealthTech / BioTech",
-  "💳 FinTech",
-  "🌿 CleanTech",
-  "🚀 SpaceTech",
-  "🔒 Cybersecurity",
-  "🧩 SaaS / B2B",
-  "🎓 EdTech",
-  "🏗 PropTech",
-  "🍔 AgriTech",
-  "🛒 Consumer / D2C",
-  "🏭 DeepTech / Hardware",
-];
+// Sectoarele din taxonomia comună (aceleași ca la investitori și experți).
+const INDUSTRY_OPTIONS = SECTORS.tags;
 
 type StageKey = "pre-seed" | "seed" | "series-a" | "series-b-plus" | "other";
 
@@ -65,7 +54,7 @@ function toggleInList(value: string, setFn: React.Dispatch<React.SetStateAction<
 }
 
 export default function StartupStep2({ onBack, onNext }: Props) {
-  const [industries, setIndustries] = useState<string[]>(["🤖 AI / Machine Learning"]);
+  const [industries, setIndustries] = useState<string[]>([SECTORS.tag("ai")]);
   const [industryOther, setIndustryOther] = useState("");
   const [industryOtherSelected, setIndustryOtherSelected] = useState(false);
 

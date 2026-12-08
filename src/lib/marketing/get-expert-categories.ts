@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { normalizeLabels } from "@/lib/text/normalize-label";
+import { EXPERT_CATEGORIES } from "@/lib/taxonomy";
 
 /**
  * Categoriile de experți prezente EFECTIV pe platformă.
@@ -16,13 +16,8 @@ export async function getExpertCategories(): Promise<string[]> {
     where: { primaryCategory: { not: null } },
     select: { primaryCategory: true },
     distinct: ["primaryCategory"],
-    orderBy: { primaryCategory: "asc" },
-    take: 12,
   });
 
-  // Normalizate: utilizatorii scriu „ui/ux design" sau „GROWTH" la onboarding;
-  // pe pagina publică apar consistent, cu acronimele păstrate.
-  return normalizeLabels(
-    rows.map((r) => r.primaryCategory).filter((c): c is string => !!c?.trim()),
-  );
+  // Codurile din taxonomie → etichete, în ordinea logică; textele libere la final.
+  return EXPERT_CATEGORIES.sortedLabels(rows.map((r) => r.primaryCategory)).slice(0, 12);
 }

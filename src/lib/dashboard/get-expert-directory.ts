@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { AVAILABILITY, EXPERT_CATEGORIES } from "@/lib/taxonomy";
 import type { Prisma } from "@prisma/client";
 
 export type ExpertDirectoryFilters = {
@@ -57,11 +58,11 @@ export async function getExpertDirectory(
   }
 
   if (filters.category?.trim()) {
-    and.push({ primaryCategory: filters.category.trim() });
+    and.push({ primaryCategory: { in: EXPERT_CATEGORIES.variants(filters.category.trim()) } });
   }
 
   if (filters.availability?.trim()) {
-    and.push({ availability: filters.availability.trim() });
+    and.push({ availability: { in: AVAILABILITY.variants(filters.availability.trim()) } });
   }
 
   if (typeof filters.maxRate === "number" && !Number.isNaN(filters.maxRate)) {
@@ -103,26 +104,23 @@ export async function getExpertDirectory(
       fullName,
       initials: initialsFrom(e.firstName, e.lastName),
       title: e.title,
-      primaryCategory: e.primaryCategory,
+      primaryCategory: EXPERT_CATEGORIES.label(e.primaryCategory),
       skills: e.skills.slice(0, 4),
       hourlyRateUsd: e.hourlyRateUsd,
-      availability: e.availability,
+      availability: AVAILABILITY.label(e.availability),
       yearsExperience: e.yearsExperience,
       invitationPending: e.receivedInvitations.length > 0,
     };
   });
 }
 
-/** Categoriile distincte prezente în DB, pentru dropdown-ul de filtru. */
+/** Categoriile prezente în DB, ca etichete, în ordinea din taxonomie. */
 export async function getExpertCategories(): Promise<string[]> {
   const rows = await prisma.expertProfile.findMany({
     where: { primaryCategory: { not: null } },
     select: { primaryCategory: true },
     distinct: ["primaryCategory"],
-    orderBy: { primaryCategory: "asc" },
   });
 
-  return rows
-    .map((r) => r.primaryCategory)
-    .filter((c): c is string => !!c);
+  return EXPERT_CATEGORIES.sortedLabels(rows.map((r) => r.primaryCategory));
 }

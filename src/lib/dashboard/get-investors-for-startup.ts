@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { INVESTOR_TYPES, SECTORS, STAGES, investorTypeLabel } from "@/lib/taxonomy";
 
 export type InvestorForStartupCard = {
   investorProfileId: string;
@@ -59,17 +60,17 @@ export async function getInvestorsForStartup(
         { firstName: { contains: q, mode: "insensitive" } },
         { lastName: { contains: q, mode: "insensitive" } },
         { professionalTitle: { contains: q, mode: "insensitive" } },
-        { sectors: { has: q } },
+        { sectors: { hasSome: SECTORS.variants(q) } },
       ],
     });
   }
 
   if (filters.investorType?.trim()) {
-    and.push({ investorType: filters.investorType.trim() });
+    and.push({ investorType: { in: INVESTOR_TYPES.variants(filters.investorType.trim()) } });
   }
 
   if (filters.sector?.trim()) {
-    and.push({ sectors: { has: filters.sector.trim() } });
+    and.push({ sectors: { hasSome: SECTORS.variants(filters.sector.trim()) } });
   }
 
   const investors = await prisma.investorProfile.findMany({
@@ -80,6 +81,7 @@ export async function getInvestorsForStartup(
       lastName: true,
       professionalTitle: true,
       investorType: true,
+      investorTypeOther: true,
       country: true,
       city: true,
       sectors: true,
@@ -103,23 +105,22 @@ export async function getInvestorsForStartup(
     investorProfileId: inv.id,
     name: nameFrom(inv.firstName, inv.lastName, inv.user?.name),
     title: inv.professionalTitle,
-    investorType: inv.investorType,
+    investorType: investorTypeLabel(inv.investorType, inv.investorTypeOther),
     location: locationOf(inv.country, inv.city),
-    sectors: inv.sectors.slice(0, 4),
-    stages: inv.stages.slice(0, 4),
+    sectors: SECTORS.labels(inv.sectors).slice(0, 4),
+    stages: STAGES.labels(inv.stages).slice(0, 4),
     ticketMinUsd: inv.ticketMinUsd ?? null,
     ticketMaxUsd: inv.ticketMaxUsd ?? null,
     hasPendingInterest: inv.investmentInterests.length > 0,
   }));
 }
 
-/** Tipurile de investitor distincte, pentru filtru. */
+/** Tipurile de investitor prezente, ca etichete, în ordinea din taxonomie. */
 export async function getInvestorTypes(): Promise<string[]> {
   const rows = await prisma.investorProfile.findMany({
-    where: { investorType: { not: null } },
-    select: { investorType: true },
-    distinct: ["investorType"],
-    orderBy: { investorType: "asc" },
+    where: { investorType: { not: null }, user: { onboardingStatus: "COMPLETED" } },
+    select: { investorType: true, investorTypeOther: true },
+    distinct: ["investorType", "investorTypeOther"],
   });
-  return rows.map((r) => r.investorType).filter((t): t is string => !!t);
+  return INVESTOR_TYPES.sortedLabels(rows.map((r) => investorTypeLabel(r.investorType, r.investorTypeOther)));
 }

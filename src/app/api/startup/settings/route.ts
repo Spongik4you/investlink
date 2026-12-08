@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { prisma } from "@/lib/prisma";
 import { getCurrentStartupProfile } from "@/lib/dashboard/get-current-startup";
+import { SECTORS, STAGES, canonicalCountry, cleanLabels } from "@/lib/taxonomy";
 
 // ── helpers de validare ──────────────────────────────────────────────
 // Câmpurile text goale ("") devin null în DB — „șters", nu „string gol".
@@ -25,10 +26,9 @@ const url = z
 
 const int = (max: number) => z.number().int().min(0).max(max).nullable();
 
-const tags = z
-  .array(z.string().trim().min(1).max(80))
-  .max(30)
-  .transform((arr) => Array.from(new Set(arr)));
+const rawTags = z.array(z.string().trim().min(1).max(80)).max(30);
+// Etichete libere: fără emoji, cu Majusculă, fără duplicate.
+const tags = rawTags.transform((arr) => cleanLabels(arr));
 
 const schema = z
   .object({
@@ -46,7 +46,7 @@ const schema = z
     profile: z.object({
       companyName: z.string().trim().min(2).max(120),
       legalEntityType: text(60),
-      country: text(80),
+      country: text(80).transform((v) => canonicalCountry(v)),
       city: text(80),
       website: url,
       linkedinUrl: url,
@@ -54,9 +54,10 @@ const schema = z
       shortPitch: text(1000),
       problem: text(2000),
       solution: text(2000),
-      industries: tags,
+      // Sectoarele se salvează ca și coduri din taxonomie (ex. „fintech”).
+      industries: rawTags.transform((arr) => SECTORS.normalizeList(arr)),
       businessModels: tags,
-      fundingStage: text(40),
+      fundingStage: text(40).transform((v) => STAGES.normalize(v)),
       foundedYear: z
         .number()
         .int()
