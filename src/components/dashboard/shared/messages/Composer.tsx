@@ -100,12 +100,12 @@ export function Composer({
   }
 
   return (
-    <div className="border-t border-[#F1F3F5] px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-4 md:pb-3">
+    <div className="border-t border-line-soft px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-4 md:pb-3">
       {uploads.error && (
-        <div className="mb-2 flex items-center gap-2 text-[12px] text-[#DC2626]">
+        <div className="mb-2 flex items-center gap-2 text-[12px] text-danger">
           <AlertCircle className="h-[14px] w-[14px] shrink-0" />
           {uploads.error}
-          <button onClick={() => uploads.setError(null)} className="ml-auto text-[#9CA3AF] hover:text-[#6B7280]" aria-label="Dismiss">
+          <button onClick={() => uploads.setError(null)} className="ml-auto text-ink-4 hover:text-ink-3" aria-label="Dismiss">
             <X className="h-[14px] w-[14px]" />
           </button>
         </div>
@@ -118,26 +118,26 @@ export function Composer({
               key={u.key}
               className={cn(
                 "relative flex w-[200px] items-center gap-2 overflow-hidden rounded-[9px] border px-2 py-[6px]",
-                u.status === "error" ? "border-[#FCA5A5] bg-[#FEF2F2]" : "border-[#E5E7EB] bg-[#F9FAFB]",
+                u.status === "error" ? "border-[#FCA5A5] bg-danger-soft" : "border-line bg-fill",
               )}
             >
               {u.previewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={u.previewUrl} alt="" className="h-8 w-8 shrink-0 rounded-[5px] object-cover" />
               ) : (
-                <FileText className="h-8 w-8 shrink-0 p-[6px] text-[#6B7280]" />
+                <FileText className="h-8 w-8 shrink-0 p-[6px] text-ink-3" />
               )}
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[11.5px] font-semibold text-[#374151]">{u.name}</div>
-                <div className="truncate text-[10.5px] text-[#9CA3AF]">
-                  {u.status === "error" ? <span className="text-[#DC2626]">{u.error}</span> : u.status === "uploading" ? `${u.progress}%` : formatBytes(u.size)}
+                <div className="truncate text-[11.5px] font-semibold text-ink-2">{u.name}</div>
+                <div className="truncate text-[10.5px] text-ink-4">
+                  {u.status === "error" ? <span className="text-danger">{u.error}</span> : u.status === "uploading" ? `${u.progress}%` : formatBytes(u.size)}
                 </div>
               </div>
-              <button onClick={() => uploads.remove(u.key)} className="shrink-0 text-[#9CA3AF] hover:text-[#374151]" aria-label={`Remove ${u.name}`}>
+              <button onClick={() => uploads.remove(u.key)} className="shrink-0 text-ink-4 hover:text-ink-2" aria-label={`Remove ${u.name}`}>
                 <X className="h-[14px] w-[14px]" />
               </button>
               {u.status === "uploading" && (
-                <div className="absolute bottom-0 left-0 h-[2px] bg-[#2563EB] transition-all" style={{ width: `${u.progress}%` }} />
+                <div className="absolute bottom-0 left-0 h-[2px] bg-accent transition-all" style={{ width: `${u.progress}%` }} />
               )}
             </div>
           ))}
@@ -146,7 +146,7 @@ export function Composer({
 
       <div className="relative flex items-end gap-2">
         {popoverOpen && (
-          <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(260px,100%)] overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-white py-1 shadow-xl" role="listbox">
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(260px,100%)] overflow-hidden rounded-card border border-line bg-surface py-1 shadow-xl" role="listbox">
             {candidates.map((m, i) => (
               <button
                 key={m.id}
@@ -156,12 +156,12 @@ export function Composer({
                   e.preventDefault();
                   pick(m);
                 }}
-                className={cn("flex w-full items-center gap-2 px-3 py-[6px] text-left", i === mention!.index ? "bg-[#EFF4FF]" : "hover:bg-[#F9FAFB]")}
+                className={cn("flex w-full items-center gap-2 px-3 py-[6px] text-left", i === mention!.index ? "bg-accent-soft" : "hover:bg-fill")}
               >
                 <Avatar text={m.initials} size={24} />
                 <span className="min-w-0">
-                  <span className="block truncate text-[12.5px] font-semibold text-[#111827]">{m.name}</span>
-                  <span className="block truncate text-[10.5px] text-[#9CA3AF]">{m.subtitle}</span>
+                  <span className="block truncate text-[12.5px] font-semibold text-ink">{m.name}</span>
+                  <span className="block truncate text-[10.5px] text-ink-4">{m.subtitle}</span>
                 </span>
               </button>
             ))}
@@ -172,7 +172,7 @@ export function Composer({
           <>
             <button
               onClick={() => fileRef.current?.click()}
-              className="flex h-[44px] w-[40px] shrink-0 md:h-[40px] md:w-[36px] items-center justify-center rounded-[9px] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
+              className="flex h-[44px] w-[40px] shrink-0 md:h-[40px] md:w-[36px] items-center justify-center rounded-[9px] text-ink-3 hover:bg-fill hover:text-accent"
               aria-label="Attach files"
               title="Attach files (max 10 MB each)"
             >
@@ -238,19 +238,19 @@ export function Composer({
           rows={1}
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder={placeholder}
-          className="max-h-[140px] min-h-[44px] flex-1 md:min-h-[40px] resize-none rounded-[9px] border border-[#D1D5DB] px-3 py-[9px] text-[16px] leading-snug outline-none md:text-[13px] focus:border-[#2563EB] [field-sizing:content]"
+          className="max-h-[140px] min-h-[44px] flex-1 md:min-h-[40px] resize-none rounded-[9px] border border-line-strong px-3 py-[9px] text-[16px] leading-snug outline-none md:text-[13px] focus:border-accent [field-sizing:content]"
         />
         <button
           onClick={submit}
           disabled={!canSend}
-          className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[9px] bg-[#2563EB] md:h-[40px] md:w-[40px] text-white transition hover:bg-[#1d4ed8] disabled:opacity-40"
+          className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[9px] bg-accent md:h-[40px] md:w-[40px] text-white transition hover:bg-accent-hover disabled:opacity-40"
           aria-label="Send"
           title={uploads.busy ? "Waiting for uploads to finish" : "Send"}
         >
           {uploads.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <SendHorizontal className="h-4 w-4" />}
         </button>
       </div>
-      <div className="mt-1 hidden text-[10.5px] text-[#9CA3AF] md:block">
+      <div className="mt-1 hidden text-[10.5px] text-ink-4 md:block">
         Enter to send · Shift+Enter for a new line{mentionable ? " · @ to mention" : ""}
         {attachmentsEnabled ? " · paste or drop files" : ""}
       </div>

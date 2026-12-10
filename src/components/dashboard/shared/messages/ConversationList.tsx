@@ -46,7 +46,7 @@ export function ConversationList({
     <div className="py-1">
       {groups.startups.map((g) => (
         <div key={g.name + g.items[0].id}>
-          <div className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
+          <div className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-4">
             {g.name}
           </div>
           {g.items.map((c) => (
@@ -56,7 +56,7 @@ export function ConversationList({
       ))}
       {groups.direct.length > 0 && (
         <div>
-          <div className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
+          <div className="px-4 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-4">
             Direct messages
           </div>
           {groups.direct.map((c) => (
@@ -83,26 +83,26 @@ function ConversationRow({ c, active, onClick }: { c: ConversationListItem; acti
       onClick={onClick}
       className={cn(
         "flex w-full items-center gap-3 px-4 py-3 text-left transition md:py-[10px]",
-        active ? "bg-[#EFF4FF]" : "hover:bg-[#F9FAFB]",
+        active ? "bg-accent-soft" : "hover:bg-fill",
       )}
     >
       <Avatar text={c.initials} channel={c.type !== "DIRECT"} />
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
-          <span className={cn("truncate text-[13px] text-[#111827]", c.unread > 0 ? "font-bold" : "font-semibold")}>
+          <span className={cn("truncate text-[13px] text-ink", c.unread > 0 ? "font-bold" : "font-semibold")}>
             {c.title}
           </span>
-          {c.left && <Lock className="h-3 w-3 shrink-0 text-[#9CA3AF]" aria-label="Read-only" />}
+          {c.left && <Lock className="h-3 w-3 shrink-0 text-ink-4" aria-label="Read-only" />}
           {c.lastMessage && (
-            <span className="ml-auto shrink-0 text-[10.5px] text-[#9CA3AF]">{shortTime(c.lastMessage.at)}</span>
+            <span className="ml-auto shrink-0 text-[10.5px] text-ink-4">{shortTime(c.lastMessage.at)}</span>
           )}
         </span>
         <span className="mt-[2px] flex items-center gap-2">
-          <span className={cn("truncate text-[12px]", c.unread > 0 ? "text-[#374151]" : "text-[#9CA3AF]")}>
+          <span className={cn("truncate text-[12px]", c.unread > 0 ? "text-ink-2" : "text-ink-4")}>
             {preview}
           </span>
           {c.unread > 0 && (
-            <span className="ml-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-[#2563EB] px-[5px] text-[10.5px] font-bold text-white">
+            <span className="ml-auto flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-accent px-[5px] text-[10.5px] font-bold text-white">
               {c.unread > 99 ? "99+" : c.unread}
             </span>
           )}

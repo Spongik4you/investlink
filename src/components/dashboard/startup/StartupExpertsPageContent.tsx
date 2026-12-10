@@ -2,11 +2,7 @@ import { Users } from "lucide-react";
 import type {
   StartupCollaborationsData,
 } from "@/lib/dashboard/get-startup-collaborations";
-import type {
-  ExpertDirectoryCard,
-} from "@/lib/dashboard/get-expert-directory";
 import { ActiveCollaborationCard } from "./ActiveCollaborationCard";
-import { ExpertDirectorySection } from "./ExpertDirectorySection";
 import { WithdrawInvitationButton } from "./WithdrawInvitationButton";
 
 const SENT_STATUS_STYLE: Record<string, string> = {
@@ -25,40 +21,35 @@ function formatDate(iso: string): string {
 
 export function StartupExpertsPageContent({
   collaborations,
-  experts,
-  categories,
 }: {
   collaborations: StartupCollaborationsData;
-  experts: ExpertDirectoryCard[];
-  categories: string[];
 }) {
   return (
     <div className="space-y-10">
       {/* ── SECȚIUNEA 1: Active Experts ── */}
       <section>
-        <div className="mb-1 flex items-center gap-2 text-[15px] font-bold text-[#1A1D23]">
+        <div className="mb-1 flex items-center gap-2 text-[15px] font-bold text-ink">
           Active Experts
           {collaborations.activeCount > 0 && (
-            <span className="rounded-full bg-[#2563EB] px-[8px] py-[1px] text-[11px] font-semibold text-white">
+            <span className="rounded-full bg-accent px-[8px] py-[1px] text-[11px] font-semibold text-white">
               {collaborations.activeCount}
             </span>
           )}
         </div>
-        <div className="mb-4 text-[12.5px] text-[#9CA3AF]">
+        <div className="mb-4 text-[12.5px] text-ink-4">
           Experts currently collaborating with your startup.
         </div>
 
         {collaborations.active.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-5 py-10 text-center">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF4FF]">
-              <Users className="h-5 w-5 text-[#2563EB]" />
+          <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
+              <Users className="h-5 w-5 text-accent" />
             </div>
-            <div className="mb-1 text-[13.5px] font-semibold text-[#374151]">
+            <div className="mb-1 text-[13.5px] font-semibold text-ink-2">
               No active collaborations yet
             </div>
-            <p className="max-w-sm text-[12.5px] text-[#9CA3AF]">
-              When an expert accepts your invitation, they appear here. Invite
-              specialists from the directory below.
+            <p className="max-w-sm text-[12.5px] text-ink-4">
+              When an expert accepts your invitation, they appear here. Invite specialists from the Discover tab.
             </p>
           </div>
         ) : (
@@ -73,7 +64,7 @@ export function StartupExpertsPageContent({
       {/* ── SECȚIUNEA 2: Sent Invitations ── */}
       {collaborations.sentInvitations.length > 0 && (
         <section>
-          <div className="mb-1 flex items-center gap-2 text-[15px] font-bold text-[#1A1D23]">
+          <div className="mb-1 flex items-center gap-2 text-[15px] font-bold text-ink">
             Sent Invitations
             {collaborations.pendingSentCount > 0 && (
               <span className="rounded-full bg-amber-500 px-[8px] py-[1px] text-[11px] font-semibold text-white">
@@ -81,27 +72,27 @@ export function StartupExpertsPageContent({
               </span>
             )}
           </div>
-          <div className="mb-4 text-[12.5px] text-[#9CA3AF]">
+          <div className="mb-4 text-[12.5px] text-ink-4">
             Track the status of invitations you&apos;ve sent.
           </div>
 
-          <div className="overflow-x-auto rounded-[10px] border border-[#E8EBF0] bg-white">
+          <div className="overflow-x-auto rounded-card border border-line bg-surface">
             <table className="w-full min-w-[640px]">
               <thead>
-                <tr className="border-b border-[#E8EBF0] bg-[#F9FAFB] text-left">
-                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                <tr className="border-b border-line bg-fill text-left">
+                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Expert
                   </th>
-                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Role
                   </th>
-                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Sent
                   </th>
-                  <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                  <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Status
                   </th>
-                  <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                  <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Actions
                   </th>
                 </tr>
@@ -110,15 +101,15 @@ export function StartupExpertsPageContent({
                 {collaborations.sentInvitations.map((inv) => (
                   <tr
                     key={inv.id}
-                    className="border-b border-[#F1F3F5] last:border-0"
+                    className="border-b border-line-soft last:border-0"
                   >
-                    <td className="px-4 py-3 text-[13px] font-semibold text-[#1A1D23]">
+                    <td className="px-4 py-3 text-[13px] font-semibold text-ink">
                       {inv.expertName}
                     </td>
-                    <td className="px-4 py-3 text-[13px] text-[#6B7280]">
+                    <td className="px-4 py-3 text-[13px] text-ink-3">
                       {inv.roleTitle}
                     </td>
-                    <td className="px-4 py-3 text-[12.5px] text-[#9CA3AF]">
+                    <td className="px-4 py-3 text-[12.5px] text-ink-4">
                       {formatDate(inv.createdAt)}
                     </td>
                     <td className="px-4 py-3 text-right">
@@ -135,7 +126,7 @@ export function StartupExpertsPageContent({
                       {inv.status === "PENDING" ? (
                         <WithdrawInvitationButton invitationId={inv.id} />
                       ) : (
-                        <span className="text-[11px] text-[#D1D5DB]">—</span>
+                        <span className="text-[11px] text-line-strong">—</span>
                       )}
                     </td>
                   </tr>
@@ -145,9 +136,6 @@ export function StartupExpertsPageContent({
           </div>
         </section>
       )}
-
-      {/* ── SECȚIUNEA 3: Discover (directorul existent) ── */}
-      <ExpertDirectorySection experts={experts} categories={categories} />
     </div>
   );
 }

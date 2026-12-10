@@ -12,12 +12,12 @@ export function TopInvestors({ data }: { data: TopInvestorItem[] }) {
   return (
     <div>
       <div className="mb-3">
-        <div className="text-[15px] font-bold text-[#1A1D23]">Top investors</div>
-        <div className="text-[12px] text-[#9CA3AF]">Ranked by total invested.</div>
+        <div className="text-[15px] font-bold text-ink">Top investors</div>
+        <div className="text-[12px] text-ink-4">Ranked by total invested.</div>
       </div>
 
       {data.length === 0 ? (
-        <div className="flex h-[200px] items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] text-[12.5px] text-[#9CA3AF]">
+        <div className="flex h-[200px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill text-[12.5px] text-ink-4">
           No investments recorded yet.
         </div>
       ) : (
@@ -25,21 +25,21 @@ export function TopInvestors({ data }: { data: TopInvestorItem[] }) {
           {data.map((inv, i) => (
             <div key={`${inv.name}-${i}`}>
               <div className="mb-[5px] flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[13px] font-semibold text-[#1A1D23]">
+                <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
                   {inv.name}
                   {!inv.onPlatform && (
-                    <span className="rounded-full bg-[#F3F4F6] px-[6px] py-[1px] text-[10px] font-medium text-[#6B7280]">
+                    <span className="rounded-full bg-fill px-[6px] py-[1px] text-[10px] font-medium text-ink-3">
                       External
                     </span>
                   )}
                 </div>
-                <span className="text-[13px] font-semibold text-[#2563EB]">
+                <span className="text-[13px] font-semibold text-accent">
                   {formatUsd(inv.totalUsd)}
                 </span>
               </div>
-              <div className="h-[7px] w-full overflow-hidden rounded-full bg-[#EFF1F4]">
+              <div className="h-[7px] w-full overflow-hidden rounded-full bg-fill">
                 <div
-                  className="h-full rounded-full bg-[#2563EB]"
+                  className="h-full rounded-full bg-accent"
                   style={{ width: `${max > 0 ? (inv.totalUsd / max) * 100 : 0}%` }}
                 />
               </div>

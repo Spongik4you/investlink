@@ -45,7 +45,7 @@ export function MonthlyBarChart({
   if (!hasAny) {
     return (
       <div
-        className="flex items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 text-center text-[12.5px] text-[#9CA3AF]"
+        className="flex items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 text-center text-[12.5px] text-ink-4"
         style={{ height }}
       >
         {emptyMessage}
@@ -78,9 +78,9 @@ export function MonthlyBarChart({
             if (!active || !payload || payload.length === 0) return null;
             const p = payload[0].payload as MonthlyPoint;
             return (
-              <div className="rounded-[8px] border border-[#E8EBF0] bg-white px-3 py-2 shadow-lg">
-                <div className="text-[11px] text-[#9CA3AF]">{p.label}</div>
-                <div className="text-[14px] font-bold text-[#1A1D23]">
+              <div className="rounded-[8px] border border-line bg-surface px-3 py-2 shadow-lg">
+                <div className="text-[11px] text-ink-4">{p.label}</div>
+                <div className="text-[14px] font-bold text-ink">
                   {p.totalUsd > 0 ? formatUsd(p.totalUsd) : zeroLabel}
                 </div>
               </div>

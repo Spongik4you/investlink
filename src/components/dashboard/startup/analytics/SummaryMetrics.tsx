@@ -17,14 +17,14 @@ function Card({
   label: string;
 }) {
   return (
-    <div className="rounded-[12px] border border-[#E8EBF0] bg-white p-5">
-      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[8px] bg-[#EFF4FF]">
+    <div className="rounded-card border border-line bg-surface p-5">
+      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[8px] bg-accent-soft">
         {icon}
       </div>
-      <div className="text-[24px] font-bold leading-tight text-[#1A1D23]">
+      <div className="text-[24px] font-bold leading-tight text-ink">
         {value}
       </div>
-      <div className="text-[12.5px] text-[#9CA3AF]">{label}</div>
+      <div className="text-[12.5px] text-ink-4">{label}</div>
     </div>
   );
 }
@@ -33,22 +33,22 @@ export function SummaryMetrics({ data }: { data: SummaryMetricsType }) {
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
       <Card
-        icon={<DollarSign className="h-[18px] w-[18px] text-[#2563EB]" />}
+        icon={<DollarSign className="h-[18px] w-[18px] text-accent" />}
         value={formatUsd(data.totalRaisedUsd)}
         label="Total raised"
       />
       <Card
-        icon={<FileText className="h-[18px] w-[18px] text-[#2563EB]" />}
+        icon={<FileText className="h-[18px] w-[18px] text-accent" />}
         value={String(data.investmentCount)}
         label="Investments"
       />
       <Card
-        icon={<Users className="h-[18px] w-[18px] text-[#2563EB]" />}
+        icon={<Users className="h-[18px] w-[18px] text-accent" />}
         value={String(data.distinctInvestorCount)}
         label="Investors"
       />
       <Card
-        icon={<TrendingUp className="h-[18px] w-[18px] text-[#2563EB]" />}
+        icon={<TrendingUp className="h-[18px] w-[18px] text-accent" />}
         value={formatUsd(data.averageInvestmentUsd)}
         label="Avg investment"
       />

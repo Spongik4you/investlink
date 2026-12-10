@@ -5,6 +5,185 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-10 · UI etapa 2: setări grupate (iOS), foi modale, titluri curățate
+
+**Ce s-a făcut:**
+- **Setările (toate cele 3 roluri)** sunt acum liste grupate, ca în Settings din iOS. Totul s-a schimbat într-un singur fișier comun, `shared/settings/ui.tsx`:
+  - **Secțiuni:** titlul e mic și gri, deasupra unui card; descrierea apare sub card, ca nota de subsol din iOS.
+  - **Câmpuri:** fiecare e un rând, despărțit de următorul printr-o linie fină. Pe desktop eticheta stă în stânga (220px) și câmpul în dreapta; pe telefon eticheta stă deasupra. Chip-urile și textele lungi (`wide`) stau sub etichetă.
+  - **Câmpuri de introdus:** fără margine, pe fundal gri; la focus devin albe, cu un inel albastru.
+  - **Chip-uri:** cele selectate sunt pline, albastre.
+  - **Bara de salvare:** apare doar când ai modificări nesalvate, o eroare sau confirmarea „Saved”. Plutește deasupra barei de taburi de pe telefon și are butoane rotunjite. Pe telefon, textul „You have unsaved changes” e ascuns, ca bara să încapă pe un rând.
+  - **Lățime:** formularul are cel mult 860px și e centrat.
+- **Modalele (6 la număr):** invitație expert, interes investitor, aplicare la startup, interes startup, încheiere colaborare, investiție nouă.
+  - **Telefon:** foaie care urcă de jos, cu „mâner” gri, colțuri de 20px și fundalul din spate ușor blurat.
+  - **Desktop:** fereastră cu colțuri de 20px.
+  - Câmpurile din ele au același stil iOS.
+- **Căutare și filtre** în cele 4 directoare: același stil de câmp, gri și fără margine.
+- **Titluri duplicate scoase:** „Discover Investors / Experts / Startups” și „Startups looking for experts” repetau tab-ul activ. Subsecțiunile reale („History”, „Sent Invitations”) au rămas.
+
+**Fișiere:**
+- `shared/settings/ui.tsx`
+- cele 3 formulare `*SettingsForm.tsx` (lățime, câmpul de email dezactivat)
+- cele 4 secțiuni de director
+- cele 4 carduri de director, `EndCollaborationButton.tsx`, `InvestmentFormModal.tsx`
+
+**Testat:**
+- `tsc` și eslint (`src/components/dashboard`): fără erori.
+- **Browser, ca Plativo:**
+  - Settings pe desktop (1280px) și pe telefon (375px).
+  - Am modificat orașul: bara de salvare a apărut deasupra barei de taburi, pe un rând. După Discard, valoarea a revenit și bara a dispărut. Nu s-a salvat nimic în DB.
+  - Foaia „Invite” pe telefon: am deschis-o și am închis-o cu Cancel, fără trimitere.
+  - Experts → Discover pe desktop: fără titlul dublat.
+- **Curl:** setările expertului și investitorului afișează secțiunile grupate (6, respectiv 5 secțiuni).
+
+**Neverificat / de știut:**
+- Setările expertului și investitorului nu au fost văzute vizual.
+- Foile nu se închid cu Escape sau cu apăsare pe fundal. Era așa și înainte; le fac în etapa de animații, împreună cu o componentă comună `Sheet` (glisare în jos, animație de intrare).
+- Dashboard-urile, Analytics și Notifications sunt doar recolorate din etapa 1, nu redesenate.
+
+---
+
+## 2026-12-10 · UI etapa 1: design unic (stil Apple) și bară de taburi pe telefon
+
+**Scop:** un singur limbaj vizual pentru toate rolurile. Pe telefon, aplicația arată și se folosește ca o aplicație iOS.
+
+**Ce s-a făcut:**
+- **Design tokens** în `globals.css` (`@theme` din Tailwind 4), o singură sursă pentru culori, raze și umbre:
+  - `canvas`, `surface`, `fill` (fundaluri);
+  - `ink` … `ink-4` (text);
+  - `line`, `line-soft`, `line-strong` (margini);
+  - `accent`, `success`, `warning`, `danger`, plus variantele `-soft`;
+  - `rounded-card` (16px), `shadow-card`, `shadow-float`.
+- **Culorile scrise direct** (`text-[#9CA3AF]` etc., ~990 de apariții în 53 de fișiere) au fost înlocuite mecanic cu tokens. Au rămas doar câteva nuanțe de galben/portocaliu, pentru stele și avertismente.
+- **Fontul:** SF Pro pe dispozitivele Apple; în rest Inter, încărcat acum corect prin `next/font` (înainte era doar cerut în CSS, fără să fie încărcat).
+- **Scheletul (`DashboardLayoutClient`):**
+  - **Desktop:**
+    - meniu lateral translucid, în stilul barei laterale din macOS;
+    - antet lipicios, translucid, cu titlu mare;
+    - conținutul centrat, cu lățimea maximă de 1200px;
+    - am scos căutarea globală din antet, care nu făcea nimic.
+  - **Telefon:**
+    - **bara de taburi jos, ca în iOS:** paginile principale plus Settings;
+    - **„More”:** la startup (6 pagini) apar primele 4 plus „More”, care deschide meniul complet; la expert și investitor încap toate;
+    - **mesaje necitite:** apar ca insignă pe tabul Messages;
+    - **conversație deschisă:** bara de jos se ascunde, ca în Messages pe iPhone;
+    - **marginile ecranului:** se respectă zona de siguranță (`safe-area`).
+  - Butonul ☰ din antet a fost eliminat. Meniul complet se deschide din „More”.
+- **Taburile paginilor** (`PageTabs`): control segmentat, ca în iOS. Pe telefon ocupă toată lățimea.
+- **Cardurile:** rază de 16px și umbră fină. Butoanele și câmpurile au raza de 9–10px.
+- **Mesageria:** își calculează înălțimea din variabilele `--header-h` și `--tabbar-h`, ca să încapă exact între antet și bara de jos.
+
+**Fișiere:**
+- `src/app/globals.css`, `src/app/layout.tsx`
+- `shared/DashboardLayoutClient.tsx`, `shared/PageTabs.tsx`, `shared/messages/MessagesPageContent.tsx`
+- plus 53 de fișiere din `src/components/dashboard` și `src/app/dashboard` (doar culori și raze)
+
+**Testat:**
+- `tsc`: fără erori. Eslint: fără erori noi; singura eroare e veche, în `OnboardingFlowClient.tsx`.
+- Curl: toate paginile celor 3 roluri răspund cu 200.
+- **Browser, ca Plativo, desktop:** Dashboard; Investors → Discover în listă.
+- **Browser, la 375px:**
+  - Investors → Discover; Dashboard;
+  - Messages: lista ocupă exact spațiul, fără derulare în plus;
+  - conversația deschisă: bara de jos dispare, câmpul de scris stă jos;
+  - „More” deschide meniul complet.
+- Fără depășire orizontală.
+
+**Neverificat / urmează:**
+- Expertul și investitorul nu au fost văzuți vizual, doar prin curl.
+- Paginile de setări nu sunt încă în stil de liste grupate iOS. Urmează în etapa 2.
+- Titlurile din interiorul secțiunilor dublează încă antetul. Urmează în etapa 2.
+- Modalele sunt doar recolorate, nu redesenate.
+- Site-ul public și onboarding-ul nu au fost atinse.
+
+---
+
+## 2026-12-10 · Meniu unificat: o pagină per tip de om, cu taburi
+
+**Scop:**
+- Fiecare tip de om (investitori, experți, startup-uri) avea două pagini în meniu: una pentru cererile proprii, alta pentru căutare. Le-am unit într-o singură pagină cu taburi.
+- Toate rolurile au acum același schelet de meniu și aceleași denumiri. Asta e moștenirea celor 3 designuri inițiale diferite.
+
+**Meniul nou** (paginile „coming soon” sunt ascunse din meniu; rutele lor încă merg prin URL):
+- **Startup:**
+  - Dashboard;
+  - Investors (Requests · Discover);
+  - Experts (Team · Applications · Discover);
+  - Messages;
+  - Analytics.
+- **Expert:**
+  - Dashboard;
+  - Startups (Invitations · Collaborations · Discover);
+  - Messages.
+- **Investitor:**
+  - Dashboard;
+  - Startups (Requests · Discover);
+  - Messages.
+- **Toate rolurile**, sub „Account”: Notifications · Settings. „Profile Settings”, „User Preferences” și „System Settings” au devenit toate „Settings”, cu ruta `/dashboard/expert/settings` în loc de `/profile`.
+
+**Ce s-a făcut:**
+- **Taburi:** `shared/PageTabs.tsx`.
+  - Tab-ul activ e în URL (`?tab=discover`), deci merge cu Back, se poate partaja și e randat pe server.
+  - Tab-urile au insigne cu numărul de lucruri în așteptare: cereri, aplicații, invitații, colaborări active.
+  - Pe telefon, bara de taburi se derulează orizontal.
+  - Datele mici (cererile) se încarcă mereu, pentru numere; directorul de căutare se încarcă doar pe tab-ul Discover.
+- **Grilă ⇄ listă în căutare:** `shared/directory.tsx`, cu `LayoutToggle`, `DirectoryResults` și `DirectoryRow`.
+  - Alegerea se ține minte per director, în localStorage.
+  - În listă, fiecare rând are avatar, nume, subtitlu, maximum 3 etichete, detaliul (tichet, tarif, etapă) și butonul de acțiune.
+  - Pe telefon, etichetele sunt ascunse.
+  - Cele 4 carduri (investitor, expert, startup pentru expert, startup pentru investitor) au primit prop-ul `layout`; cardul din grilă și modalele sunt neschimbate.
+- **Filtrele:** pe telefon câte două pe rând, ca să nu se mai trunchieze; numărul de rezultate și comutatorul stau pe același rând.
+- **Redirecționări** (`next.config.ts`, 307):
+  - `browse-investors` → `investors?tab=discover`;
+  - `startup/applications` → `experts?tab=applications`;
+  - `expert/opportunities | browse | portfolio` → `expert/startups` (cu tab-ul potrivit);
+  - `expert/profile` → `expert/settings`;
+  - `investor/interests | browse` → `investor/startups`.
+  
+  Notificările deja salvate în DB și bookmark-urile duc astfel în locul corect.
+- **Linkuri interne actualizate:** notificările noi (`notify.ts`), dashboard-urile celor 3 roluri și meniul de cont.
+- **Configurațiile de meniu** (`*-nav-config.ts`): rescrise după același model, cu secțiunile `main` și `account`. `DashboardLayoutClient` afișează secțiunea principală și „Account”.
+- **Startup Experts:** directorul de căutare a fost scos din tab-ul Team și mutat în Discover.
+
+**Fișiere:**
+- noi:
+  - `src/components/dashboard/shared/PageTabs.tsx`, `directory.tsx`
+  - `src/app/dashboard/expert/startups/page.tsx`, `src/app/dashboard/investor/startups/page.tsx`
+- mutat: `expert/profile/page.tsx` → `expert/settings/page.tsx`
+- șterse (acum redirecționări):
+  - `startup/browse-investors`, `startup/applications`
+  - `expert/opportunities`, `expert/browse`, `expert/portfolio`
+  - `investor/interests`, `investor/browse`
+- modificate:
+  - `next.config.ts`
+  - `startup/investors/page.tsx`, `startup/experts/page.tsx`
+  - cele 3 configurații de meniu, `DashboardLayoutClient.tsx`
+  - cele 4 carduri și cele 4 secțiuni de director
+  - `StartupExpertsPageContent.tsx`, `notify.ts`, `AccountMenu.tsx`
+  - cele 3 dashboard-uri
+
+**Testat:**
+- `tsc` (fără tipurile vechi generate în `.next`) și eslint: fără erori.
+- Serverul de dezvoltare a fost repornit, pentru `next.config`.
+- Curl, pentru toate cele 3 roluri:
+  - toate taburile răspund cu 200, iar un tab necunoscut cade pe primul;
+  - toate cele 8 rute vechi răspund cu 307 spre destinația corectă;
+  - paginile „coming soon” (ex. `expert/payments`) răspund încă cu 200.
+- Meniul expertului și al investitorului: Dashboard, Startups, Messages, Notifications, Settings. Taburile expertului au numere (Invitations 1, Collaborations 1).
+- În browser, ca Plativo:
+  - meniul nou;
+  - Investors → Discover, în grilă și în listă;
+  - Experts → Team;
+  - la 375px: Experts → Discover în listă, cu filtrele pe două rânduri și fără depășiri.
+
+**Neverificat:**
+- Paginile expertului și investitorului doar prin curl, nu vizual.
+- Butoanele din listă deschid aceleași modale ca în grilă (același cod), dar nu le-am apăsat.
+- Titlurile din interiorul secțiunilor („Discover Investors” etc.) dublează acum tab-ul. Le curățăm în etapa de UI.
+
+---
+
 ## 2026-12-10 · Onboarding: conturile deja înscrise nu se mai pot strica
 
 **Defect:**

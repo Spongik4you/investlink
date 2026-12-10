@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, Search, TrendingUp, X, type LucideIcon } from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { MoreHorizontal, TrendingUp, X, type LucideIcon } from "lucide-react";
 
 import { NotificationBell } from "./NotificationBell";
 import { AccountMenu } from "./AccountMenu";
@@ -24,7 +24,8 @@ export type DashboardNavItem<TPageKey extends string> = {
   label: string;
   href: string;
   icon: LucideIcon;
-  section: string;
+  /** main = paginile de lucru; account = Notifications și Settings, jos. */
+  section: "main" | "account";
 };
 
 export type DashboardPageMeta<TPageKey extends string> = Record<
@@ -69,6 +70,9 @@ function Avatar({
   );
 }
 
+/** Pe telefon, bara de jos are cel mult 5 butoane (ca în iOS). */
+const MAX_TABS = 5;
+
 export function DashboardLayoutClient<TPageKey extends string>({
   navData,
   navItems,
@@ -78,8 +82,9 @@ export function DashboardLayoutClient<TPageKey extends string>({
   children,
 }: Props<TPageKey>) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const currentPage = getPageFromPathname(pathname);
-  // Pe telefon meniul lateral e un sertar; pe ecrane ≥ md rămâne fix.
+  // Pe telefon, meniul complet e un sertar (deschis din „More”); pe ecrane ≥ md e fix.
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
@@ -91,24 +96,26 @@ export function DashboardLayoutClient<TPageKey extends string>({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
   const meta = pageMeta[currentPage];
+  const mainItems = navItems.filter((item) => item.section === "main");
+  const accountItems = navItems.filter((item) => item.section === "account");
+  const subtitle = currentPage === "dashboard" ? dashboardDateLabel : meta.subtitle;
 
-  const coreItems = navItems.filter((item) => item.section === "core");
-  const collaborationItems = navItems.filter(
-    (item) => item.section === "collaboration",
-  );
-  const complianceItems = navItems.filter(
-    (item) => item.section === "compliance",
-  );
-
-  const subtitle =
-    currentPage === "dashboard" ? dashboardDateLabel : meta.subtitle;
+  // Bara de jos (telefon): paginile principale + Settings. Notificările sunt la clopoțel.
+  // Dacă nu încap toate, primele 4 + „More”, care deschide meniul complet.
+  const settingsItem = accountItems.find((i) => i.key === "settings");
+  const tabCandidates = settingsItem ? [...mainItems, settingsItem] : mainItems;
+  const needsMore = tabCandidates.length > MAX_TABS;
+  const tabItems = needsMore ? mainItems.slice(0, MAX_TABS - 1) : tabCandidates;
+  const moreActive = needsMore && !tabItems.some((i) => i.key === currentPage);
+  // Într-o conversație deschisă, bara de jos se ascunde (ca în Messages pe iPhone).
+  const hideTabBar = currentPage === "messages" && searchParams.has("c");
 
   const renderItems = (items: DashboardNavItem<TPageKey>[]) =>
     items.map((item) => {
       const Icon = item.icon;
       const isActive = currentPage === item.key;
-
       return (
         <Link
           key={item.key}
@@ -116,27 +123,28 @@ export function DashboardLayoutClient<TPageKey extends string>({
           onClick={closeMenu}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "mx-1 my-[1px] flex items-center gap-[10px] rounded-[8px] px-3 py-[9px] text-[14px] font-medium transition-all",
-            isActive
-              ? "bg-[#EFF4FF] text-[#2563EB]"
-              : "text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827]",
+            "flex items-center gap-[10px] rounded-[8px] px-[10px] py-[8px] text-[14px] font-medium transition-colors md:py-[7px] md:text-[13.5px]",
+            isActive ? "bg-accent/10 font-semibold text-accent" : "text-ink-2 hover:bg-ink/5",
           )}
         >
-          <Icon className="h-4 w-4" />
-          <span>{item.label}</span>
+          <Icon className="h-[17px] w-[17px]" strokeWidth={isActive ? 2.2 : 1.9} />
+          <span className="flex-1">{item.label}</span>
           {item.key === "messages" && <UnreadMessagesBadge />}
         </Link>
       );
     });
 
   return (
-    <div className="flex h-dvh bg-[#F9FAFB] text-[#1F2937]">
-      {/* Fundalul întunecat din spatele sertarului (doar pe telefon). */}
+    <div
+      className="flex h-dvh bg-canvas text-ink [--header-h:56px] md:[--header-h:64px]"
+      style={{ ["--tabbar-h" as string]: hideTabBar ? "0px" : "calc(56px + env(safe-area-inset-bottom))" }}
+    >
+      {/* Fundalul din spatele sertarului (doar pe telefon). */}
       <div
         aria-hidden
         onClick={closeMenu}
         className={cn(
-          "fixed inset-0 z-40 bg-[#0F172A]/40 transition-opacity duration-200 md:hidden",
+          "fixed inset-0 z-40 bg-black/30 transition-opacity duration-200 md:hidden",
           menuOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -144,107 +152,112 @@ export function DashboardLayoutClient<TPageKey extends string>({
       <aside
         id="dashboard-nav"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[264px] max-w-[85vw] shrink-0 flex-col overflow-y-auto border-r border-[#E5E7EB] bg-white shadow-xl transition-transform duration-200 ease-out",
-          "md:static md:z-auto md:w-[220px] md:translate-x-0 md:shadow-none",
+          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[272px] max-w-[85vw] shrink-0 flex-col overflow-y-auto bg-surface shadow-float transition-transform duration-200 ease-out",
+          "md:static md:z-auto md:w-[232px] md:translate-x-0 md:border-r md:border-line md:bg-surface/70 md:shadow-none md:backdrop-blur-xl",
           menuOpen ? "translate-x-0" : "-translate-x-full",
         )}
       >
         {/* Logo -> site public. Sesiunea rămâne; e doar navigare. */}
-        <div className="flex items-center border-b border-[#F3F4F6]">
+        <div className="flex items-center px-3 pb-2 pt-4">
           <Link
             href="/"
             onClick={closeMenu}
-            className="group flex flex-1 items-center gap-[10px] px-5 py-[18px] transition hover:bg-[#F9FAFB]"
+            className="group flex flex-1 items-center gap-[10px] rounded-[10px] px-2 py-2 transition hover:bg-ink/5"
             title="Go to InvestLink home"
           >
-            <div className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] bg-[#2563EB] transition group-hover:bg-[#1d4ed8]">
-              <TrendingUp className="h-[17px] w-[17px] text-white" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent shadow-sm">
+              <TrendingUp className="h-4 w-4 text-white" />
             </div>
-            <span className="text-[17px] font-bold text-[#111827] transition group-hover:text-[#2563EB]">
-              InvestLink
-            </span>
+            <span className="text-[16px] font-semibold tracking-tight text-ink">InvestLink</span>
           </Link>
           <button
             type="button"
             onClick={closeMenu}
             aria-label="Close menu"
-            className="mr-3 flex h-10 w-10 items-center justify-center rounded-[8px] text-[#6B7280] hover:bg-[#F3F4F6] md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-3 hover:bg-fill md:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="px-3 pt-[18px] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
-          Core Platform
-        </div>
-        <nav className="mt-[6px] px-1">{renderItems(coreItems)}</nav>
+        <nav aria-label="Main" className="space-y-[2px] px-3 pt-2">
+          {renderItems(mainItems)}
+        </nav>
 
-        {collaborationItems.length > 0 && (
-          <>
-            <div className="px-3 pt-[18px] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
-              Collaboration
-            </div>
-            <nav className="mt-[6px] px-1">
-              {renderItems(collaborationItems)}
-            </nav>
-          </>
-        )}
+        <div className="px-5 pb-[6px] pt-6 text-[11px] font-semibold text-ink-4">Account</div>
+        <nav aria-label="Account" className="space-y-[2px] px-3">
+          {renderItems(accountItems)}
+        </nav>
 
-        {complianceItems.length > 0 && (
-          <>
-            <div className="px-3 pt-[18px] text-[10px] font-semibold uppercase tracking-[0.08em] text-[#9CA3AF]">
-              Compliance & Data
-            </div>
-            <nav className="mt-[6px] px-1">{renderItems(complianceItems)}</nav>
-          </>
-        )}
-
-        <div className="mt-auto border-t border-[#F3F4F6] px-3 py-3">
-          <AccountMenu
-            fullName={navData.fullName}
-            roleLabel={navData.roleLabel}
-          >
+        <div className="mt-auto px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
+          <AccountMenu fullName={navData.fullName} roleLabel={navData.roleLabel}>
             <Avatar initials={navData.initials} avatarUrl={navData.avatarUrl} />
           </AccountMenu>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-[#E5E7EB] bg-white px-3 sm:gap-4 md:px-7">
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={menuOpen}
-            aria-controls="dashboard-nav"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-[#374151] hover:bg-[#F3F4F6] md:hidden"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-
+        <header className="sticky top-0 z-30 flex h-[var(--header-h)] shrink-0 items-center gap-3 border-b border-line/70 bg-canvas/80 px-4 backdrop-blur-xl md:px-8">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[17px] font-bold text-[#111827] md:text-[19px]">
+            <h1 className="truncate text-[20px] font-bold tracking-tight text-ink md:text-[22px]">
               {meta.title}
-            </div>
-            <div className="hidden truncate text-[12px] text-[#9CA3AF] sm:block">
-              {subtitle}
-            </div>
+            </h1>
+            <div className="hidden truncate text-[12.5px] text-ink-3 md:block">{subtitle}</div>
           </div>
-
-          <div className="relative hidden items-center lg:flex">
-            <Search className="absolute left-[10px] h-[14px] w-[14px] text-[#9CA3AF]" />
-            <input
-              type="text"
-              placeholder="Search deals, experts, or docs…"
-              className="h-9 w-[260px] rounded-[8px] border border-[#E5E7EB] bg-[#F9FAFB] pl-9 pr-3 text-[13px] text-[#374151] outline-none transition focus:border-[#2563EB] focus:bg-white"
-            />
-          </div>
-
           <NotificationBell />
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-7">{children}</main>
+        <main className="flex-1 overflow-y-auto px-4 pb-[calc(var(--tabbar-h)+16px)] pt-4 md:px-8 md:pb-8 md:pt-6">
+          <div className="mx-auto w-full max-w-[1200px]">{children}</div>
+        </main>
       </div>
+
+      {/* Bara de taburi de jos, ca în iOS (doar pe telefon). */}
+      {!hideTabBar && (
+        <nav
+          aria-label="Tabs"
+          className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line/80 bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        >
+          {tabItems.map((item) => {
+            const Icon = item.icon;
+            const isActive = currentPage === item.key;
+            return (
+              <Link
+                key={item.key}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "relative flex h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[10.5px] font-medium",
+                  isActive ? "text-accent" : "text-ink-4",
+                )}
+              >
+                <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.2 : 1.8} />
+                <span className="max-w-full truncate px-1">{item.label}</span>
+                {item.key === "messages" && (
+                  <span className="absolute left-1/2 top-[5px] ml-[6px]">
+                    <UnreadMessagesBadge />
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+          {needsMore && (
+            <button
+              type="button"
+              onClick={() => setMenuOpen(true)}
+              aria-expanded={menuOpen}
+              aria-controls="dashboard-nav"
+              className={cn(
+                "flex h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[10.5px] font-medium",
+                moreActive ? "text-accent" : "text-ink-4",
+              )}
+            >
+              <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={moreActive ? 2.2 : 1.8} />
+              <span>More</span>
+            </button>
+          )}
+        </nav>
+      )}
     </div>
   );
 }

@@ -49,7 +49,7 @@ export async function notifyCollaborationRequestCreated(
         type: "COLLABORATION_INVITATION_RECEIVED",
         title: `${startupName} invited you to collaborate`,
         body: `Role: ${inv.roleTitle}`,
-        linkPath: "/dashboard/expert/opportunities",
+        linkPath: "/dashboard/expert/startups",
       },
     });
   } else {
@@ -60,7 +60,7 @@ export async function notifyCollaborationRequestCreated(
         type: "COLLABORATION_APPLICATION_RECEIVED",
         title: `${expertName} applied to work with you`,
         body: `Role: ${inv.roleTitle}`,
-        linkPath: "/dashboard/startup/applications",
+        linkPath: "/dashboard/startup/experts?tab=applications",
       },
     });
   }
@@ -111,8 +111,8 @@ export async function notifyCollaborationRequestAnswered(
         title: `${inv.startupProfile.companyName || "A startup"} ${verb} your application`,
         body: `Role: ${inv.roleTitle}`,
         linkPath: accepted
-          ? "/dashboard/expert/portfolio"
-          : "/dashboard/expert/browse",
+          ? "/dashboard/expert/startups?tab=collaborations"
+          : "/dashboard/expert/startups?tab=discover",
       },
     });
   }
@@ -148,7 +148,7 @@ export async function notifyCollaborationEnded(
         : `${personName(collab.expertProfile)} ended your collaboration`,
       body: `Role: ${collab.roleTitle}`,
       linkPath: endedByStartup
-        ? "/dashboard/expert/portfolio"
+        ? "/dashboard/expert/startups?tab=collaborations"
         : "/dashboard/startup/experts",
     },
   });
@@ -186,7 +186,7 @@ export async function notifyInvestmentInterestCreated(
         type: "INVESTMENT_INTEREST_RECEIVED",
         title: `${interest.startupProfile.companyName || "A startup"} is interested in your capital`,
         body: "Review and respond to start a conversation.",
-        linkPath: "/dashboard/investor/interests",
+        linkPath: "/dashboard/investor/startups",
       },
     });
   }
@@ -222,7 +222,7 @@ export async function notifyInvestmentInterestAnswered(
         type,
         title: `${interest.startupProfile.companyName || "A startup"} ${verb} your interest`,
         body: accepted ? "You can now discuss an investment." : null,
-        linkPath: "/dashboard/investor/browse",
+        linkPath: "/dashboard/investor/startups?tab=discover",
       },
     });
   } else {
@@ -233,7 +233,7 @@ export async function notifyInvestmentInterestAnswered(
         type,
         title: `${personName(interest.investorProfile)} ${verb} your interest`,
         body: accepted ? "You can now discuss an investment." : null,
-        linkPath: "/dashboard/startup/browse-investors",
+        linkPath: "/dashboard/startup/investors?tab=discover",
       },
     });
   }

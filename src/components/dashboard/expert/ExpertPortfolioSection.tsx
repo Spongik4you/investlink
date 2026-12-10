@@ -36,27 +36,27 @@ export function ExpertPortfolioSection({
     <div className="space-y-10">
       {/* Active */}
       <section>
-        <div className="mb-1 flex items-center gap-2 text-[15px] font-bold text-[#1A1D23]">
+        <div className="mb-1 flex items-center gap-2 text-[15px] font-bold text-ink">
           Active Collaborations
           {data.activeCount > 0 && (
-            <span className="rounded-full bg-[#2563EB] px-[8px] py-[1px] text-[11px] font-semibold text-white">
+            <span className="rounded-full bg-accent px-[8px] py-[1px] text-[11px] font-semibold text-white">
               {data.activeCount}
             </span>
           )}
         </div>
-        <div className="mb-4 text-[12.5px] text-[#9CA3AF]">
+        <div className="mb-4 text-[12.5px] text-ink-4">
           Startups you&apos;re currently working with.
         </div>
 
         {data.active.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-5 py-10 text-center">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF4FF]">
-              <Briefcase className="h-5 w-5 text-[#2563EB]" />
+          <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
+              <Briefcase className="h-5 w-5 text-accent" />
             </div>
-            <div className="mb-1 text-[13.5px] font-semibold text-[#374151]">
+            <div className="mb-1 text-[13.5px] font-semibold text-ink-2">
               No active collaborations
             </div>
-            <p className="max-w-sm text-[12.5px] text-[#9CA3AF]">
+            <p className="max-w-sm text-[12.5px] text-ink-4">
               When you accept a startup&apos;s invitation, it appears here.
             </p>
           </div>
@@ -65,37 +65,37 @@ export function ExpertPortfolioSection({
             {data.active.map((c) => (
               <div
                 key={c.id}
-                className="flex flex-col rounded-[10px] border border-[#E8EBF0] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]"
+                className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card"
               >
                 <div className="mb-[14px] flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[#EFF4FF] text-[14px] font-bold text-[#2563EB]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-accent-soft text-[14px] font-bold text-accent">
                     {initialsFrom(c.startupName)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] font-bold text-[#1A1D23]">
+                    <div className="truncate text-[14px] font-bold text-ink">
                       {c.startupName}
                     </div>
-                    <div className="truncate text-[12px] text-[#9CA3AF]">
+                    <div className="truncate text-[12px] text-ink-4">
                       {c.roleTitle}
                     </div>
                   </div>
                   <StatusBadge status={c.status} />
                 </div>
 
-                <div className="mb-[14px] text-[12px] text-[#6B7280]">
+                <div className="mb-[14px] text-[12px] text-ink-3">
                   {c.currentProjectTitle ? (
                     <>
-                      <span className="text-[#9CA3AF]">Current project: </span>
+                      <span className="text-ink-4">Current project: </span>
                       {c.currentProjectTitle}
                     </>
                   ) : (
-                    <span className="italic text-[#9CA3AF]">
+                    <span className="italic text-ink-4">
                       No project assigned yet
                     </span>
                   )}
                 </div>
 
-                <div className="mt-auto flex items-center justify-end gap-2 border-t border-[#F1F3F5] pt-[14px]">
+                <div className="mt-auto flex items-center justify-end gap-2 border-t border-line-soft pt-[14px]">
                   <MessageButton otherUserId={c.startupUserId} label="Message founder" />
                   <EndCollaborationButton
                     collaborationId={c.id}
@@ -111,24 +111,24 @@ export function ExpertPortfolioSection({
       {/* History */}
       {data.past.length > 0 && (
         <section>
-          <div className="mb-1 text-[15px] font-bold text-[#1A1D23]">
+          <div className="mb-1 text-[15px] font-bold text-ink">
             Past Collaborations
           </div>
-          <div className="mb-4 text-[12.5px] text-[#9CA3AF]">
+          <div className="mb-4 text-[12.5px] text-ink-4">
             Completed and cancelled collaborations.
           </div>
 
-          <div className="overflow-hidden rounded-[10px] border border-[#E8EBF0] bg-white">
+          <div className="overflow-hidden rounded-card border border-line bg-surface">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[#E8EBF0] bg-[#F9FAFB] text-left">
-                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                <tr className="border-b border-line bg-fill text-left">
+                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Startup
                   </th>
-                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                  <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Role
                   </th>
-                  <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                  <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                     Outcome
                   </th>
                 </tr>
@@ -137,12 +137,12 @@ export function ExpertPortfolioSection({
                 {data.past.map((c) => (
                   <tr
                     key={c.id}
-                    className="border-b border-[#F1F3F5] last:border-0"
+                    className="border-b border-line-soft last:border-0"
                   >
-                    <td className="px-4 py-3 text-[13px] font-semibold text-[#1A1D23]">
+                    <td className="px-4 py-3 text-[13px] font-semibold text-ink">
                       {c.startupName}
                     </td>
-                    <td className="px-4 py-3 text-[13px] text-[#6B7280]">
+                    <td className="px-4 py-3 text-[13px] text-ink-3">
                       {c.roleTitle}
                     </td>
                     <td className="px-4 py-3 text-right">

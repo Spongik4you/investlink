@@ -53,7 +53,7 @@ function KpiCard({
   badgeTone?: "up" | "neutral";
 }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-4 py-4 md:px-5 md:py-[18px] shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-card border border-line bg-surface px-4 py-4 md:px-5 md:py-[18px] shadow-card">
       {badge && (
         <span
           className={`mb-[10px] inline-block rounded-full px-[8px] py-[2px] text-[11px] font-semibold ${
@@ -65,10 +65,10 @@ function KpiCard({
           {badge}
         </span>
       )}
-      <div className="mb-[5px] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#9CA3AF]">
+      <div className="mb-[5px] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-ink-4">
         {label}
       </div>
-      <div className="text-[26px] font-bold leading-none tracking-[-0.5px] text-[#1A1D23]">
+      <div className="text-[26px] font-bold leading-none tracking-[-0.5px] text-ink">
         {value}
       </div>
     </div>
@@ -87,11 +87,11 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <div className="text-[15px] font-bold text-[#1A1D23]">{title}</div>
-          <div className="text-[12px] text-[#9CA3AF]">{subtitle}</div>
+          <div className="text-[15px] font-bold text-ink">{title}</div>
+          <div className="text-[12px] text-ink-4">{subtitle}</div>
         </div>
         {action}
       </div>
@@ -110,14 +110,14 @@ function EmptyState({
   hint: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-8 text-center">
-      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF4FF]">
+    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 py-8 text-center">
+      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft">
         {icon}
       </div>
-      <div className="mb-[2px] text-[13px] font-semibold text-[#374151]">
+      <div className="mb-[2px] text-[13px] font-semibold text-ink-2">
         {title}
       </div>
-      <p className="max-w-[240px] text-[12px] text-[#9CA3AF]">{hint}</p>
+      <p className="max-w-[240px] text-[12px] text-ink-4">{hint}</p>
     </div>
   );
 }
@@ -164,7 +164,7 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
             action={
               <Link
                 href="/dashboard/startup/analytics"
-                className="whitespace-nowrap text-[12px] font-semibold text-[#2563EB] hover:underline"
+                className="whitespace-nowrap text-[12px] font-semibold text-accent hover:underline"
               >
                 View analytics →
               </Link>
@@ -183,7 +183,7 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
             action={
               <Link
                 href="/dashboard/startup/analytics"
-                className="whitespace-nowrap text-[12px] font-semibold text-[#2563EB] hover:underline"
+                className="whitespace-nowrap text-[12px] font-semibold text-accent hover:underline"
               >
                 View all →
               </Link>
@@ -191,7 +191,7 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
           >
             {data.recentInvestments.length === 0 ? (
               <EmptyState
-                icon={<TrendingUp className="h-[18px] w-[18px] text-[#2563EB]" />}
+                icon={<TrendingUp className="h-[18px] w-[18px] text-accent" />}
                 title="No investments recorded"
                 hint="Record investments you've received to track your funding."
               />
@@ -199,17 +199,17 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[520px]">
                   <thead>
-                    <tr className="border-b border-[#F1F3F5] text-left">
-                      <th className="pb-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                    <tr className="border-b border-line-soft text-left">
+                      <th className="pb-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                         Investor
                       </th>
-                      <th className="pb-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                      <th className="pb-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                         Round
                       </th>
-                      <th className="pb-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                      <th className="pb-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                         Amount
                       </th>
-                      <th className="pb-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                      <th className="pb-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                         Date
                       </th>
                     </tr>
@@ -218,33 +218,33 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
                     {data.recentInvestments.map((inv) => (
                       <tr
                         key={inv.id}
-                        className="border-b border-[#F5F6F8] last:border-0"
+                        className="border-b border-fill last:border-0"
                       >
                         <td className="py-[11px]">
                           <div className="flex items-center gap-[9px]">
                             <div
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-[10.5px] font-bold text-white"
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] text-[10.5px] font-bold text-white"
                               style={{ background: gradientFor(inv.id) }}
                             >
                               {initialsFrom(inv.investorName)}
                             </div>
-                            <span className="text-[13px] font-semibold text-[#1A1D23]">
+                            <span className="text-[13px] font-semibold text-ink">
                               {inv.investorName}
                             </span>
                             {!inv.onPlatform && (
-                              <span className="rounded-full bg-[#F3F4F6] px-[6px] py-[1px] text-[10px] font-medium text-[#6B7280]">
+                              <span className="rounded-full bg-fill px-[6px] py-[1px] text-[10px] font-medium text-ink-3">
                                 External
                               </span>
                             )}
                           </div>
                         </td>
-                        <td className="text-[12.5px] text-[#6B7280]">
+                        <td className="text-[12.5px] text-ink-3">
                           {inv.round ?? "—"}
                         </td>
-                        <td className="text-[13px] font-semibold text-[#1A1D23]">
+                        <td className="text-[13px] font-semibold text-ink">
                           {formatUsd(inv.amountUsd)}
                         </td>
-                        <td className="text-right text-[12px] text-[#9CA3AF]">
+                        <td className="text-right text-[12px] text-ink-4">
                           {formatDate(inv.investedAt)}
                         </td>
                       </tr>
@@ -263,7 +263,7 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
           action={
             <Link
               href="/dashboard/startup/experts"
-              className="whitespace-nowrap rounded-[7px] border border-[#E8EBF0] px-[10px] py-[5px] text-[12px] font-semibold text-[#6B7280] transition hover:bg-[#F5F6FA] hover:text-[#1A1D23]"
+              className="whitespace-nowrap rounded-[9px] border border-line px-[10px] py-[5px] text-[12px] font-semibold text-ink-3 transition hover:bg-fill hover:text-ink"
             >
               + Invite
             </Link>
@@ -271,7 +271,7 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
         >
           {data.activeExperts.length === 0 ? (
             <EmptyState
-              icon={<Briefcase className="h-[18px] w-[18px] text-[#2563EB]" />}
+              icon={<Briefcase className="h-[18px] w-[18px] text-accent" />}
               title="No active collaborations"
               hint="Invite specialists from the expert directory."
             />
@@ -286,13 +286,13 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
                     {initialsFrom(e.name)}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13px] font-bold text-[#1A1D23]">
+                    <div className="truncate text-[13px] font-bold text-ink">
                       {e.name}
                     </div>
-                    <div className="truncate text-[11.5px] text-[#9CA3AF]">
+                    <div className="truncate text-[11.5px] text-ink-4">
                       {e.roleTitle}
                     </div>
-                    <div className="truncate text-[11px] text-[#9CA3AF]">
+                    <div className="truncate text-[11px] text-ink-4">
                       {e.currentProjectTitle ?? (
                         <span className="italic">No project assigned</span>
                       )}
@@ -307,19 +307,19 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
 
       {/* ── Bandă de acțiuni: apare DOAR dacă ceva așteaptă răspunsul ── */}
       {pendingActions.total > 0 && (
-        <div className="rounded-[10px] border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-4">
+        <div className="rounded-[10px] border border-accent-line bg-accent-soft px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">
-                <Inbox className="h-[18px] w-[18px] text-[#2563EB]" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface">
+                <Inbox className="h-[18px] w-[18px] text-accent" />
               </div>
               <div>
-                <div className="text-[13.5px] font-bold text-[#1A1D23]">
+                <div className="text-[13.5px] font-bold text-ink">
                   {pendingActions.total}{" "}
                   {pendingActions.total === 1 ? "request is" : "requests are"}{" "}
                   waiting for your response
                 </div>
-                <div className="text-[12px] text-[#4B5563]">
+                <div className="text-[12px] text-ink-2">
                   {[
                     pendingActions.expertApplications > 0 &&
                       `${pendingActions.expertApplications} expert ${
@@ -343,8 +343,8 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
             <div className="flex gap-2">
               {pendingActions.expertApplications > 0 && (
                 <Link
-                  href="/dashboard/startup/applications"
-                  className="inline-flex items-center gap-1 rounded-[7px] bg-[#2563EB] px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-[#1d4ed8]"
+                  href="/dashboard/startup/experts?tab=applications"
+                  className="inline-flex items-center gap-1 rounded-[9px] bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
                 >
                   Applications
                   <ArrowRight className="h-[13px] w-[13px]" />
@@ -353,7 +353,7 @@ export function StartupOverviewSection({ data }: { data: StartupOverviewData }) 
               {pendingActions.investorInterests > 0 && (
                 <Link
                   href="/dashboard/startup/investors"
-                  className="inline-flex items-center gap-1 rounded-[7px] border border-[#2563EB] bg-white px-[13px] py-[7px] text-[12.5px] font-semibold text-[#2563EB] transition hover:bg-[#F5F8FF]"
+                  className="inline-flex items-center gap-1 rounded-[9px] border border-accent bg-surface px-[13px] py-[7px] text-[12.5px] font-semibold text-accent transition hover:bg-accent-soft"
                 >
                   Investor interest
                   <ArrowRight className="h-[13px] w-[13px]" />

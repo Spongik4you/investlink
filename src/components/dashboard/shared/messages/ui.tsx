@@ -39,7 +39,7 @@ export function Avatar({ text, channel, size = 36 }: { text: string; channel?: b
       style={{ width: size, height: size }}
       className={cn(
         "flex shrink-0 items-center justify-center rounded-full text-[12px] font-bold",
-        channel ? "rounded-[9px] bg-[#EFF4FF] text-[#2563EB]" : "bg-[linear-gradient(135deg,#60a5fa,#2563EB)] text-white",
+        channel ? "rounded-[9px] bg-accent-soft text-accent" : "bg-[linear-gradient(135deg,#60a5fa,#2563EB)] text-white",
       )}
     >
       {channel ? <Hash className="h-4 w-4" /> : text}

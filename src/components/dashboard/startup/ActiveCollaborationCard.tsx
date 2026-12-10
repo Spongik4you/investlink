@@ -34,7 +34,7 @@ export function ActiveCollaborationCard({
   item: StartupCollaborationItem;
 }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="mb-[14px] flex items-center gap-3">
         <div
           className="flex h-11 w-11 items-center justify-center rounded-full text-[15px] font-bold text-white"
@@ -43,10 +43,10 @@ export function ActiveCollaborationCard({
           {initialsFrom(item.expertName)}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-bold text-[#1A1D23]">
+          <div className="truncate text-[14px] font-bold text-ink">
             {item.expertName}
           </div>
-          <div className="truncate text-[12px] text-[#9CA3AF]">
+          <div className="truncate text-[12px] text-ink-4">
             {item.roleTitle}
           </div>
         </div>
@@ -59,26 +59,26 @@ export function ActiveCollaborationCard({
 
       {/* Proiect curent — onest: dacă nu e setat încă, spunem asta,
           nu inventăm un titlu. Colaborarea se naște fără proiect (pasul 4). */}
-      <div className="mb-[6px] text-[12px] text-[#6B7280]">
+      <div className="mb-[6px] text-[12px] text-ink-3">
         {item.currentProjectTitle ? (
           <>
-            <span className="text-[#9CA3AF]">Current project: </span>
+            <span className="text-ink-4">Current project: </span>
             {item.currentProjectTitle}
           </>
         ) : (
-          <span className="italic text-[#9CA3AF]">No project assigned yet</span>
+          <span className="italic text-ink-4">No project assigned yet</span>
         )}
       </div>
 
       {/* Workload bar — doar dacă e setat; altfel îl omitem, nu afișăm 0% fals */}
       {item.workloadPercent != null ? (
         <>
-          <div className="mb-[6px] text-[11px] text-[#9CA3AF]">
+          <div className="mb-[6px] text-[11px] text-ink-4">
             Workload: {item.workloadPercent}%
           </div>
-          <div className="mb-[14px] h-[6px] w-full overflow-hidden rounded-full bg-[#EFF1F4]">
+          <div className="mb-[14px] h-[6px] w-full overflow-hidden rounded-full bg-fill">
             <div
-              className="h-full rounded-full bg-[#2563EB]"
+              className="h-full rounded-full bg-accent"
               style={{ width: `${Math.min(item.workloadPercent, 100)}%` }}
             />
           </div>
@@ -88,19 +88,19 @@ export function ActiveCollaborationCard({
       )}
 
       <div className="flex items-center justify-between text-[12px]">
-        <span className="text-[#9CA3AF]">
+        <span className="text-ink-4">
           {item.hourlyRateUsd != null
             ? `$${item.hourlyRateUsd} / hour`
             : "Rate not set"}
         </span>
         {!item.onPlatform && (
-          <span className="rounded-full bg-[#F3F4F6] px-[7px] py-[2px] text-[10.5px] font-medium text-[#6B7280]">
+          <span className="rounded-full bg-fill px-[7px] py-[2px] text-[10.5px] font-medium text-ink-3">
             External
           </span>
         )}
       </div>
 
-      <div className="mt-[14px] flex items-center justify-end gap-2 border-t border-[#F1F3F5] pt-[14px]">
+      <div className="mt-[14px] flex items-center justify-end gap-2 border-t border-line-soft pt-[14px]">
         {item.expertUserId && <MessageButton otherUserId={item.expertUserId} />}
         <EndCollaborationButton
           collaborationId={item.id}

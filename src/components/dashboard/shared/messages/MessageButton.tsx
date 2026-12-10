@@ -51,13 +51,13 @@ export function MessageButton({
         disabled={busy}
         className={
           className ??
-          "inline-flex items-center gap-[6px] rounded-[7px] border border-[#D1D5DB] bg-white px-3 py-[6px] text-[12px] font-semibold text-[#374151] transition hover:border-[#2563EB] hover:text-[#2563EB] disabled:opacity-50"
+          "inline-flex items-center gap-[6px] rounded-[9px] border border-line-strong bg-surface px-3 py-[6px] text-[12px] font-semibold text-ink-2 transition hover:border-accent hover:text-accent disabled:opacity-50"
         }
       >
         {busy ? <Loader2 className="h-[14px] w-[14px] animate-spin" /> : <MessageSquare className="h-[14px] w-[14px]" />}
         {label}
       </button>
-      {error && <span className="mt-1 text-[11px] text-[#DC2626]">{error}</span>}
+      {error && <span className="mt-1 text-[11px] text-danger">{error}</span>}
     </span>
   );
 }

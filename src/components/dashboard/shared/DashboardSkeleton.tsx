@@ -9,7 +9,7 @@
 function Bar({ w, h = 12 }: { w: string; h?: number }) {
   return (
     <div
-      className="rounded bg-[#E8EBF0]"
+      className="rounded bg-line"
       style={{ width: w, height: h }}
     />
   );
@@ -17,7 +17,7 @@ function Bar({ w, h = 12 }: { w: string; h?: number }) {
 
 function KpiCard() {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-4 py-4 md:px-5 md:py-[18px]">
+    <div className="rounded-card border border-line bg-surface px-4 py-4 md:px-5 md:py-[18px]">
       <Bar w="40%" h={10} />
       <div className="mt-3">
         <Bar w="60%" h={24} />
@@ -31,12 +31,12 @@ function KpiCard() {
 
 function BlockCard({ lines = 4 }: { lines?: number }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white p-5">
+    <div className="rounded-card border border-line bg-surface p-5">
       <Bar w="35%" h={14} />
       <div className="mt-5 space-y-3">
         {Array.from({ length: lines }).map((_, i) => (
           <div key={i} className="flex items-center gap-3">
-            <div className="h-9 w-9 shrink-0 rounded-full bg-[#F1F3F5]" />
+            <div className="h-9 w-9 shrink-0 rounded-full bg-line-soft" />
             <div className="flex-1 space-y-2">
               <Bar w={`${70 - i * 8}%`} h={11} />
               <Bar w={`${45 - i * 5}%`} h={9} />

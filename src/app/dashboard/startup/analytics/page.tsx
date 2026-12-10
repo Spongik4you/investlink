@@ -12,7 +12,7 @@ import { TopInvestors } from "@/components/dashboard/startup/analytics/TopInvest
 
 function ChartCard({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-[12px] border border-[#E8EBF0] bg-white p-5">
+    <div className="rounded-card border border-line bg-surface p-5">
       {children}
     </div>
   );

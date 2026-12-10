@@ -174,8 +174,8 @@ export function Thread({
     if (t.error) {
       return (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
-          <p className="text-[13px] text-[#DC2626]">{t.error}</p>
-          <button onClick={onBack} className="text-[12.5px] font-semibold text-[#2563EB] hover:underline">
+          <p className="text-[13px] text-danger">{t.error}</p>
+          <button onClick={onBack} className="text-[12.5px] font-semibold text-accent hover:underline">
             Back to conversations
           </button>
         </div>
@@ -183,7 +183,7 @@ export function Thread({
     }
     return (
       <div className="flex flex-1 items-center justify-center">
-        <Loader2 className="h-5 w-5 animate-spin text-[#9CA3AF]" />
+        <Loader2 className="h-5 w-5 animate-spin text-ink-4" />
       </div>
     );
   }
@@ -216,23 +216,23 @@ export function Thread({
       }}
     >
       {dragging && (
-        <div className="pointer-events-none absolute inset-2 z-30 flex flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-[#2563EB] bg-[#EFF4FF]/90 text-[13px] font-semibold text-[#2563EB]">
+        <div className="pointer-events-none absolute inset-2 z-30 flex flex-col items-center justify-center gap-2 rounded-[12px] border-2 border-dashed border-accent bg-accent-soft/90 text-[13px] font-semibold text-accent">
           <UploadIcon className="h-6 w-6" />
           Drop files to attach
         </div>
       )}
 
       {/* Antet */}
-      <div className="relative flex items-center gap-2 border-b border-[#F1F3F5] px-3 py-2 md:gap-3 md:px-4 md:py-[10px]">
-        <button onClick={onBack} className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827] md:hidden" aria-label="Back">
+      <div className="relative flex items-center gap-2 border-b border-line-soft px-3 py-2 md:gap-3 md:px-4 md:py-[10px]">
+        <button onClick={onBack} className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-ink-3 hover:bg-fill hover:text-ink md:hidden" aria-label="Back">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <Avatar text={header.members.find((m) => !m.me)?.initials ?? "?"} channel={!isDirect} size={34} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px] font-bold text-[#111827]">{header.title}</div>
-          <div className="truncate text-[11.5px] text-[#9CA3AF]">
+          <div className="truncate text-[14px] font-bold text-ink">{header.title}</div>
+          <div className="truncate text-[11.5px] text-ink-4">
             {typingNames.length > 0 ? (
-              <span className="text-[#2563EB]">
+              <span className="text-accent">
                 {typingNames.length === 1 ? `${typingNames[0]} is typing…` : `${typingNames.join(", ")} are typing…`}
               </span>
             ) : (
@@ -242,7 +242,7 @@ export function Thread({
         </div>
         {!t.live && t.data && (
           <span
-            className="hidden items-center gap-1 text-[10.5px] text-[#9CA3AF] sm:flex"
+            className="hidden items-center gap-1 text-[10.5px] text-ink-4 sm:flex"
             title="Live updates are unavailable; checking for new messages every few seconds."
           >
             <WifiOff className="h-3 w-3" />
@@ -251,7 +251,7 @@ export function Thread({
         {!isDirect && (
           <button
             onClick={() => setShowMembers((s) => !s)}
-            className="flex items-center gap-[6px] rounded-[7px] border border-[#E5E7EB] px-[10px] py-[6px] text-[12px] font-semibold text-[#4B5563] hover:bg-[#F9FAFB]"
+            className="flex items-center gap-[6px] rounded-[9px] border border-line px-[10px] py-[6px] text-[12px] font-semibold text-ink-2 hover:bg-fill"
           >
             <Users className="h-[14px] w-[14px]" />
             {header.members.length}
@@ -259,22 +259,22 @@ export function Thread({
         )}
 
         {showMembers && (
-          <div className="absolute right-3 top-[52px] z-20 w-[min(280px,calc(100%-24px))] overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-white shadow-xl">
-            <div className="border-b border-[#F1F3F5] px-4 py-[10px] text-[12.5px] font-bold text-[#111827]">Members</div>
+          <div className="absolute right-3 top-[52px] z-20 w-[min(280px,calc(100%-24px))] overflow-hidden rounded-card border border-line bg-surface shadow-xl">
+            <div className="border-b border-line-soft px-4 py-[10px] text-[12.5px] font-bold text-ink">Members</div>
             <div className="max-h-[320px] overflow-y-auto py-1">
               {header.members.map((m) => (
                 <div key={m.id} className="flex items-center gap-3 px-4 py-2">
                   <Avatar text={m.initials} size={30} />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[12.5px] font-semibold text-[#111827]">
-                      {m.name} {m.me && <span className="font-normal text-[#9CA3AF]">(you)</span>}
+                    <div className="truncate text-[12.5px] font-semibold text-ink">
+                      {m.name} {m.me && <span className="font-normal text-ink-4">(you)</span>}
                     </div>
-                    <div className="truncate text-[11px] text-[#9CA3AF]">{m.subtitle}</div>
+                    <div className="truncate text-[11px] text-ink-4">{m.subtitle}</div>
                   </div>
                   {m.canDirect && (
                     <button
                       onClick={() => openDirect(m.id)}
-                      className="rounded-[6px] p-[6px] text-[#6B7280] hover:bg-[#EFF4FF] hover:text-[#2563EB]"
+                      className="rounded-[6px] p-[6px] text-ink-3 hover:bg-accent-soft hover:text-accent"
                       title={`Message ${m.name}`}
                     >
                       <MessageSquare className="h-4 w-4" />
@@ -300,7 +300,7 @@ export function Thread({
               <button
                 onClick={() => void loadOlder()}
                 disabled={t.loadingOlder}
-                className="flex items-center gap-2 rounded-full border border-[#E5E7EB] px-3 py-1 text-[11.5px] font-semibold text-[#6B7280] hover:bg-[#F9FAFB] disabled:opacity-50"
+                className="flex items-center gap-2 rounded-full border border-line px-3 py-1 text-[11.5px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
               >
                 {t.loadingOlder && <Loader2 className="h-3 w-3 animate-spin" />}
                 Load older messages
@@ -308,7 +308,7 @@ export function Thread({
             </div>
           )}
           {t.data.messages.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-[12.5px] text-[#9CA3AF]">No messages yet. Say hello 👋</div>
+            <div className="flex h-full items-center justify-center text-[12.5px] text-ink-4">No messages yet. Say hello 👋</div>
           ) : (
             <MessageList
               messages={t.data.messages}
@@ -341,7 +341,7 @@ export function Thread({
             onClick={jumpToLatest}
             className={cn(
               "absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border px-3 py-[5px] text-[11.5px] font-semibold shadow-md transition",
-              hasNewBelow ? "border-[#2563EB] bg-[#2563EB] text-white" : "border-[#E5E7EB] bg-white text-[#4B5563]",
+              hasNewBelow ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink-2",
             )}
           >
             <ArrowDown className="h-3 w-3" />
@@ -351,12 +351,12 @@ export function Thread({
       </div>
 
       {actionError && (
-        <div className="border-t border-[#F1F3F5] px-4 pt-2 text-[12px] text-[#DC2626]">{actionError}</div>
+        <div className="border-t border-line-soft px-4 pt-2 text-[12px] text-danger">{actionError}</div>
       )}
 
       {/* Câmpul de scriere sau bara de doar-citire */}
       {header.readOnly ? (
-        <div className="flex items-center gap-2 border-t border-[#F1F3F5] bg-[#F9FAFB] px-4 py-3 text-[12.5px] text-[#6B7280]">
+        <div className="flex items-center gap-2 border-t border-line-soft bg-fill px-4 py-3 text-[12.5px] text-ink-3">
           <Lock className="h-4 w-4 shrink-0" />
           {header.readOnlyReason}
         </div>

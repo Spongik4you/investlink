@@ -76,7 +76,7 @@ export function NotificationsPageContent() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-5 w-5 animate-spin text-[#9CA3AF]" />
+        <Loader2 className="h-5 w-5 animate-spin text-ink-4" />
       </div>
     );
   }
@@ -85,22 +85,22 @@ export function NotificationsPageContent() {
     <section>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <div className="flex items-center gap-2 text-[15px] font-bold text-[#1A1D23]">
+          <div className="flex items-center gap-2 text-[15px] font-bold text-ink">
             All notifications
             {unread > 0 && (
-              <span className="rounded-full bg-[#2563EB] px-[8px] py-[1px] text-[11px] font-semibold text-white">
+              <span className="rounded-full bg-accent px-[8px] py-[1px] text-[11px] font-semibold text-white">
                 {unread} new
               </span>
             )}
           </div>
-          <div className="text-[12.5px] text-[#9CA3AF]">
+          <div className="text-[12.5px] text-ink-4">
             Activity across your collaborations and investor relationships.
           </div>
         </div>
         {unread > 0 && (
           <button
             onClick={markAllRead}
-            className="flex items-center gap-[6px] rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[12.5px] font-semibold text-[#6B7280] hover:bg-[#F3F4F6]"
+            className="flex items-center gap-[6px] rounded-[9px] border border-line-strong px-3 py-[7px] text-[12.5px] font-semibold text-ink-3 hover:bg-fill"
           >
             <Check className="h-[14px] w-[14px]" />
             Mark all read
@@ -109,44 +109,44 @@ export function NotificationsPageContent() {
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-5 py-12 text-center">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF4FF]">
-            <BellOff className="h-5 w-5 text-[#2563EB]" />
+        <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-12 text-center">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
+            <BellOff className="h-5 w-5 text-accent" />
           </div>
-          <div className="mb-1 text-[13.5px] font-semibold text-[#374151]">
+          <div className="mb-1 text-[13.5px] font-semibold text-ink-2">
             No notifications yet
           </div>
-          <p className="max-w-sm text-[12.5px] text-[#9CA3AF]">
+          <p className="max-w-sm text-[12.5px] text-ink-4">
             You&apos;ll be notified here when someone sends you a request,
             responds to yours, or ends a collaboration.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[10px] border border-[#E8EBF0] bg-white">
+        <div className="overflow-hidden rounded-card border border-line bg-surface">
           {items.map((n) => (
             <button
               key={n.id}
               onClick={() => open(n)}
-              className={`flex w-full items-start gap-3 border-b border-[#F1F3F5] px-5 py-4 text-left transition last:border-0 hover:bg-[#F9FAFB] ${
-                n.readAt ? "" : "bg-[#F5F8FF]"
+              className={`flex w-full items-start gap-3 border-b border-line-soft px-5 py-4 text-left transition last:border-0 hover:bg-fill ${
+                n.readAt ? "" : "bg-accent-soft"
               }`}
             >
               <span
                 className={`mt-[7px] h-2 w-2 shrink-0 rounded-full ${
-                  n.readAt ? "bg-transparent" : "bg-[#2563EB]"
+                  n.readAt ? "bg-transparent" : "bg-accent"
                 }`}
               />
               <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-semibold text-[#111827]">
+                <span className="block text-[13.5px] font-semibold text-ink">
                   {n.title}
                 </span>
                 {n.body && (
-                  <span className="mt-[2px] block text-[12.5px] text-[#6B7280]">
+                  <span className="mt-[2px] block text-[12.5px] text-ink-3">
                     {n.body}
                   </span>
                 )}
               </span>
-              <span className="shrink-0 text-[11.5px] text-[#9CA3AF]">
+              <span className="shrink-0 text-[11.5px] text-ink-4">
                 {formatWhen(n.createdAt)}
               </span>
             </button>

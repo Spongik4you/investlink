@@ -62,10 +62,10 @@ export function InvestorSettingsForm({ data }: { data: InvestorSettingsData }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 pb-6">
+    <form onSubmit={onSubmit} className="mx-auto max-w-[860px] space-y-7 pb-6">
       <Section title="Account" description="Your login details and how founders address you.">
         <Field label="Email" hint="Email is your login and can't be changed here.">
-          <input value={data.email} disabled className={`${inputCls} bg-[#F9FAFB] text-[#9CA3AF]`} />
+          <input value={data.email} disabled className={inputCls} />
         </Field>
         <Field label="Phone" hint="Optional. Include country code, e.g. +373…">
           <input {...bind("phone")} className={inputCls} />
@@ -151,7 +151,7 @@ export function InvestorSettingsForm({ data }: { data: InvestorSettingsData }) {
                 key={t.key}
                 type="button"
                 onClick={() => applyTicketPreset(t.key)}
-                className="rounded-full border border-[#E5E7EB] px-3 py-[6px] text-[12.5px] font-medium text-[#374151] hover:border-[#2563EB] hover:text-[#1D4ED8]"
+                className="rounded-full border border-line px-3 py-[6px] text-[12.5px] font-medium text-ink-2 hover:border-accent hover:text-accent-hover"
               >
                 {t.label}
               </button>

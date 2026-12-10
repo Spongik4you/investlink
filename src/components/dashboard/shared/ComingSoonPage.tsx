@@ -14,14 +14,14 @@ export function ComingSoonPage({
   description?: string;
 }) {
   return (
-    <div className="flex min-h-[400px] flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-6 py-16 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#EFF4FF]">
-        <Construction className="h-6 w-6 text-[#2563EB]" />
+    <div className="flex min-h-[400px] flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-6 py-16 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft">
+        <Construction className="h-6 w-6 text-accent" />
       </div>
-      <h2 className="mb-2 text-[17px] font-bold text-[#1A1D23]">
+      <h2 className="mb-2 text-[17px] font-bold text-ink">
         {feature} — coming soon
       </h2>
-      <p className="max-w-md text-[13px] text-[#9CA3AF]">
+      <p className="max-w-md text-[13px] text-ink-4">
         {description ??
           "This section is being built. It will appear here once the underlying data is available."}
       </p>

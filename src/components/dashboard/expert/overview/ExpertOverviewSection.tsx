@@ -41,7 +41,7 @@ function KpiCard({
   badgeTone?: "up" | "neutral";
 }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-4 py-4 md:px-5 md:py-[18px] shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-card border border-line bg-surface px-4 py-4 md:px-5 md:py-[18px] shadow-card">
       {badge && (
         <span
           className={`mb-[10px] inline-block rounded-full px-[8px] py-[2px] text-[11px] font-semibold ${
@@ -53,10 +53,10 @@ function KpiCard({
           {badge}
         </span>
       )}
-      <div className="mb-[5px] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#9CA3AF]">
+      <div className="mb-[5px] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-ink-4">
         {label}
       </div>
-      <div className="text-[26px] font-bold leading-none tracking-[-0.5px] text-[#1A1D23]">
+      <div className="text-[26px] font-bold leading-none tracking-[-0.5px] text-ink">
         {value}
       </div>
     </div>
@@ -75,11 +75,11 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <div className="text-[15px] font-bold text-[#1A1D23]">{title}</div>
-          <div className="text-[12px] text-[#9CA3AF]">{subtitle}</div>
+          <div className="text-[15px] font-bold text-ink">{title}</div>
+          <div className="text-[12px] text-ink-4">{subtitle}</div>
         </div>
         {action}
       </div>
@@ -98,14 +98,14 @@ function EmptyState({
   hint: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 py-8 text-center">
-      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF4FF]">
+    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 py-8 text-center">
+      <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft">
         {icon}
       </div>
-      <div className="mb-[2px] text-[13px] font-semibold text-[#374151]">
+      <div className="mb-[2px] text-[13px] font-semibold text-ink-2">
         {title}
       </div>
-      <p className="max-w-[240px] text-[12px] text-[#9CA3AF]">{hint}</p>
+      <p className="max-w-[240px] text-[12px] text-ink-4">{hint}</p>
     </div>
   );
 }
@@ -153,8 +153,8 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
             subtitle="Startups you're currently working with"
             action={
               <Link
-                href="/dashboard/expert/portfolio"
-                className="whitespace-nowrap text-[12px] font-semibold text-[#2563EB] hover:underline"
+                href="/dashboard/expert/startups?tab=collaborations"
+                className="whitespace-nowrap text-[12px] font-semibold text-accent hover:underline"
               >
                 View portfolio →
               </Link>
@@ -162,7 +162,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
           >
             {data.activeCollaborations.length === 0 ? (
               <EmptyState
-                icon={<Briefcase className="h-[18px] w-[18px] text-[#2563EB]" />}
+                icon={<Briefcase className="h-[18px] w-[18px] text-accent" />}
                 title="No active collaborations"
                 hint="Accept an invitation or apply to a startup to get started."
               />
@@ -171,7 +171,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                 {data.activeCollaborations.map((c) => (
                   <div
                     key={c.id}
-                    className="flex items-center gap-3 rounded-[8px] border border-[#F1F3F5] p-3"
+                    className="flex items-center gap-3 rounded-[8px] border border-line-soft p-3"
                   >
                     <div
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] text-[13px] font-bold text-white"
@@ -180,13 +180,13 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                       {initialsFrom(c.startupName)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13.5px] font-bold text-[#1A1D23]">
+                      <div className="truncate text-[13.5px] font-bold text-ink">
                         {c.startupName}
                       </div>
-                      <div className="truncate text-[12px] text-[#9CA3AF]">
+                      <div className="truncate text-[12px] text-ink-4">
                         {c.roleTitle}
                       </div>
-                      <div className="truncate text-[11.5px] text-[#9CA3AF]">
+                      <div className="truncate text-[11.5px] text-ink-4">
                         {c.currentProjectTitle ?? (
                           <span className="italic">No project assigned</span>
                         )}
@@ -206,10 +206,10 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
             {kpis.avgRating != null ? (
               <div className="flex items-center gap-4">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[32px] font-bold leading-none text-[#1A1D23]">
+                  <span className="text-[32px] font-bold leading-none text-ink">
                     {kpis.avgRating}
                   </span>
-                  <span className="text-[14px] text-[#9CA3AF]">/ 5</span>
+                  <span className="text-[14px] text-ink-4">/ 5</span>
                 </div>
                 <div className="flex gap-[2px]">
                   {[1, 2, 3, 4, 5].map((n) => (
@@ -218,19 +218,19 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                       className={`h-[18px] w-[18px] ${
                         n <= Math.round(kpis.avgRating!)
                           ? "fill-[#FBBF24] text-[#FBBF24]"
-                          : "text-[#D1D5DB]"
+                          : "text-line-strong"
                       }`}
                     />
                   ))}
                 </div>
-                <span className="text-[12px] text-[#9CA3AF]">
+                <span className="text-[12px] text-ink-4">
                   from {kpis.ratingCount} ratings
                 </span>
               </div>
             ) : (
-              <div className="flex items-center gap-3 rounded-[8px] bg-[#F9FAFB] px-4 py-3">
-                <Star className="h-[18px] w-[18px] shrink-0 text-[#D1D5DB]" />
-                <p className="text-[12.5px] text-[#6B7280]">
+              <div className="flex items-center gap-3 rounded-[8px] bg-fill px-4 py-3">
+                <Star className="h-[18px] w-[18px] shrink-0 text-line-strong" />
+                <p className="text-[12.5px] text-ink-3">
                   {kpis.ratingCount === 0
                     ? "No ratings yet. Startups can rate you when a collaboration ends."
                     : `${kpis.ratingCount} of 3 ratings received — an average is shown once there are enough to be meaningful.`}
@@ -247,8 +247,8 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
             subtitle="Their needs overlap your skills"
             action={
               <Link
-                href="/dashboard/expert/browse"
-                className="whitespace-nowrap rounded-[7px] border border-[#E8EBF0] px-[10px] py-[5px] text-[12px] font-semibold text-[#6B7280] transition hover:bg-[#F5F6FA] hover:text-[#1A1D23]"
+                href="/dashboard/expert/startups?tab=discover"
+                className="whitespace-nowrap rounded-[9px] border border-line px-[10px] py-[5px] text-[12px] font-semibold text-ink-3 transition hover:bg-fill hover:text-ink"
               >
                 Browse
               </Link>
@@ -256,7 +256,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
           >
             {data.matchingStartups.length === 0 ? (
               <EmptyState
-                icon={<Compass className="h-[18px] w-[18px] text-[#2563EB]" />}
+                icon={<Compass className="h-[18px] w-[18px] text-accent" />}
                 title="No matches right now"
                 hint="Add more skills to your profile, or browse all startups."
               />
@@ -265,8 +265,8 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                 {data.matchingStartups.map((s) => (
                   <Link
                     key={s.startupProfileId}
-                    href="/dashboard/expert/browse"
-                    className="block rounded-[8px] border border-[#F1F3F5] p-3 transition hover:border-[#BFDBFE] hover:bg-[#F9FBFF]"
+                    href="/dashboard/expert/startups?tab=discover"
+                    className="block rounded-[8px] border border-line-soft p-3 transition hover:border-accent-line hover:bg-accent-soft"
                   >
                     <div className="mb-[6px] flex items-center gap-[9px]">
                       <div
@@ -276,17 +276,17 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                         {initialsFrom(s.companyName)}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-bold text-[#1A1D23]">
+                        <div className="truncate text-[13px] font-bold text-ink">
                           {s.companyName}
                         </div>
-                        <div className="truncate text-[11px] text-[#9CA3AF]">
+                        <div className="truncate text-[11px] text-ink-4">
                           {s.fundingStage ?? "Stage n/a"}
                         </div>
                       </div>
                     </div>
 
                     {/* DOVADA potrivirii, nu un scor opac */}
-                    <div className="mb-[6px] text-[11.5px] font-semibold text-[#16A34A]">
+                    <div className="mb-[6px] text-[11.5px] font-semibold text-success">
                       {s.matchedNeeds.length} of {s.totalNeeds} needs match your
                       skills
                     </div>
@@ -294,7 +294,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                       {s.matchedNeeds.map((n) => (
                         <span
                           key={n}
-                          className="rounded-full bg-[#F0FDF4] px-[7px] py-[1px] text-[10px] font-medium text-[#16A34A]"
+                          className="rounded-full bg-success-soft px-[7px] py-[1px] text-[10px] font-medium text-success"
                         >
                           {n}
                         </span>
@@ -317,26 +317,26 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
           >
             <div className="mb-3">
               <div className="mb-[6px] flex items-center justify-between text-[12px]">
-                <span className="text-[#6B7280]">Completion</span>
-                <span className="font-bold text-[#1A1D23]">
+                <span className="text-ink-3">Completion</span>
+                <span className="font-bold text-ink">
                   {kpis.profileStrengthPct}%
                 </span>
               </div>
-              <div className="h-[7px] w-full overflow-hidden rounded-full bg-[#EFF1F4]">
+              <div className="h-[7px] w-full overflow-hidden rounded-full bg-fill">
                 <div
-                  className="h-full rounded-full bg-[#2563EB] transition-all"
+                  className="h-full rounded-full bg-accent transition-all"
                   style={{ width: `${kpis.profileStrengthPct}%` }}
                 />
               </div>
             </div>
 
             {profileComplete ? (
-              <p className="text-[12px] text-[#9CA3AF]">
+              <p className="text-[12px] text-ink-4">
                 Nothing missing — startups see your full profile.
               </p>
             ) : (
               <>
-                <div className="mb-[8px] text-[11.5px] font-semibold text-[#374151]">
+                <div className="mb-[8px] text-[11.5px] font-semibold text-ink-2">
                   Missing:
                 </div>
                 <div className="mb-3 flex flex-wrap gap-[5px]">
@@ -349,14 +349,14 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                     </span>
                   ))}
                   {data.missingProfileFields.length > 6 && (
-                    <span className="rounded-full bg-[#F3F4F6] px-[8px] py-[2px] text-[10.5px] font-medium text-[#6B7280]">
+                    <span className="rounded-full bg-fill px-[8px] py-[2px] text-[10.5px] font-medium text-ink-3">
                       +{data.missingProfileFields.length - 6} more
                     </span>
                   )}
                 </div>
                 <Link
-                  href="/dashboard/expert/profile"
-                  className="inline-flex items-center gap-[6px] rounded-[7px] bg-[#2563EB] px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-[#1d4ed8]"
+                  href="/dashboard/expert/settings"
+                  className="inline-flex items-center gap-[6px] rounded-[9px] bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
                 >
                   <UserCog className="h-[14px] w-[14px]" />
                   Complete profile
@@ -369,29 +369,29 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
 
       {/* ── Bandă de acțiuni ── */}
       {kpis.invitationsAwaitingReply > 0 && (
-        <div className="rounded-[10px] border border-[#BFDBFE] bg-[#EFF6FF] px-5 py-4">
+        <div className="rounded-[10px] border border-accent-line bg-accent-soft px-5 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white">
-                <Inbox className="h-[18px] w-[18px] text-[#2563EB]" />
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface">
+                <Inbox className="h-[18px] w-[18px] text-accent" />
               </div>
               <div>
-                <div className="text-[13.5px] font-bold text-[#1A1D23]">
+                <div className="text-[13.5px] font-bold text-ink">
                   {kpis.invitationsAwaitingReply}{" "}
                   {kpis.invitationsAwaitingReply === 1
                     ? "startup is"
                     : "startups are"}{" "}
                   waiting for your response
                 </div>
-                <div className="text-[12px] text-[#4B5563]">
+                <div className="text-[12px] text-ink-2">
                   Review their invitations and accept or decline.
                 </div>
               </div>
             </div>
 
             <Link
-              href="/dashboard/expert/opportunities"
-              className="inline-flex items-center gap-1 rounded-[7px] bg-[#2563EB] px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-[#1d4ed8]"
+              href="/dashboard/expert/startups"
+              className="inline-flex items-center gap-1 rounded-[9px] bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
             >
               Opportunities
               <ArrowRight className="h-[13px] w-[13px]" />

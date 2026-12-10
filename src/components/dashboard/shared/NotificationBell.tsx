@@ -110,28 +110,28 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#E5E7EB] bg-[#F9FAFB] transition hover:bg-[#F3F4F6]"
+        className="relative flex h-9 w-9 items-center justify-center rounded-[8px] border border-line bg-fill transition hover:bg-fill"
         aria-label="Notifications"
       >
-        <Bell className="h-4 w-4 text-[#4B5563]" />
+        <Bell className="h-4 w-4 text-ink-2" />
         {/* Badge DOAR dacă există necitite — fără punct decorativ permanent. */}
         {unread > 0 && (
-          <span className="absolute -right-[3px] -top-[3px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white bg-[#2563EB] px-[3px] text-[10px] font-bold leading-none text-white">
+          <span className="absolute -right-[3px] -top-[3px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white bg-accent px-[3px] text-[10px] font-bold leading-none text-white">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[44px] z-50 w-[min(340px,calc(100vw-24px))] overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-white shadow-xl">
-          <div className="flex items-center justify-between border-b border-[#F1F3F5] px-4 py-[10px]">
-            <div className="text-[13px] font-bold text-[#111827]">
+        <div className="absolute right-0 top-[44px] z-50 w-[min(340px,calc(100vw-24px))] overflow-hidden rounded-card border border-line bg-surface shadow-xl">
+          <div className="flex items-center justify-between border-b border-line-soft px-4 py-[10px]">
+            <div className="text-[13px] font-bold text-ink">
               Notifications
             </div>
             {unread > 0 && (
               <button
                 onClick={markAllRead}
-                className="flex items-center gap-1 text-[11.5px] font-semibold text-[#2563EB] hover:underline"
+                className="flex items-center gap-1 text-[11.5px] font-semibold text-accent hover:underline"
               >
                 <Check className="h-3 w-3" />
                 Mark all read
@@ -142,10 +142,10 @@ export function NotificationBell() {
           <div className="max-h-[360px] overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-4 w-4 animate-spin text-[#9CA3AF]" />
+                <Loader2 className="h-4 w-4 animate-spin text-ink-4" />
               </div>
             ) : items.length === 0 ? (
-              <div className="px-4 py-8 text-center text-[12.5px] text-[#9CA3AF]">
+              <div className="px-4 py-8 text-center text-[12.5px] text-ink-4">
                 No notifications yet.
               </div>
             ) : (
@@ -153,25 +153,25 @@ export function NotificationBell() {
                 <button
                   key={n.id}
                   onClick={() => openNotification(n)}
-                  className={`flex w-full gap-[10px] border-b border-[#F1F3F5] px-4 py-3 text-left transition last:border-0 hover:bg-[#F9FAFB] ${
-                    n.readAt ? "" : "bg-[#F5F8FF]"
+                  className={`flex w-full gap-[10px] border-b border-line-soft px-4 py-3 text-left transition last:border-0 hover:bg-fill ${
+                    n.readAt ? "" : "bg-accent-soft"
                   }`}
                 >
                   <span
                     className={`mt-[6px] h-[7px] w-[7px] shrink-0 rounded-full ${
-                      n.readAt ? "bg-transparent" : "bg-[#2563EB]"
+                      n.readAt ? "bg-transparent" : "bg-accent"
                     }`}
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[12.5px] font-semibold leading-snug text-[#111827]">
+                    <span className="block text-[12.5px] font-semibold leading-snug text-ink">
                       {n.title}
                     </span>
                     {n.body && (
-                      <span className="mt-[2px] block text-[11.5px] leading-snug text-[#6B7280]">
+                      <span className="mt-[2px] block text-[11.5px] leading-snug text-ink-3">
                         {n.body}
                       </span>
                     )}
-                    <span className="mt-[3px] block text-[10.5px] text-[#9CA3AF]">
+                    <span className="mt-[3px] block text-[10.5px] text-ink-4">
                       {timeAgo(n.createdAt)}
                     </span>
                   </span>
@@ -183,7 +183,7 @@ export function NotificationBell() {
           <Link
             href={`/dashboard/${role}/notifications`}
             onClick={() => setOpen(false)}
-            className="block border-t border-[#F1F3F5] px-4 py-[10px] text-center text-[12px] font-semibold text-[#2563EB] hover:bg-[#F9FAFB]"
+            className="block border-t border-line-soft px-4 py-[10px] text-center text-[12px] font-semibold text-accent hover:bg-fill"
           >
             See all notifications
           </Link>

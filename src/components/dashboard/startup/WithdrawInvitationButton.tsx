@@ -40,7 +40,7 @@ export function WithdrawInvitationButton({
 
   if (error) {
     return (
-      <span className="text-[11px] font-medium text-[#DC2626]">{error}</span>
+      <span className="text-[11px] font-medium text-danger">{error}</span>
     );
   }
 
@@ -48,7 +48,7 @@ export function WithdrawInvitationButton({
     return (
       <button
         onClick={() => setConfirming(true)}
-        className="text-[12px] font-semibold text-[#6B7280] hover:text-[#DC2626]"
+        className="text-[12px] font-semibold text-ink-3 hover:text-danger"
       >
         Withdraw
       </button>
@@ -60,7 +60,7 @@ export function WithdrawInvitationButton({
       <button
         onClick={withdraw}
         disabled={submitting}
-        className="inline-flex items-center gap-[4px] rounded-[6px] bg-[#DC2626] px-[8px] py-[3px] text-[11.5px] font-semibold text-white hover:bg-[#b91c1c] disabled:opacity-50"
+        className="inline-flex items-center gap-[4px] rounded-[6px] bg-danger px-[8px] py-[3px] text-[11.5px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
       >
         {submitting ? (
           <Loader2 className="h-3 w-3 animate-spin" />
@@ -72,7 +72,7 @@ export function WithdrawInvitationButton({
       <button
         onClick={() => setConfirming(false)}
         disabled={submitting}
-        className="text-[11.5px] font-medium text-[#9CA3AF] hover:text-[#374151] disabled:opacity-50"
+        className="text-[11.5px] font-medium text-ink-4 hover:text-ink-2 disabled:opacity-50"
       >
         Cancel
       </button>

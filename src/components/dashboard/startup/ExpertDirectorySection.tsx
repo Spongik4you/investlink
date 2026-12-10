@@ -2,6 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import {
+  DirectoryResults,
+  LayoutToggle,
+  useDirectoryLayout,
+} from "@/components/dashboard/shared/directory";
 import { AVAILABILITY } from "@/lib/taxonomy";
 import type { ExpertDirectoryCard } from "@/lib/dashboard/get-expert-directory";
 import { ExpertDirectoryCardItem } from "./ExpertDirectoryCardItem";
@@ -20,6 +25,9 @@ const RATE_OPTIONS = [
 
 export function ExpertDirectorySection({ experts, categories }: Props) {
   const [search, setSearch] = useState("");
+  const [layout, setLayout] = useDirectoryLayout(
+    "investlink:layout:startup-experts",
+  );
   const [category, setCategory] = useState("");
   const [availability, setAvailability] = useState("");
   const [maxRate, setMaxRate] = useState("");
@@ -37,11 +45,7 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
     return experts.filter((e) => {
       if (search.trim()) {
         const q = search.trim().toLowerCase();
-        const hay = [
-          e.fullName,
-          e.title ?? "",
-          ...e.skills,
-        ]
+        const hay = [e.fullName, e.title ?? "", ...e.skills]
           .join(" ")
           .toLowerCase();
         if (!hay.includes(q)) return false;
@@ -61,19 +65,19 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
       {/* Filter bar */}
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-auto">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-[14px] w-[14px] -translate-y-1/2 text-[#9CA3AF]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-[14px] w-[14px] -translate-y-1/2 text-ink-4" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search experts…"
-            className="w-full rounded-[7px] sm:w-[220px] border border-[#D1D5DB] py-[7px] pl-9 pr-3 text-[13px] outline-none focus:border-[#2563EB]"
+            className="w-full rounded-[10px] border border-transparent bg-fill py-[7px] pl-9 pr-3 text-[13px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface sm:w-[240px]"
           />
         </div>
 
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="min-w-0 flex-1 rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[13px] text-[#374151] sm:flex-none outline-none focus:border-[#2563EB]"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Category</option>
           {categories.map((c) => (
@@ -86,7 +90,7 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
         <select
           value={availability}
           onChange={(e) => setAvailability(e.target.value)}
-          className="min-w-0 flex-1 rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[13px] text-[#374151] sm:flex-none outline-none focus:border-[#2563EB]"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Availability</option>
           {availabilities.map((a) => (
@@ -99,7 +103,7 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
         <select
           value={maxRate}
           onChange={(e) => setMaxRate(e.target.value)}
-          className="min-w-0 flex-1 rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[13px] text-[#374151] sm:flex-none outline-none focus:border-[#2563EB]"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           {RATE_OPTIONS.map((r) => (
             <option key={r.value} value={r.value}>
@@ -108,31 +112,28 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
           ))}
         </select>
 
-        <span className="w-full text-[12.5px] text-[#9CA3AF] sm:ml-auto sm:w-auto">
-          {filtered.length} {filtered.length === 1 ? "expert" : "experts"}
-        </span>
-      </div>
-
-      <div className="mb-1 text-[15px] font-bold text-[#1A1D23]">
-        Discover Experts
-      </div>
-      <div className="mb-4 text-[12.5px] text-[#9CA3AF]">
-        Find and invite specialists to collaborate with your startup.
+        <div className="flex w-full items-center justify-between gap-3 sm:ml-auto sm:w-auto">
+          <span className="text-[12.5px] text-ink-4">
+            {filtered.length} {filtered.length === 1 ? "expert" : "experts"}
+          </span>
+          <LayoutToggle value={layout} onChange={setLayout} />
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-5 py-10 text-center text-[13px] text-[#9CA3AF]">
+        <div className="rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center text-[13px] text-ink-4">
           No experts match your filters. Try widening the search.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <DirectoryResults layout={layout}>
           {filtered.map((expert) => (
             <ExpertDirectoryCardItem
+              layout={layout}
               key={expert.expertProfileId}
               expert={expert}
             />
           ))}
-        </div>
+        </DirectoryResults>
       )}
     </section>
   );

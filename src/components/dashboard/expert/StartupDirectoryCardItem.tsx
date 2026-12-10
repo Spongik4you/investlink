@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  DirectoryRow,
+  type DirectoryLayout,
+} from "@/components/dashboard/shared/directory";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, MapPin, Send, X } from "lucide-react";
@@ -13,8 +17,10 @@ function initialsFrom(name: string): string {
 
 export function StartupDirectoryCardItem({
   startup,
+  layout = "grid",
 }: {
   startup: StartupDirectoryCard;
+  layout?: DirectoryLayout;
 }) {
   const router = useRouter();
   const [modalOpen, setModalOpen] = useState(false);
@@ -53,84 +59,113 @@ export function StartupDirectoryCardItem({
 
   return (
     <>
-      <div className="flex flex-col rounded-[10px] border border-[#E8EBF0] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
-        <div className="mb-3 flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#EFF4FF] text-[14px] font-bold text-[#2563EB]">
-            {initialsFrom(startup.companyName)}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[14px] font-bold text-[#1A1D23]">
-              {startup.companyName}
+      {layout === "list" ? (
+        <DirectoryRow
+          avatar={
+            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-accent-soft text-[13px] font-bold text-accent">
+              {initialsFrom(startup.companyName)}
             </div>
-            {startup.location && (
-              <div className="flex items-center gap-[3px] text-[11.5px] text-[#9CA3AF]">
-                <MapPin className="h-3 w-3" />
-                {startup.location}
+          }
+          title={startup.companyName}
+          subtitle={startup.oneLiner ?? startup.location}
+          tags={startup.expertNeeds}
+          meta={startup.fundingStage}
+          action={
+            applied ? (
+              <div className="flex w-full items-center justify-center rounded-[9px] bg-success-soft px-2 py-[7px] text-[12px] font-semibold text-success">
+                Applied
               </div>
+            ) : (
+              <button
+                onClick={() => setModalOpen(true)}
+                className="flex w-full items-center justify-center rounded-[9px] bg-accent px-2 py-[7px] text-[12px] font-semibold text-white hover:bg-accent-hover"
+              >
+                Apply
+              </button>
+            )
+          }
+        />
+      ) : (
+        <div className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card">
+          <div className="mb-3 flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-[14px] font-bold text-accent">
+              {initialsFrom(startup.companyName)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[14px] font-bold text-ink">
+                {startup.companyName}
+              </div>
+              {startup.location && (
+                <div className="flex items-center gap-[3px] text-[11.5px] text-ink-4">
+                  <MapPin className="h-3 w-3" />
+                  {startup.location}
+                </div>
+              )}
+            </div>
+            {startup.fundingStage && (
+              <span className="shrink-0 rounded-full bg-accent-soft px-[8px] py-[2px] text-[10.5px] font-semibold text-accent">
+                {startup.fundingStage}
+              </span>
             )}
           </div>
-          {startup.fundingStage && (
-            <span className="shrink-0 rounded-full bg-[#EFF4FF] px-[8px] py-[2px] text-[10.5px] font-semibold text-[#2563EB]">
-              {startup.fundingStage}
-            </span>
+
+          {startup.oneLiner && (
+            <p className="mb-3 text-[12.5px] leading-relaxed text-ink-3">
+              {startup.oneLiner}
+            </p>
           )}
-        </div>
 
-        {startup.oneLiner && (
-          <p className="mb-3 text-[12.5px] leading-relaxed text-[#6B7280]">
-            {startup.oneLiner}
-          </p>
-        )}
+          {startup.expertNeeds.length > 0 && (
+            <div className="mb-3">
+              <div className="mb-[6px] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-ink-4">
+                Looking for
+              </div>
+              <div className="flex flex-wrap gap-[5px]">
+                {startup.expertNeeds.map((need) => (
+                  <span
+                    key={need}
+                    className="rounded-full bg-success-soft px-[8px] py-[2px] text-[10.5px] font-medium text-success"
+                  >
+                    {need}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
-        {startup.expertNeeds.length > 0 && (
-          <div className="mb-3">
-            <div className="mb-[6px] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#9CA3AF]">
-              Looking for
-            </div>
-            <div className="flex flex-wrap gap-[5px]">
-              {startup.expertNeeds.map((need) => (
-                <span
-                  key={need}
-                  className="rounded-full bg-[#F0FDF4] px-[8px] py-[2px] text-[10.5px] font-medium text-[#16A34A]"
-                >
-                  {need}
-                </span>
-              ))}
-            </div>
+          <div className="mt-auto pt-2">
+            {applied ? (
+              <div className="flex w-full items-center justify-center rounded-[9px] bg-success-soft px-3 py-[7px] text-[12.5px] font-semibold text-success">
+                Application sent
+              </div>
+            ) : (
+              <button
+                onClick={() => setModalOpen(true)}
+                className="flex w-full items-center justify-center rounded-[9px] bg-accent px-3 py-[7px] text-[12.5px] font-semibold text-white transition-colors hover:bg-accent-hover"
+              >
+                Apply
+              </button>
+            )}
           </div>
-        )}
-
-        <div className="mt-auto pt-2">
-          {applied ? (
-            <div className="flex w-full items-center justify-center rounded-[7px] bg-[#F0FDF4] px-3 py-[7px] text-[12.5px] font-semibold text-[#16A34A]">
-              Application sent
-            </div>
-          ) : (
-            <button
-              onClick={() => setModalOpen(true)}
-              className="flex w-full items-center justify-center rounded-[7px] bg-[#2563EB] px-3 py-[7px] text-[12.5px] font-semibold text-white transition-colors hover:bg-[#1d4ed8]"
-            >
-              Apply
-            </button>
-          )}
         </div>
-      </div>
+      )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4">
-          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[16px] bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-xl sm:rounded-[12px] sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-[2px] sm:items-center sm:p-4">
+          <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[20px] bg-surface px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 shadow-float sm:rounded-[20px] sm:p-6">
+            <div aria-hidden className="absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-ink/15 sm:hidden" />
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <h3 className="text-[16px] font-bold text-[#1A1D23]">
+                <h3 className="text-[16px] font-bold text-ink">
                   Apply to {startup.companyName}
                 </h3>
-                <p className="text-[12.5px] text-[#9CA3AF]">
+                <p className="text-[12.5px] text-ink-4">
                   Propose the role you&apos;d fill. They can accept or decline.
                 </p>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="text-[#9CA3AF] hover:text-[#374151]"
+                className="text-ink-4 hover:text-ink-2"
                 aria-label="Close"
               >
                 <X className="h-5 w-5" />
@@ -138,34 +173,34 @@ export function StartupDirectoryCardItem({
             </div>
 
             <div className="mb-3">
-              <label className="mb-1 block text-[12px] font-semibold text-[#374151]">
+              <label className="mb-1 block text-[12px] font-semibold text-ink-2">
                 Role you&apos;re applying for{" "}
-                <span className="font-normal text-[#DC2626]">*</span>
+                <span className="font-normal text-danger">*</span>
               </label>
               <input
                 value={roleTitle}
                 onChange={(e) => setRoleTitle(e.target.value)}
                 placeholder="e.g. Fractional CTO, Growth Advisor"
-                className="w-full rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+                className="w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
               />
             </div>
 
             <div className="mb-4">
-              <label className="mb-1 block text-[12px] font-semibold text-[#374151]">
+              <label className="mb-1 block text-[12px] font-semibold text-ink-2">
                 Message{" "}
-                <span className="font-normal text-[#9CA3AF]">(optional)</span>
+                <span className="font-normal text-ink-4">(optional)</span>
               </label>
               <textarea
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 rows={3}
                 placeholder="Briefly, why you're a fit for what they need."
-                className="w-full resize-none rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+                className="w-full resize-none rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
               />
             </div>
 
             {error && (
-              <div className="mb-3 rounded-[7px] bg-[#FEF2F2] px-3 py-2 text-[12.5px] text-[#DC2626]">
+              <div className="mb-3 rounded-[9px] bg-danger-soft px-3 py-2 text-[12.5px] text-danger">
                 {error}
               </div>
             )}
@@ -174,14 +209,14 @@ export function StartupDirectoryCardItem({
               <button
                 onClick={() => setModalOpen(false)}
                 disabled={submitting}
-                className="rounded-[7px] px-4 py-2 text-[13px] font-semibold text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-50"
+                className="rounded-[9px] px-4 py-2 text-[13px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={submitApplication}
                 disabled={submitting || roleTitle.trim().length < 2}
-                className="flex items-center gap-[6px] rounded-[7px] bg-[#2563EB] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"
+                className="flex items-center gap-[6px] rounded-[9px] bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

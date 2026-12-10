@@ -38,7 +38,7 @@ export function UnreadMessagesBadge() {
 
   if (total <= 0) return null;
   return (
-    <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#2563EB] px-[5px] text-[10.5px] font-bold leading-none text-white">
+    <span className="ml-auto flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-[5px] text-[10.5px] font-bold leading-none text-white">
       {total > 99 ? "99+" : total}
     </span>
   );

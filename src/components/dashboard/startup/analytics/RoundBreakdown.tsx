@@ -30,12 +30,12 @@ function CustomTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-[8px] border border-[#E8EBF0] bg-white px-3 py-2 shadow-lg">
-      <div className="text-[12px] font-semibold text-[#1A1D23]">{p.round}</div>
-      <div className="text-[13px] font-bold text-[#2563EB]">
+    <div className="rounded-[8px] border border-line bg-surface px-3 py-2 shadow-lg">
+      <div className="text-[12px] font-semibold text-ink">{p.round}</div>
+      <div className="text-[13px] font-bold text-accent">
         {formatUsd(p.totalUsd)}
       </div>
-      <div className="text-[11px] text-[#9CA3AF]">
+      <div className="text-[11px] text-ink-4">
         {p.count} {p.count === 1 ? "investment" : "investments"}
       </div>
     </div>
@@ -52,14 +52,14 @@ export function RoundBreakdown({
   return (
     <div>
       <div className="mb-3">
-        <div className="text-[15px] font-bold text-[#1A1D23]">By round</div>
-        <div className="text-[12px] text-[#9CA3AF]">
+        <div className="text-[15px] font-bold text-ink">By round</div>
+        <div className="text-[12px] text-ink-4">
           Capital raised per funding round.
         </div>
       </div>
 
       {!hasAnyRoundDeclared ? (
-        <div className="flex h-[220px] items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 text-center text-[12.5px] text-[#9CA3AF]">
+        <div className="flex h-[220px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 text-center text-[12.5px] text-ink-4">
           No rounds specified yet. Add a round when recording an investment to
           see the breakdown.
         </div>

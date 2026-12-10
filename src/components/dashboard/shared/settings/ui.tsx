@@ -14,8 +14,9 @@ import { Check, Loader2, Plus, X } from "lucide-react";
 
 import { COUNTRIES } from "@/lib/countries";
 
+// Câmp în stil iOS: fără margine, pe fundal gri; la focus devine alb, cu inel albastru.
 export const inputCls =
-  "w-full rounded-[7px] border border-[#D1D5DB] bg-white px-3 py-2 text-[13px] text-[#1A1D23] outline-none focus:border-[#2563EB]";
+  "w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] text-ink outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10 disabled:cursor-not-allowed disabled:text-ink-4";
 
 export type Option = { value: string; label: string; icon?: string };
 
@@ -32,6 +33,9 @@ export const vocabOpts = (
     .map((o) => ({ value: o.code, label: o.label, icon: o.icon }));
 
 // ── Layout ──────────────────────────────────────────────────────────────
+// Liste grupate, ca în Settings din iOS: titlul secțiunii mic, deasupra cardului;
+// fiecare câmp e un rând, despărțit de următorul printr-o linie fină.
+// Pe ecrane ≥ md eticheta stă în stânga, câmpul în dreapta.
 
 export function Section({
   title,
@@ -43,17 +47,20 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-[12px] border border-[#E8EBF0] bg-white p-5">
-      <h2 className="text-[15px] font-bold text-[#1A1D23]">{title}</h2>
-      {description && <p className="mt-[2px] text-[12.5px] text-[#9CA3AF]">{description}</p>}
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
+    <section>
+      <h2 className="px-4 pb-[6px] text-[13px] font-semibold uppercase tracking-[0.04em] text-ink-3">{title}</h2>
+      <div className="divide-y divide-line-soft overflow-hidden rounded-card border border-line bg-surface shadow-card">
+        {children}
+      </div>
+      {description && <p className="px-4 pt-[6px] text-[12.5px] leading-snug text-ink-4">{description}</p>}
     </section>
   );
 }
 
 /**
- * Un câmp cu etichetă. `as="div"` pentru grupuri de butoane (chip-uri), unde
- * un <label> ar trimite click-ul pe primul buton.
+ * Un rând cu etichetă. `as="div"` pentru grupuri de butoane (chip-uri), unde
+ * un <label> ar trimite click-ul pe primul buton. `wide` pune câmpul sub etichetă
+ * și pe desktop (pentru chip-uri și texte lungi).
  */
 export function Field({
   label,
@@ -70,10 +77,14 @@ export function Field({
 }) {
   const Tag = as;
   return (
-    <Tag className={`block ${wide ? "md:col-span-2" : ""}`}>
-      <span className="mb-1 block text-[12px] font-semibold text-[#374151]">{label}</span>
-      {children}
-      {hint && <span className="mt-1 block text-[11px] text-[#9CA3AF]">{hint}</span>}
+    <Tag className={`block px-4 py-3 ${wide ? "" : "md:grid md:grid-cols-[220px_1fr] md:items-start md:gap-6"}`}>
+      <span className={`block text-[13.5px] font-medium text-ink ${wide ? "mb-2" : "mb-[6px] md:mb-0 md:pt-[9px]"}`}>
+        {label}
+      </span>
+      <span className="block min-w-0">
+        {children}
+        {hint && <span className="mt-[6px] block text-[12px] leading-snug text-ink-4">{hint}</span>}
+      </span>
     </Tag>
   );
 }
@@ -96,8 +107,8 @@ function Chip({
       onClick={onClick}
       className={`inline-flex items-center gap-1 rounded-full border px-3 py-2 text-[13px] md:py-[6px] md:text-[12.5px] font-medium transition ${
         on
-          ? "border-[#2563EB] bg-[#EFF4FF] text-[#1D4ED8]"
-          : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#CBD5E1]"
+          ? "border-accent bg-accent text-white"
+          : "border-transparent bg-fill text-ink-2 hover:bg-fill-2"
       }`}
     >
       {children}
@@ -159,14 +170,14 @@ export function ChipGroup({
             }}
             placeholder={customPlaceholder}
             maxLength={80}
-            className="w-full rounded-full border border-dashed sm:w-[170px] border-[#D1D5DB] px-3 py-[5px] text-[12.5px] outline-none focus:border-[#2563EB]"
+            className="w-full rounded-full border border-dashed border-line-strong bg-surface px-3 py-[6px] text-[13px] outline-none focus:border-accent sm:w-[170px]"
           />
           {draft.trim() && (
             <button
               type="button"
               onClick={add}
               aria-label="Add"
-              className="rounded-full p-1 text-[#2563EB] hover:bg-[#EFF4FF]"
+              className="rounded-full p-1 text-accent hover:bg-accent-soft"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -337,7 +348,7 @@ export function useSettingsForm<T extends FormValues>(initial: T, endpoint: stri
   return { form, set, bind, dirty, saving, error, savedAt, reset, submit };
 }
 
-/** Bara fixă de jos: eroare / „Saved” / Discard / Save changes. */
+/** Bara plutitoare de jos (deasupra barei de taburi pe telefon): eroare / „Saved” / Discard / Save changes. */
 export function SaveBar({
   dirty,
   saving,
@@ -351,29 +362,33 @@ export function SaveBar({
   savedAt: number | null;
   onReset: () => void;
 }) {
+  // Apare doar când e ceva de spus: modificări nesalvate, o eroare sau „Saved”.
+  if (!dirty && !error && !savedAt) return null;
   return (
-    <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-2 rounded-[12px] border border-[#E8EBF0] bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] backdrop-blur">
+    <div className="sticky bottom-[calc(var(--tabbar-h)+8px)] z-10 flex items-center justify-end gap-2 rounded-card border border-line bg-surface/85 px-4 py-3 shadow-float backdrop-blur-xl md:bottom-4">
       {error && (
-        <span className="mr-auto rounded-[7px] bg-[#FEF2F2] px-3 py-[6px] text-[12.5px] text-[#DC2626]">{error}</span>
+        <span className="mr-auto min-w-0 rounded-[9px] bg-danger-soft px-3 py-[6px] text-[12.5px] text-danger">{error}</span>
       )}
       {!error && savedAt && !dirty && (
-        <span className="mr-auto flex items-center gap-1 text-[12.5px] font-semibold text-[#16A34A]">
+        <span className="mr-auto flex items-center gap-1 text-[12.5px] font-semibold text-success">
           <Check className="h-4 w-4" /> Saved
         </span>
       )}
-      {!error && dirty && <span className="mr-auto text-[12.5px] text-[#9CA3AF]">You have unsaved changes</span>}
+      {!error && dirty && (
+        <span className="mr-auto hidden text-[12.5px] text-ink-4 sm:inline">You have unsaved changes</span>
+      )}
       <button
         type="button"
         onClick={onReset}
         disabled={!dirty || saving}
-        className="rounded-[7px] px-4 py-2 text-[13px] font-semibold text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-40"
+        className="rounded-full px-4 py-2 text-[13.5px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-40"
       >
         Discard
       </button>
       <button
         type="submit"
         disabled={!dirty || saving}
-        className="flex items-center gap-[6px] rounded-[7px] bg-[#2563EB] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-40"
+        className="flex items-center gap-[6px] rounded-full bg-accent px-5 py-2 text-[13.5px] font-semibold text-white hover:bg-accent-hover disabled:opacity-40"
       >
         {saving && <Loader2 className="h-4 w-4 animate-spin" />}
         Save changes

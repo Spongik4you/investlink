@@ -45,9 +45,9 @@ function CustomTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const p = payload[0].payload;
   return (
-    <div className="rounded-[8px] border border-[#E8EBF0] bg-white px-3 py-2 shadow-lg">
-      <div className="text-[11px] text-[#9CA3AF]">{formatDate(p.date)}</div>
-      <div className="text-[14px] font-bold text-[#1A1D23]">
+    <div className="rounded-[8px] border border-line bg-surface px-3 py-2 shadow-lg">
+      <div className="text-[11px] text-ink-4">{formatDate(p.date)}</div>
+      <div className="text-[14px] font-bold text-ink">
         {formatUsd(p.cumulativeUsd)}
       </div>
     </div>
@@ -80,7 +80,7 @@ export function CumulativeChart({ data }: { data: CumulativePoint[] }) {
 
   if (data.length === 0) {
     return (
-      <div className="flex h-[260px] items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] text-[13px] text-[#9CA3AF]">
+      <div className="flex h-[260px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill text-[13px] text-ink-4">
         No investment data yet.
       </div>
     );
@@ -90,22 +90,22 @@ export function CumulativeChart({ data }: { data: CumulativePoint[] }) {
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <div className="text-[15px] font-bold text-[#1A1D23]">
+          <div className="text-[15px] font-bold text-ink">
             Capital over time
           </div>
-          <div className="text-[12px] text-[#9CA3AF]">
+          <div className="text-[12px] text-ink-4">
             Cumulative capital raised.
           </div>
         </div>
-        <div className="flex gap-1 rounded-[8px] bg-[#F3F4F6] p-[3px]">
+        <div className="flex gap-1 rounded-[8px] bg-fill p-[3px]">
           {RANGES.map((r) => (
             <button
               key={r.key}
               onClick={() => setRange(r.key)}
               className={`rounded-[6px] px-3 py-2 text-[12px] md:px-[10px] md:py-[4px] font-semibold transition ${
                 range === r.key
-                  ? "bg-white text-[#2563EB] shadow-sm"
-                  : "text-[#9CA3AF] hover:text-[#374151]"
+                  ? "bg-surface text-accent shadow-sm"
+                  : "text-ink-4 hover:text-ink-2"
               }`}
             >
               {r.label}

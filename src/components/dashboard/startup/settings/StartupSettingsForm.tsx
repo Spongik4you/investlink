@@ -77,10 +77,10 @@ export function StartupSettingsForm({ data }: { data: StartupSettingsData }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6 pb-6">
+    <form onSubmit={onSubmit} className="mx-auto max-w-[860px] space-y-7 pb-6">
       <Section title="Account" description="Your personal login details.">
         <Field label="Email" hint="Email is your login and can't be changed here.">
-          <input value={data.email} disabled className={`${inputCls} bg-[#F9FAFB] text-[#9CA3AF]`} />
+          <input value={data.email} disabled className={inputCls} />
         </Field>
         <Field label="Full name">
           <input {...bind("name")} className={inputCls} />

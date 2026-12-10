@@ -80,29 +80,29 @@ export function MessagesPageContent({ role }: { role: "startup" | "expert" | "in
     if (window.matchMedia("(min-width: 768px)").matches) select(conversations[0].id);
   }, [selectedId, conversations, select]);
 
-  // Pe telefon mesageria ocupă tot spațiul de sub antet (anulează padding-ul din <main>).
+  // Pe telefon mesageria ocupă tot spațiul dintre antet și bara de taburi (anulează padding-ul din <main>).
   return (
-    <div className="-m-4 flex h-[calc(100dvh-60px)] min-h-[360px] overflow-hidden bg-white md:m-0 md:h-[calc(100dvh-60px-56px)] md:min-h-[480px] md:rounded-[12px] md:border md:border-[#E8EBF0]">
+    <div className="-mx-4 -mb-[calc(var(--tabbar-h)+16px)] -mt-4 flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h))] min-h-[320px] overflow-hidden bg-surface md:m-0 md:h-[calc(100dvh-var(--header-h)-56px)] md:min-h-[480px] md:rounded-card md:border md:border-line md:shadow-card">
       {/* Lista */}
       <aside
         className={cn(
-          "w-full shrink-0 flex-col border-r border-[#F1F3F5] md:flex md:w-[300px]",
+          "w-full shrink-0 flex-col border-r border-line-soft md:flex md:w-[300px]",
           selectedId ? "hidden" : "flex",
         )}
       >
-        <div className="border-b border-[#F1F3F5] px-4 py-[14px] text-[14px] font-bold text-[#111827]">Conversations</div>
+        <div className="border-b border-line-soft px-4 py-[14px] text-[14px] font-bold text-ink">Conversations</div>
         <div className="flex-1 overflow-y-auto">
           {conversations === null && !listError ? (
             <div className="flex justify-center py-10">
-              <Loader2 className="h-5 w-5 animate-spin text-[#9CA3AF]" />
+              <Loader2 className="h-5 w-5 animate-spin text-ink-4" />
             </div>
           ) : listError ? (
-            <div className="px-4 py-8 text-center text-[12.5px] text-[#DC2626]">{listError}</div>
+            <div className="px-4 py-8 text-center text-[12.5px] text-danger">{listError}</div>
           ) : conversations!.length === 0 ? (
             <div className="px-5 py-12 text-center">
-              <MessageSquare className="mx-auto h-8 w-8 text-[#D1D5DB]" />
-              <p className="mt-3 text-[13px] font-semibold text-[#374151]">No conversations yet</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-[#9CA3AF]">{ROLE_EMPTY_HINT[role]}</p>
+              <MessageSquare className="mx-auto h-8 w-8 text-line-strong" />
+              <p className="mt-3 text-[13px] font-semibold text-ink-2">No conversations yet</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-4">{ROLE_EMPTY_HINT[role]}</p>
             </div>
           ) : (
             <ConversationList items={conversations!} selectedId={selectedId} onSelect={select} />
@@ -121,7 +121,7 @@ export function MessagesPageContent({ role }: { role: "startup" | "expert" | "in
             onOpenConversation={select}
           />
         ) : (
-          <div className="flex flex-1 items-center justify-center text-[13px] text-[#9CA3AF]">Select a conversation</div>
+          <div className="flex flex-1 items-center justify-center text-[13px] text-ink-4">Select a conversation</div>
         )}
       </section>
     </div>

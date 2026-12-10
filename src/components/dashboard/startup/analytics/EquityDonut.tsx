@@ -17,9 +17,9 @@ function CustomTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const p = payload[0];
   return (
-    <div className="rounded-[8px] border border-[#E8EBF0] bg-white px-3 py-2 shadow-lg">
-      <div className="text-[12px] font-semibold text-[#1A1D23]">{p.name}</div>
-      <div className="text-[13px] font-bold text-[#2563EB]">{p.value}%</div>
+    <div className="rounded-[8px] border border-line bg-surface px-3 py-2 shadow-lg">
+      <div className="text-[12px] font-semibold text-ink">{p.name}</div>
+      <div className="text-[13px] font-bold text-accent">{p.value}%</div>
     </div>
   );
 }
@@ -39,16 +39,16 @@ export function EquityDonut({
   return (
     <div>
       <div className="mb-3">
-        <div className="text-[15px] font-bold text-[#1A1D23]">
+        <div className="text-[15px] font-bold text-ink">
           Equity distribution
         </div>
-        <div className="text-[12px] text-[#9CA3AF]">
+        <div className="text-[12px] text-ink-4">
           Allocated to investors vs. retained.
         </div>
       </div>
 
       {!hasAnyEquityDeclared ? (
-        <div className="flex h-[200px] items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-4 text-center text-[12.5px] text-[#9CA3AF]">
+        <div className="flex h-[200px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 text-center text-[12.5px] text-ink-4">
           No equity declared yet. Add equity % when recording an investment.
         </div>
       ) : (
@@ -75,10 +75,10 @@ export function EquityDonut({
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <div className="text-[20px] font-bold text-[#1A1D23]">
+              <div className="text-[20px] font-bold text-ink">
                 {data.allocatedPercent}%
               </div>
-              <div className="text-[10px] text-[#9CA3AF]">allocated</div>
+              <div className="text-[10px] text-ink-4">allocated</div>
             </div>
           </div>
 
@@ -89,11 +89,11 @@ export function EquityDonut({
                   className="h-3 w-3 rounded-sm"
                   style={{ background: ALLOCATED_COLOR }}
                 />
-                <span className="text-[12.5px] text-[#374151]">
+                <span className="text-[12.5px] text-ink-2">
                   Allocated to investors
                 </span>
               </div>
-              <span className="text-[12.5px] font-semibold text-[#1A1D23]">
+              <span className="text-[12.5px] font-semibold text-ink">
                 {data.allocatedPercent}%
               </span>
             </div>
@@ -103,15 +103,15 @@ export function EquityDonut({
                   className="h-3 w-3 rounded-sm"
                   style={{ background: RETAINED_COLOR }}
                 />
-                <span className="text-[12.5px] text-[#374151]">Retained</span>
+                <span className="text-[12.5px] text-ink-2">Retained</span>
               </div>
-              <span className="text-[12.5px] font-semibold text-[#1A1D23]">
+              <span className="text-[12.5px] font-semibold text-ink">
                 {data.retainedPercent}%
               </span>
             </div>
 
             {data.overAllocated && (
-              <div className="flex items-start gap-2 rounded-[7px] bg-[#FEF2F2] px-3 py-2 text-[11.5px] text-[#DC2626]">
+              <div className="flex items-start gap-2 rounded-[9px] bg-danger-soft px-3 py-2 text-[11.5px] text-danger">
                 <AlertTriangle className="mt-[1px] h-[14px] w-[14px] shrink-0" />
                 <span>
                   Allocated equity exceeds 100% — check your recorded equity
@@ -120,7 +120,7 @@ export function EquityDonut({
               </div>
             )}
 
-            <p className="text-[11px] leading-relaxed text-[#9CA3AF]">
+            <p className="text-[11px] leading-relaxed text-ink-4">
               Based on {data.investmentsWithEquity}{" "}
               {data.investmentsWithEquity === 1 ? "investment" : "investments"}{" "}
               with declared equity. &ldquo;Retained&rdquo; is what hasn&apos;t

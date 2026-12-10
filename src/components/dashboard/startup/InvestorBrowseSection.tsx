@@ -2,6 +2,11 @@
 
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
+import {
+  DirectoryResults,
+  LayoutToggle,
+  useDirectoryLayout,
+} from "@/components/dashboard/shared/directory";
 import { SECTORS } from "@/lib/taxonomy";
 import type { InvestorForStartupCard } from "@/lib/dashboard/get-investors-for-startup";
 import { InvestorCardItem } from "./InvestorCardItem";
@@ -14,6 +19,9 @@ export function InvestorBrowseSection({
   investorTypes: string[];
 }) {
   const [search, setSearch] = useState("");
+  const [layout, setLayout] = useDirectoryLayout(
+    "investlink:layout:startup-investors",
+  );
   const [type, setType] = useState("");
   const [sector, setSector] = useState("");
 
@@ -42,19 +50,19 @@ export function InvestorBrowseSection({
     <section>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-auto">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-[14px] w-[14px] -translate-y-1/2 text-[#9CA3AF]" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-[14px] w-[14px] -translate-y-1/2 text-ink-4" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search investors…"
-            className="w-full rounded-[7px] sm:w-[220px] border border-[#D1D5DB] py-[7px] pl-9 pr-3 text-[13px] outline-none focus:border-[#2563EB]"
+            className="w-full rounded-[10px] border border-transparent bg-fill py-[7px] pl-9 pr-3 text-[13px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface sm:w-[240px]"
           />
         </div>
 
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
-          className="min-w-0 flex-1 rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[13px] text-[#374151] sm:flex-none outline-none focus:border-[#2563EB]"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Investor type</option>
           {investorTypes.map((t) => (
@@ -67,7 +75,7 @@ export function InvestorBrowseSection({
         <select
           value={sector}
           onChange={(e) => setSector(e.target.value)}
-          className="min-w-0 flex-1 rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[13px] text-[#374151] sm:flex-none outline-none focus:border-[#2563EB]"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Sector</option>
           {sectors.map((s) => (
@@ -77,28 +85,28 @@ export function InvestorBrowseSection({
           ))}
         </select>
 
-        <span className="w-full text-[12.5px] text-[#9CA3AF] sm:ml-auto sm:w-auto">
-          {filtered.length} {filtered.length === 1 ? "investor" : "investors"}
-        </span>
-      </div>
-
-      <div className="mb-1 text-[15px] font-bold text-[#1A1D23]">
-        Discover Investors
-      </div>
-      <div className="mb-4 text-[12.5px] text-[#9CA3AF]">
-        Find investors matching your stage and sector, and express interest.
+        <div className="flex w-full items-center justify-between gap-3 sm:ml-auto sm:w-auto">
+          <span className="text-[12.5px] text-ink-4">
+            {filtered.length} {filtered.length === 1 ? "investor" : "investors"}
+          </span>
+          <LayoutToggle value={layout} onChange={setLayout} />
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-5 py-10 text-center text-[13px] text-[#9CA3AF]">
+        <div className="rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center text-[13px] text-ink-4">
           No investors match your filters.
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <DirectoryResults layout={layout}>
           {filtered.map((inv) => (
-            <InvestorCardItem key={inv.investorProfileId} investor={inv} />
+            <InvestorCardItem
+              layout={layout}
+              key={inv.investorProfileId}
+              investor={inv}
+            />
           ))}
-        </div>
+        </DirectoryResults>
       )}
     </section>
   );

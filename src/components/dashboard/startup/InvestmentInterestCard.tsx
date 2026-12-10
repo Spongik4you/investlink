@@ -48,14 +48,14 @@ export function InvestmentInterestCard({
   }
 
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white p-5 shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#EFF4FF] text-[14px] font-bold text-[#2563EB]">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-[14px] font-bold text-accent">
           {initialsFrom(interest.investor.name)}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <div className="truncate text-[14px] font-bold text-[#1A1D23]">
+            <div className="truncate text-[14px] font-bold text-ink">
               {interest.investor.name}
             </div>
             {!interactive && (
@@ -66,13 +66,13 @@ export function InvestmentInterestCard({
               </span>
             )}
           </div>
-          <div className="text-[11.5px] text-[#9CA3AF]">
+          <div className="text-[11.5px] text-ink-4">
             {[interest.investor.title, interest.investor.investorType]
               .filter(Boolean)
               .join(" · ") || "Investor"}
           </div>
           {interest.investor.location && (
-            <div className="flex items-center gap-[3px] text-[11px] text-[#9CA3AF]">
+            <div className="flex items-center gap-[3px] text-[11px] text-ink-4">
               <MapPin className="h-3 w-3" />
               {interest.investor.location}
             </div>
@@ -85,7 +85,7 @@ export function InvestmentInterestCard({
           {interest.investor.sectors.map((s) => (
             <span
               key={s}
-              className="rounded-full bg-[#EFF4FF] px-[8px] py-[2px] text-[10.5px] font-medium text-[#2563EB]"
+              className="rounded-full bg-accent-soft px-[8px] py-[2px] text-[10.5px] font-medium text-accent"
             >
               {s}
             </span>
@@ -94,13 +94,13 @@ export function InvestmentInterestCard({
       )}
 
       {interest.message && (
-        <div className="mb-4 rounded-[8px] bg-[#F9FAFB] px-3 py-[10px] text-[12.5px] leading-relaxed text-[#4B5563]">
+        <div className="mb-4 rounded-[8px] bg-fill px-3 py-[10px] text-[12.5px] leading-relaxed text-ink-2">
           &ldquo;{interest.message}&rdquo;
         </div>
       )}
 
       {error && (
-        <div className="mb-3 rounded-[7px] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#DC2626]">
+        <div className="mb-3 rounded-[9px] bg-danger-soft px-3 py-2 text-[12px] text-danger">
           {error}
         </div>
       )}
@@ -116,7 +116,7 @@ export function InvestmentInterestCard({
           <button
             onClick={() => respond("accept")}
             disabled={submitting !== null}
-            className="flex flex-1 items-center justify-center gap-[6px] rounded-[7px] bg-[#2563EB] px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-[6px] rounded-[9px] bg-accent px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
           >
             {submitting === "accept" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -128,7 +128,7 @@ export function InvestmentInterestCard({
           <button
             onClick={() => respond("decline")}
             disabled={submitting !== null}
-            className="flex flex-1 items-center justify-center gap-[6px] rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[12.5px] font-semibold text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-[6px] rounded-[9px] border border-line-strong px-3 py-2 text-[12.5px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
           >
             {submitting === "decline" ? (
               <Loader2 className="h-4 w-4 animate-spin" />

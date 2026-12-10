@@ -33,7 +33,7 @@ function linkify(text: string, mine: boolean, keyPrefix: string): ReactNode[] {
         href={part}
         target="_blank"
         rel="noopener noreferrer nofollow"
-        className={cn("underline underline-offset-2 break-all", mine ? "text-white" : "text-[#2563EB]")}
+        className={cn("underline underline-offset-2 break-all", mine ? "text-white" : "text-accent")}
       >
         {part}
       </a>
@@ -62,7 +62,7 @@ function MessageBody({ m, meId, mine }: { m: UiMessage; meId: string; mine: bool
             key={i}
             className={cn(
               "rounded-[4px] px-[2px] font-semibold",
-              mine ? "bg-white/20" : id === meId ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#DBEAFE] text-[#1D4ED8]",
+              mine ? "bg-surface/20" : id === meId ? "bg-[#FEF3C7] text-[#92400E]" : "bg-accent-soft text-accent-hover",
             )}
           >
             {part}
@@ -88,7 +88,7 @@ function Attachments({ items, mine, pending }: { items: ChatAttachmentDto[]; min
               href={pending ? undefined : imgSrc(a)}
               target="_blank"
               rel="noopener noreferrer"
-              className="block overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-[#F9FAFB]"
+              className="block overflow-hidden rounded-[10px] border border-line bg-fill"
               title={a.name}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -106,19 +106,19 @@ function Attachments({ items, mine, pending }: { items: ChatAttachmentDto[]; min
         <a
           key={a.id}
           href={pending ? undefined : a.url}
-          className="flex w-[240px] max-w-full items-center gap-3 rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-left transition hover:border-[#BFDBFE] hover:bg-[#F8FAFF]"
+          className="flex w-[240px] max-w-full items-center gap-3 rounded-card border border-line bg-surface px-3 py-2 text-left transition hover:border-accent-line hover:bg-accent-soft"
           title={`Download ${a.name}`}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[#EFF4FF] text-[#2563EB]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-accent-soft text-accent">
             <FileText className="h-[18px] w-[18px]" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] font-semibold text-[#111827]">{a.name}</span>
-            <span className="block text-[11px] text-[#9CA3AF]">
+            <span className="block truncate text-[12.5px] font-semibold text-ink">{a.name}</span>
+            <span className="block text-[11px] text-ink-4">
               {formatBytes(a.size)} · {ATTACHMENT_TYPES[a.contentType]?.label ?? "File"}
             </span>
           </span>
-          {!pending && <Download className="h-4 w-4 shrink-0 text-[#9CA3AF]" />}
+          {!pending && <Download className="h-4 w-4 shrink-0 text-ink-4" />}
         </a>
       ))}
     </div>
@@ -181,9 +181,9 @@ export function MessageList({
 
         const dayHeader = newDay ? (
           <div className="my-4 flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#F1F3F5]" />
-            <span className="text-[11px] font-semibold text-[#9CA3AF]">{dayLabel(m.createdAt)}</span>
-            <div className="h-px flex-1 bg-[#F1F3F5]" />
+            <div className="h-px flex-1 bg-line-soft" />
+            <span className="text-[11px] font-semibold text-ink-4">{dayLabel(m.createdAt)}</span>
+            <div className="h-px flex-1 bg-line-soft" />
           </div>
         ) : null;
 
@@ -191,7 +191,7 @@ export function MessageList({
           return (
             <div key={m.id}>
               {dayHeader}
-              <div className="my-2 text-center text-[11.5px] text-[#9CA3AF]">
+              <div className="my-2 text-center text-[11.5px] text-ink-4">
                 {m.body} · {clockTime(m.createdAt)}
               </div>
             </div>
@@ -221,9 +221,9 @@ export function MessageList({
                 {!grouped && (
                   <div className="flex items-baseline gap-2 text-[11px]">
                     {!mine && showNames && (
-                      <span className="font-semibold text-[#374151]">{m.sender?.name ?? "Former member"}</span>
+                      <span className="font-semibold text-ink-2">{m.sender?.name ?? "Former member"}</span>
                     )}
-                    <span className="text-[#9CA3AF]">{clockTime(m.createdAt)}</span>
+                    <span className="text-ink-4">{clockTime(m.createdAt)}</span>
                   </div>
                 )}
 
@@ -242,17 +242,17 @@ export function MessageList({
                         }
                       }}
                       maxLength={MAX_MESSAGE_LENGTH}
-                      className="min-h-[60px] w-full resize-y rounded-[10px] border border-[#2563EB] px-3 py-2 text-[16px] leading-relaxed outline-none md:text-[13px]"
+                      className="min-h-[60px] w-full resize-y rounded-[10px] border border-accent px-3 py-2 text-[16px] leading-relaxed outline-none md:text-[13px]"
                     />
                     <div className="mt-1 flex items-center justify-end gap-2 text-[11.5px]">
-                      <span className="mr-auto hidden text-[#9CA3AF] md:inline">Enter to save · Esc to cancel</span>
-                      <button onClick={editing.cancel} className="px-2 py-[6px] font-semibold text-[#6B7280] hover:underline md:p-0">
+                      <span className="mr-auto hidden text-ink-4 md:inline">Enter to save · Esc to cancel</span>
+                      <button onClick={editing.cancel} className="px-2 py-[6px] font-semibold text-ink-3 hover:underline md:p-0">
                         Cancel
                       </button>
                       <button
                         onClick={editing.save}
                         disabled={editing.busy || (!editing.draft.trim() && m.attachments.length === 0)}
-                        className="flex items-center gap-1 rounded-[6px] bg-[#2563EB] px-3 py-[6px] font-semibold text-white disabled:opacity-50 md:px-2 md:py-[3px]"
+                        className="flex items-center gap-1 rounded-[6px] bg-accent px-3 py-[6px] font-semibold text-white disabled:opacity-50 md:px-2 md:py-[3px]"
                       >
                         {editing.busy && <Loader2 className="h-3 w-3 animate-spin" />}
                         Save
@@ -263,7 +263,7 @@ export function MessageList({
                   <div className={cn("flex items-center gap-1", mine ? "flex-row-reverse" : "flex-row")}>
                     <div className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start")}>
                       {m.deleted ? (
-                        <div className="rounded-[12px] border border-dashed border-[#E5E7EB] px-3 py-2 text-[13px] italic text-[#9CA3AF]">
+                        <div className="rounded-[12px] border border-dashed border-line px-3 py-2 text-[13px] italic text-ink-4">
                           Message deleted
                         </div>
                       ) : (
@@ -271,7 +271,7 @@ export function MessageList({
                           <div
                             className={cn(
                               "whitespace-pre-wrap break-words rounded-[12px] px-3 py-2 text-[13px] leading-relaxed",
-                              mine ? "bg-[#2563EB] text-white" : "bg-[#F3F4F6] text-[#111827]",
+                              mine ? "bg-accent text-white" : "bg-fill text-ink",
                               mentionsMe && "ring-2 ring-[#FCD34D]",
                               (pending || failed) && "opacity-70",
                             )}
@@ -287,7 +287,7 @@ export function MessageList({
                         {hasText && (
                           <button
                             onClick={() => editing.start(m)}
-                            className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#2563EB] [@media(hover:none)]:p-2"
+                            className="rounded-[6px] p-[5px] text-ink-4 hover:bg-fill hover:text-accent [@media(hover:none)]:p-2"
                             title="Edit (within 15 minutes)"
                             aria-label="Edit message"
                           >
@@ -296,7 +296,7 @@ export function MessageList({
                         )}
                         <button
                           onClick={() => onDelete(m.id)}
-                          className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#FEF2F2] hover:text-[#DC2626] [@media(hover:none)]:p-2"
+                          className="rounded-[6px] p-[5px] text-ink-4 hover:bg-danger-soft hover:text-danger [@media(hover:none)]:p-2"
                           title="Delete (within 15 minutes)"
                           aria-label="Delete message"
                         >
@@ -307,24 +307,24 @@ export function MessageList({
                   </div>
                 )}
 
-                {pending && <div className="text-[10.5px] text-[#9CA3AF]">Sending…</div>}
+                {pending && <div className="text-[10.5px] text-ink-4">Sending…</div>}
                 {failed && m.clientNonce && (
-                  <div className="flex items-center gap-2 text-[10.5px] text-[#DC2626]">
+                  <div className="flex items-center gap-2 text-[10.5px] text-danger">
                     <AlertCircle className="h-3 w-3" />
                     <span>{m.local?.error ?? "Not sent."}</span>
                     <button onClick={() => onRetry(m.clientNonce!)} className="font-semibold underline">
                       Retry
                     </button>
-                    <button onClick={() => onDiscard(m.clientNonce!)} className="text-[#9CA3AF] underline">
+                    <button onClick={() => onDiscard(m.clientNonce!)} className="text-ink-4 underline">
                       Discard
                     </button>
                   </div>
                 )}
                 {!isEditing && !m.local && ((m.editedAt && !m.deleted) || (receipts && m.id === lastMineId)) && (
-                  <div className="flex gap-2 text-[10.5px] text-[#9CA3AF]">
+                  <div className="flex gap-2 text-[10.5px] text-ink-4">
                     {m.editedAt && !m.deleted && <span>edited</span>}
                     {receipts && m.id === lastMineId && (
-                      <span className={seen ? "font-semibold text-[#2563EB]" : ""}>{seen ? "Seen" : "Sent"}</span>
+                      <span className={seen ? "font-semibold text-accent" : ""}>{seen ? "Seen" : "Sent"}</span>
                     )}
                   </div>
                 )}

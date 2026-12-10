@@ -46,10 +46,10 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
     <section>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="text-[15px] font-bold text-[#1A1D23]">
+          <div className="text-[15px] font-bold text-ink">
             Investments
           </div>
-          <div className="text-[12.5px] text-[#9CA3AF]">
+          <div className="text-[12.5px] text-ink-4">
             Record and track investments received.
           </div>
         </div>
@@ -58,7 +58,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
             setEditing(null);
             setModalOpen(true);
           }}
-          className="flex items-center gap-[6px] rounded-[7px] bg-[#2563EB] px-4 py-[8px] text-[13px] font-semibold text-white hover:bg-[#1d4ed8]"
+          className="flex items-center gap-[6px] rounded-[9px] bg-accent px-4 py-[8px] text-[13px] font-semibold text-white hover:bg-accent-hover"
         >
           <Plus className="h-4 w-4" />
           Record investment
@@ -66,39 +66,39 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
       </div>
 
       {data.investments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-[#D1D5DB] bg-[#F9FAFB] px-5 py-12 text-center">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF4FF]">
-            <TrendingUp className="h-5 w-5 text-[#2563EB]" />
+        <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-12 text-center">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
+            <TrendingUp className="h-5 w-5 text-accent" />
           </div>
-          <div className="mb-1 text-[13.5px] font-semibold text-[#374151]">
+          <div className="mb-1 text-[13.5px] font-semibold text-ink-2">
             No investments recorded yet
           </div>
-          <p className="max-w-sm text-[12.5px] text-[#9CA3AF]">
+          <p className="max-w-sm text-[12.5px] text-ink-4">
             Record investments you&apos;ve received to track your funding and
             see analytics.
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-[10px] border border-[#E8EBF0] bg-white">
+        <div className="overflow-x-auto rounded-card border border-line bg-surface">
           <table className="w-full min-w-[640px]">
             <thead>
-              <tr className="border-b border-[#E8EBF0] bg-[#F9FAFB] text-left">
-                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+              <tr className="border-b border-line bg-fill text-left">
+                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                   Investor
                 </th>
-                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                   Amount
                 </th>
-                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                   Round
                 </th>
-                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                   Equity
                 </th>
-                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                   Date
                 </th>
-                <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
+                <th className="px-4 py-[10px] text-right text-[11px] font-semibold uppercase tracking-[0.04em] text-ink-4">
                   Actions
                 </th>
               </tr>
@@ -107,28 +107,28 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
               {data.investments.map((inv) => (
                 <tr
                   key={inv.id}
-                  className="border-b border-[#F1F3F5] last:border-0"
+                  className="border-b border-line-soft last:border-0"
                 >
                   <td className="px-4 py-3">
-                    <div className="flex items-center gap-2 text-[13px] font-semibold text-[#1A1D23]">
+                    <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
                       {inv.investorName}
                       {!inv.onPlatform && (
-                        <span className="rounded-full bg-[#F3F4F6] px-[6px] py-[1px] text-[10px] font-medium text-[#6B7280]">
+                        <span className="rounded-full bg-fill px-[6px] py-[1px] text-[10px] font-medium text-ink-3">
                           External
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[13px] font-semibold text-[#1A1D23]">
+                  <td className="px-4 py-3 text-[13px] font-semibold text-ink">
                     {formatUsd(inv.amountUsd)}
                   </td>
-                  <td className="px-4 py-3 text-[13px] text-[#6B7280]">
+                  <td className="px-4 py-3 text-[13px] text-ink-3">
                     {inv.round ?? "—"}
                   </td>
-                  <td className="px-4 py-3 text-[13px] text-[#6B7280]">
+                  <td className="px-4 py-3 text-[13px] text-ink-3">
                     {inv.equityPercent != null ? `${inv.equityPercent}%` : "—"}
                   </td>
-                  <td className="px-4 py-3 text-[12.5px] text-[#9CA3AF]">
+                  <td className="px-4 py-3 text-[12.5px] text-ink-4">
                     {formatDate(inv.investedAt)}
                   </td>
                   <td className="px-4 py-3">
@@ -138,7 +138,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
                           <button
                             onClick={() => del(inv.id)}
                             disabled={deletingId === inv.id}
-                            className="flex items-center gap-1 rounded-[6px] bg-[#DC2626] px-[8px] py-[3px] text-[11px] font-semibold text-white hover:bg-[#b91c1c] disabled:opacity-50"
+                            className="flex items-center gap-1 rounded-[6px] bg-danger px-[8px] py-[3px] text-[11px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
                           >
                             {deletingId === inv.id && (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -147,7 +147,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-[6px] px-[8px] py-[3px] text-[11px] font-medium text-[#9CA3AF] hover:text-[#374151]"
+                            className="rounded-[6px] px-[8px] py-[3px] text-[11px] font-medium text-ink-4 hover:text-ink-2"
                           >
                             Cancel
                           </button>
@@ -159,14 +159,14 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
                               setEditing(inv);
                               setModalOpen(true);
                             }}
-                            className="rounded-[6px] p-[10px] md:p-[6px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
+                            className="rounded-[6px] p-[10px] md:p-[6px] text-ink-4 hover:bg-fill hover:text-accent"
                             aria-label="Edit"
                           >
                             <Pencil className="h-[15px] w-[15px]" />
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(inv.id)}
-                            className="rounded-[6px] p-[10px] md:p-[6px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#DC2626]"
+                            className="rounded-[6px] p-[10px] md:p-[6px] text-ink-4 hover:bg-fill hover:text-danger"
                             aria-label="Delete"
                           >
                             <Trash2 className="h-[15px] w-[15px]" />

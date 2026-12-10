@@ -1,5 +1,45 @@
 @import "tailwindcss";
 
+/* ── Design tokens (stil Apple) ──────────────────────────────────────────
+   O singură sursă pentru culori, raze și umbre. În clase: text-ink, bg-fill,
+   border-line, bg-accent, text-danger etc. Schimbi aici → se schimbă peste tot. */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), "Segoe UI", Roboto, sans-serif;
+
+  --color-canvas: #F5F5F7;        /* fundalul aplicației */
+  --color-surface: #FFFFFF;       /* carduri, panouri */
+  --color-fill: #F2F2F7;          /* câmpuri, zone secundare (systemGray6) */
+  --color-fill-2: #E9E9EE;        /* hover pe fill */
+
+  --color-ink: #1D1D1F;           /* text principal */
+  --color-ink-2: #3A3A3C;         /* text de corp */
+  --color-ink-3: #6E6E73;         /* text secundar */
+  --color-ink-4: #8E8E93;         /* text terțiar, iconițe */
+
+  --color-line: #E5E5EA;          /* margini de carduri */
+  --color-line-soft: #F0F0F3;     /* separatoare în liste */
+  --color-line-strong: #D1D1D6;   /* margini de câmpuri */
+
+  --color-accent: #0A66E8;
+  --color-accent-hover: #0857C7;
+  --color-accent-soft: #EAF2FE;
+  --color-accent-line: #BFD6FB;
+
+  --color-success: #1F8A3C;
+  --color-success-soft: #E9F7EE;
+  --color-warning: #B25E00;
+  --color-warning-soft: #FFF4E5;
+  --color-danger: #D70015;
+  --color-danger-hover: #B00012;
+  --color-danger-soft: #FDECEE;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 12px rgba(0, 0, 0, 0.04);
+  --shadow-float: 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -41,7 +81,9 @@ body {
   padding: 0;
   background: var(--gray-50);
   color: var(--gray-900);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 /* Pe telefon, iOS Safari face zoom pe orice câmp cu font sub 16px.
    Regula acoperă toate formularele (setări, filtre, auth, onboarding). */

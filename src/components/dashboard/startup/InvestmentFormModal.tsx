@@ -112,15 +112,16 @@ export function InvestmentFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4">
-      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[16px] bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-xl sm:rounded-[12px] sm:p-6">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-[2px] sm:items-center sm:p-4">
+      <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[20px] bg-surface px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 shadow-float sm:rounded-[20px] sm:p-6">
+        <div aria-hidden className="absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-ink/15 sm:hidden" />
         <div className="mb-4 flex items-start justify-between">
-          <h3 className="text-[16px] font-bold text-[#1A1D23]">
+          <h3 className="text-[16px] font-bold text-ink">
             {isEdit ? "Edit investment" : "Record investment"}
           </h3>
           <button
             onClick={onClose}
-            className="text-[#9CA3AF] hover:text-[#374151]"
+            className="text-ink-4 hover:text-ink-2"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -133,20 +134,20 @@ export function InvestmentFormModal({
             <button
               onClick={() => setMode("linked")}
               disabled={linkableInvestors.length === 0}
-              className={`flex-1 rounded-[7px] border px-3 py-[6px] text-[12px] font-semibold disabled:opacity-40 ${
+              className={`flex-1 rounded-[9px] border px-3 py-[6px] text-[12px] font-semibold disabled:opacity-40 ${
                 mode === "linked"
-                  ? "border-[#2563EB] bg-[#EFF4FF] text-[#2563EB]"
-                  : "border-[#D1D5DB] text-[#6B7280]"
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-line-strong text-ink-3"
               }`}
             >
               From platform
             </button>
             <button
               onClick={() => setMode("external")}
-              className={`flex-1 rounded-[7px] border px-3 py-[6px] text-[12px] font-semibold ${
+              className={`flex-1 rounded-[9px] border px-3 py-[6px] text-[12px] font-semibold ${
                 mode === "external"
-                  ? "border-[#2563EB] bg-[#EFF4FF] text-[#2563EB]"
-                  : "border-[#D1D5DB] text-[#6B7280]"
+                  ? "border-accent bg-accent-soft text-accent"
+                  : "border-line-strong text-ink-3"
               }`}
             >
               External
@@ -157,7 +158,7 @@ export function InvestmentFormModal({
             <select
               value={investorProfileId}
               onChange={(e) => setInvestorProfileId(e.target.value)}
-              className="w-full rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+              className="w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
             >
               <option value="">Select investor…</option>
               {linkableInvestors.map((i) => (
@@ -171,11 +172,11 @@ export function InvestmentFormModal({
               value={investorName}
               onChange={(e) => setInvestorName(e.target.value)}
               placeholder="Investor name (external)"
-              className="w-full rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+              className="w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
             />
           )}
           {mode === "linked" && linkableInvestors.length === 0 && (
-            <p className="mt-1 text-[11px] text-[#9CA3AF]">
+            <p className="mt-1 text-[11px] text-ink-4">
               No accepted investor relationships yet. Use „External” to record
               anyway.
             </p>
@@ -185,7 +186,7 @@ export function InvestmentFormModal({
         {/* Sumă + dată */}
         <div className="mb-3 flex gap-2">
           <div className="flex-1">
-            <label className="mb-1 block text-[12px] font-semibold text-[#374151]">
+            <label className="mb-1 block text-[12px] font-semibold text-ink-2">
               Amount (USD)
             </label>
             <input
@@ -194,18 +195,18 @@ export function InvestmentFormModal({
               type="number"
               min="0"
               placeholder="50000"
-              className="w-full rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+              className="w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-[12px] font-semibold text-[#374151]">
+            <label className="mb-1 block text-[12px] font-semibold text-ink-2">
               Date
             </label>
             <input
               value={investedAt}
               onChange={(e) => setInvestedAt(e.target.value)}
               type="date"
-              className="w-full rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+              className="w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
             />
           </div>
         </div>
@@ -213,20 +214,20 @@ export function InvestmentFormModal({
         {/* Rundă + equity (opționale) */}
         <div className="mb-3 flex gap-2">
           <div className="flex-1">
-            <label className="mb-1 block text-[12px] font-semibold text-[#374151]">
-              Round <span className="font-normal text-[#9CA3AF]">(optional)</span>
+            <label className="mb-1 block text-[12px] font-semibold text-ink-2">
+              Round <span className="font-normal text-ink-4">(optional)</span>
             </label>
             <input
               value={round}
               onChange={(e) => setRound(e.target.value)}
               placeholder="Seed, Pre-seed…"
-              className="w-full rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+              className="w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
             />
           </div>
           <div className="flex-1">
-            <label className="mb-1 block text-[12px] font-semibold text-[#374151]">
+            <label className="mb-1 block text-[12px] font-semibold text-ink-2">
               Equity %{" "}
-              <span className="font-normal text-[#9CA3AF]">(optional)</span>
+              <span className="font-normal text-ink-4">(optional)</span>
             </label>
             <input
               value={equity}
@@ -236,27 +237,27 @@ export function InvestmentFormModal({
               max="100"
               step="0.01"
               placeholder="5"
-              className="w-full rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+              className="w-full rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
             />
           </div>
         </div>
 
         {/* Notă */}
         <div className="mb-4">
-          <label className="mb-1 block text-[12px] font-semibold text-[#374151]">
-            Note <span className="font-normal text-[#9CA3AF]">(optional)</span>
+          <label className="mb-1 block text-[12px] font-semibold text-ink-2">
+            Note <span className="font-normal text-ink-4">(optional)</span>
           </label>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={2}
             placeholder="SAFE, convertible, terms…"
-            className="w-full resize-none rounded-[7px] border border-[#D1D5DB] px-3 py-2 text-[13px] outline-none focus:border-[#2563EB]"
+            className="w-full resize-none rounded-[10px] border border-transparent bg-fill px-3 py-[9px] text-[14px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface focus:ring-4 focus:ring-accent/10"
           />
         </div>
 
         {error && (
-          <div className="mb-3 rounded-[7px] bg-[#FEF2F2] px-3 py-2 text-[12.5px] text-[#DC2626]">
+          <div className="mb-3 rounded-[9px] bg-danger-soft px-3 py-2 text-[12.5px] text-danger">
             {error}
           </div>
         )}
@@ -265,14 +266,14 @@ export function InvestmentFormModal({
           <button
             onClick={onClose}
             disabled={submitting}
-            className="rounded-[7px] px-4 py-2 text-[13px] font-semibold text-[#6B7280] hover:bg-[#F3F4F6] disabled:opacity-50"
+            className="rounded-[9px] px-4 py-2 text-[13px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={submitting}
-            className="flex items-center gap-[6px] rounded-[7px] bg-[#2563EB] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"
+            className="flex items-center gap-[6px] rounded-[9px] bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {isEdit ? "Save changes" : "Record"}
