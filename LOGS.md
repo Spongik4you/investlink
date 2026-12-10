@@ -5,6 +5,84 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-10 · Setări complete pentru toate rolurile + răspunsuri de onboarding recuperate
+
+**Scop:** tot ce completează omul la onboarding se poate modifica în setări, pentru startup, expert și investitor. Neschimbabile: emailul, rolul și „How did you hear about us”.
+
+**Ce s-a făcut:**
+- **Componente comune de setări** (`src/components/dashboard/shared/settings/ui.tsx`):
+  - secțiuni și câmpuri;
+  - `ChipGroup`, alegere multiplă din listă, cu valori proprii;
+  - `ChoiceSelect`, alegere unică, cu „Other…” și text liber;
+  - `CountrySelect`;
+  - bara fixă „Discard / Save changes”, cu „You have unsaved changes”;
+  - hook-ul `useSettingsForm` (stare, „dirty”, reset, PATCH).
+- **Listele de opțiuni din onboarding** sunt mutate în `src/lib/profile-options.ts`, ca setările să ofere exact aceleași alegeri.
+- **Validare comună pe server** (`src/lib/settings/validation.ts`):
+  - text, linkuri și numere;
+  - etichetele curățate, taxonomia salvată în coduri, țările unificate.
+- **Expert:** `Profile Settings` (`/dashboard/expert/profile`), care până acum arăta „Coming soon”. API: `PATCH /api/expert/settings`. Secțiuni:
+  - identitate;
+  - expertiză (categorie, competențe, sectoare);
+  - tarif și disponibilitate, etape preferate;
+  - mod de lucru, NDA, preaviz;
+  - credențiale.
+  - Tariful exact e opțional. Dacă lipsește, se folosește limita de jos a intervalului, pentru filtrul „< $X/h”.
+- **Investitor:** `Settings` (`/dashboard/investor/settings`), care până acum arăta „Coming soon”. API: `PATCH /api/investor/settings`. Secțiuni:
+  - profil și tip de investitor (cu „Other”);
+  - teză (sectoare, etape, regiuni);
+  - capital: tichet min/max, cu intervalele de la onboarding ca scurtături, plus risc și frecvență;
+  - valori, board, co-investiții, implicare.
+- **Startup:** formular rescris pe componentele comune, cu toate câmpurile din onboarding. Câmpuri noi: metrica principală, equity, evaluarea pre-money, venitul, background-ul fondatorilor, tracțiunea, finanțarea anterioară, modelul de colaborare și bugetul pentru experți. Listele cu virgulă au devenit chip-uri.
+- **Defect reparat: răspunsuri de onboarding care nu ajungeau în profil**, pentru că numele câmpurilor nu se potriveau. Rămâneau doar în `User.onboardingPayload`.
+  - Migrarea `20261210100000_profile_settings_fields` adaugă coloanele noi. Sunt doar coloane noi, opționale, compatibile cu codul vechi.
+  - `onboarding-persist.ts` citește acum câmpurile corecte: `fundUse`, `minInvestment`, `categoriesOther`, „Other” cu flag-urile `*IsOther`, tichetul ca interval.
+  - Intervalele („4–10”, „1 (Solo founder)”) se salvează ca limita de jos; înainte deveneau `null`.
+- **Script de recuperare** `npm run db:backfill-profile-fields`:
+  - recalculează profilul din payload-ul de onboarding;
+  - completează doar câmpurile încă goale, deci nu suprascrie editările;
+  - implicit e dry run; cu `-- --apply` scrie.
+- `onboarding-persist.ts` și taxonomia folosesc importuri relative, ca să poată fi rulate din scripturile `prisma/`.
+
+**Fișiere:**
+- noi:
+  - `src/components/dashboard/shared/settings/ui.tsx`
+  - `src/lib/profile-options.ts`
+  - `src/lib/settings/validation.ts`
+  - `src/lib/dashboard/get-expert-settings.ts`, `get-investor-settings.ts`
+  - `src/app/api/expert/settings/route.ts`, `src/app/api/investor/settings/route.ts`
+  - `ExpertSettingsForm.tsx`, `InvestorSettingsForm.tsx`
+  - `prisma/backfill-profile-fields.ts`
+  - migrarea de mai sus
+- modificate:
+  - `prisma/schema.prisma`
+  - `src/lib/onboarding-persist.ts`
+  - `src/lib/dashboard/get-startup-settings.ts`
+  - `src/app/api/startup/settings/route.ts`
+  - `StartupSettingsForm.tsx`
+  - paginile `/dashboard/expert/profile` și `/dashboard/investor/settings`
+  - `package.json`
+
+**Testat:**
+- `tsc` trece; eslint fără erori.
+- Migrarea e aplicată pe Neon.
+- API, pentru fiecare rol: salvare reușită, linkuri invalide refuzate, tichet min > max refuzat, alt rol refuzat (403).
+- Normalizarea la salvare:
+  - „Climate science” rămâne ca text liber;
+  - „🤖 AI / ML” devine `ai`;
+  - „românia” devine „Romania”;
+  - „syndicate lead” devine `other` + „Syndicate lead”.
+- Valorile conturilor de test au fost readuse după test.
+- În browser, ca Ana: secțiunile se încarcă, chip-urile se bifează, „unsaved changes” și „Discard” funcționează, consola nu are erori.
+- Recuperarea, aplicată la cererea utilizatorului: 8 profiluri, 45 de câmpuri completate. Rulată din nou, nu mai are nimic de completat, deci e idempotentă.
+
+**Neverificat / de făcut:**
+- Paginile investitorului și startup-ului au fost verificate prin curl și API, nu vizual.
+- `next build` nu a fost rulat.
+- Preferințele de notificări din pasul 6 al onboarding-ului nu sunt încă editabile.
+
+---
+
 ## 2026-12-08 · Date de profil unificate: taxonomie comună + script de curățare
 
 **Problema:** aceeași valoare era salvată în mai multe forme: „Angel” / „angel”, „Pre-seed” / „pre-seed”, „🤖 AI / ML” / „AI”, „România” / „Romania”. Filtrele afișau dubluri (`Angel, angel, corp, family, pe`) și sortau greșit.

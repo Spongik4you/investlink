@@ -12,7 +12,8 @@ import {
   canonicalCountry,
   cleanLabel,
   cleanLabels,
-} from "@/lib/taxonomy";
+} from "./taxonomy";
+import { ENGAGEMENT_MODELS, TICKET_SIZE_OPTIONS, firstNumber } from "./profile-options";
 
 export type OnboardingStepPayload = Record<
   string,
@@ -80,6 +81,17 @@ function pickOther(key: unknown, otherText: unknown): unknown {
   return String(key ?? "").trim().toLowerCase() === "other" ? otherText : key ?? otherText;
 }
 
+/** Alegere unică cu „Other”: textul liber când e bifat „Other”, altfel opțiunea. */
+function choice(value: unknown, otherText: unknown, isOther: unknown): string | null {
+  return cleanString(isOther === true ? otherText : value) ?? cleanString(otherText);
+}
+
+/** Primul număr întreg („4–10” → 4, „1 (Solo founder)” → 1). */
+function leadingInt(value: unknown): number | null {
+  const n = firstNumber(value);
+  return n == null ? null : Math.round(n);
+}
+
 function cleanInt(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
@@ -128,7 +140,11 @@ export function buildInvestorProfileData(
   const typeOtherResolved = typeCode === "other" ? typeOther ?? cleanLabel(typeRaw) : null;
 
   const budgetParsed = parseUsdRange(s4.budgetRange ?? s4.budget ?? s4.totalBudget);
-  const ticketParsed = parseUsdRange(s4.ticketSize ?? s4.otherTicket);
+  // Tichetul vine ca cheie („25k-250k”) sau ca text liber la „Other”.
+  const ticketOption = TICKET_SIZE_OPTIONS.find((o) => o.key === s4.ticketSize);
+  const ticketParsed = ticketOption
+    ? { min: ticketOption.min, max: ticketOption.max }
+    : parseUsdRange(s4.otherTicket ?? s4.ticketSize);
 
   const involvementTypes = [
     ...toStringArray(s5.involvementTypes),
@@ -170,13 +186,17 @@ export function buildInvestorProfileData(
       pickOther(s4.investmentFrequency, s4.otherFrequency),
     ),
 
-    preferredStartupValues: cleanLabels(toStringArray(s5.startupValues)),
+    preferredStartupValues: cleanLabels([
+      ...toStringArray(s5.startupValues),
+      ...toStringArray(s5.otherValue ? [s5.otherValue] : []),
+    ]),
     involvementTypes: cleanLabels(involvementTypes),
-    coInvestingPreference: cleanString(s5.coInvesting ?? s5.otherCoInvesting),
+    boardPreference: cleanString(s5.otherBoard) ?? cleanString(s5.boardPreference),
+    coInvestingPreference: cleanString(s5.otherCoInvesting) ?? cleanString(s5.coInvesting),
     hearAboutSource: cleanString(s5.hearAbout),
 
-    previousInvestments: cleanString(s1.prevInvestments ?? s1.prevInvestmentsOther),
-    successfulExits: cleanString(s1.successfulExits ?? s1.successfulExitsOther),
+    previousInvestments: cleanString(s1.prevInvestmentsOther) ?? cleanString(s1.prevInvestments),
+    successfulExits: cleanString(s1.successfulExitsOther) ?? cleanString(s1.successfulExits),
 
     strategicNotes: toJsonValue({
       step1: toJsonObject(s1),
@@ -207,9 +227,9 @@ export function buildStartupProfileData(
   const fundraisingParsed = parseUsdRange(
     s3.fundraisingGoal ?? s3.fundingGoal ?? s3.raiseAmount
   );
-  const checkParsed = parseUsdRange(
-    s3.checkSize ?? s3.minCheck ?? s3.maxCheck
-  );
+  // Pasul 3 are doar investiția minimă (minInvestment); formele vechi rămân acceptate.
+  const minCheck = parseUsdRange(s3.minInvestment ?? s3.minCheck ?? s3.checkSize).min;
+  const maxCheck = parseUsdRange(s3.maxCheck).max;
 
   return {
     companyName: cleanString(s1.companyName),
@@ -221,6 +241,7 @@ export function buildStartupProfileData(
 
     oneLiner: cleanString(s1.oneLiner),
     shortPitch: cleanString(s1.shortPitch ?? s1.pitch ?? s1.description),
+    keyMetric: cleanString(s1.keyMetric),
     problem: cleanString(s1.problem),
     solution: cleanString(s1.solution),
 
@@ -237,24 +258,43 @@ export function buildStartupProfileData(
     foundedYear: cleanInt(s1.foundedYear ?? s1.yearFounded),
 
     fundraisingGoalUsd: fundraisingParsed.max ?? fundraisingParsed.min,
-    minCheckUsd: checkParsed.min,
-    maxCheckUsd: checkParsed.max,
-    useOfFunds: [
-      ...toStringArray(s3.useOfFunds),
+    minCheckUsd: minCheck,
+    maxCheckUsd: maxCheck,
+    equityOfferedPct: firstNumber(s3.equityOffered),
+    preMoneyValuationUsd: parseUsdRange(s3.preMoney).max,
+    revenueRange: choice(s3.revenue, s3.revenueOther, s3.revenueIsOther),
+    useOfFunds: cleanLabels([
+      ...toStringArray(s3.fundUse ?? s3.useOfFunds),
       ...toStringArray(s3.fundUseOther ? [s3.fundUseOther] : []),
-    ],
+    ]),
 
-    founderCount: cleanInt(s4.founderCount),
-    teamSize: cleanInt(s4.teamSize),
-    tractionSummary: cleanString(s4.tractionSummary ?? s4.keyMetric),
-    monthlyRevenueUsd: cleanInt(s4.monthlyRevenueUsd ?? s4.revenue),
+    // Intervalele („4–10”) se salvează ca limita de jos.
+    founderCount: leadingInt(s4.founderCount),
+    teamSize: leadingInt(s4.teamSize),
+    founderBackgrounds: cleanLabels([
+      ...toStringArray(s4.founderBg),
+      ...toStringArray(s4.founderBgOther ? [s4.founderBgOther] : []),
+    ]),
+    tractionHighlights: cleanLabels([
+      ...toStringArray(s4.traction),
+      ...toStringArray(s4.tractionOther ? [s4.tractionOther] : []),
+    ]),
+    previousFunding: choice(s4.prevFunding, s4.prevFundingOther, s4.prevFundingIsOther),
+    tractionSummary: cleanString(s4.tractionSummary),
+    monthlyRevenueUsd: cleanInt(s4.monthlyRevenueUsd),
     monthlyGrowthRate: cleanFloat(s4.monthlyGrowthRate),
     usersCount: cleanInt(s4.usersCount ?? s4.users),
 
     expertNeeds: cleanLabels([
       ...toStringArray(s5.categories),
+      ...toStringArray(s5.categoriesOther ? [s5.categoriesOther] : []),
       ...toStringArray(s5.otherCategory ? [s5.otherCategory] : []),
     ]),
+    // Cheia modelului („hourly”) sau textul scris la „Other”.
+    expertEngagementModel: ENGAGEMENT_MODELS.some((m) => m.key === s5.engagement)
+      ? String(s5.engagement)
+      : cleanString(s5.engageOther),
+    expertBudget: choice(s5.budget, s5.budgetOther, s5.budgetIsOther),
     hiringNeeds: cleanLabels([
       ...toStringArray(s5.hiringNeeds),
       ...toStringArray(s5.hiringOther ? [s5.hiringOther] : []),
@@ -292,6 +332,8 @@ export function buildExpertProfileData(
     city: cleanString(s1.city),
     linkedinUrl: cleanString(s1.linkedIn),
     website: cleanString(s1.website),
+    education: choice(s1.education, s1.educationOther, s1.educationIsOther),
+    notableBrands: cleanString(s1.brands),
     portfolioUrl: cleanString(s4.portfolioUrl),
 
     yearsExperience: parseYearsExperience(s1.yearsExp),
@@ -312,10 +354,15 @@ export function buildExpertProfileData(
       ...SECTORS.labels(SECTORS.normalizeList(toStringArray(s2.industries))),
     ]),
 
-    hourlyRateUsd: cleanInt(s3.rate ?? s3.hourlyRate),
+    // Tariful se alege ca interval („$50–$100/h”); hourlyRateUsd = limita de jos,
+    // folosită de filtrul „< $X/h” din directorul de experți.
+    rateRange: choice(s3.rate, s3.rateOther, s3.rateIsOther),
+    hourlyRateUsd: cleanInt(s3.hourlyRate) ?? leadingInt(s3.rateIsOther === true ? s3.rateOther : s3.rate),
+    equityPreference: choice(s3.equity, s3.equityOther, s3.equityIsOther),
     minProjectBudgetUsd: cleanInt(s3.minProjectBudgetUsd ?? s3.projectBudget),
     availability: AVAILABILITY.normalize(pickOther(s3.availability, s3.availOther)),
-    noticePeriod: cleanString(s5.notice ?? s5.noticeOther),
+    noticePeriod: choice(s5.notice, s5.noticeOther, s5.noticeIsOther),
+    ndaPreference: choice(s5.nda, s5.ndaOther, s5.ndaIsOther),
 
     collaborationTypes: cleanLabels([
       ...toStringArray(s5.collab),

@@ -93,9 +93,14 @@ model ExpertProfile {
   collaborationInterests String[]
 
   /// credibility
-  pastClients    String?
-  certifications String[]
-  extras         Json?
+  pastClients      String?
+  notableBrands    String?
+  education        String?
+  rateRange        String?
+  equityPreference String?
+  ndaPreference    String?
+  certifications   String[]
+  extras           Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -145,6 +150,7 @@ model InvestorProfile {
   preferredStartupValues String[]
   involvementTypes       String[]
   coInvestingPreference  String?
+  boardPreference        String?
   hearAboutSource        String?
 
   /// background / trust signals
@@ -196,23 +202,32 @@ model StartupProfile {
   foundedYear    Int?
 
   /// fundraising
-  fundraisingGoalUsd Int?
-  minCheckUsd        Int?
-  maxCheckUsd        Int?
-  useOfFunds         String[]
+  fundraisingGoalUsd   Int?
+  minCheckUsd          Int?
+  maxCheckUsd          Int?
+  useOfFunds           String[]
+  equityOfferedPct     Float?
+  preMoneyValuationUsd Int?
 
   /// traction / team
-  founderCount      Int?
-  teamSize          Int?
-  tractionSummary   String?
-  monthlyRevenueUsd Int?
-  monthlyGrowthRate Float?
-  usersCount        Int?
+  founderCount       Int?
+  teamSize           Int?
+  tractionSummary    String?
+  keyMetric          String?
+  tractionHighlights String[]
+  founderBackgrounds String[]
+  previousFunding    String?
+  revenueRange       String?
+  monthlyRevenueUsd  Int?
+  monthlyGrowthRate  Float?
+  usersCount         Int?
 
   /// needs / matching
-  expertNeeds   String[]
-  hiringNeeds   String[]
-  startupValues String[]
+  expertNeeds           String[]
+  expertEngagementModel String?
+  expertBudget          String?
+  hiringNeeds           String[]
+  startupValues         String[]
 
   /// assets
   deckUrl       String?

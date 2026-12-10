@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:backfill-conversations": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/backfill-conversations.ts",
-    "db:normalize-taxonomy": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/normalize-taxonomy.ts"
+    "db:normalize-taxonomy": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/normalize-taxonomy.ts",
+    "db:backfill-profile-fields": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/backfill-profile-fields.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1186.0",
