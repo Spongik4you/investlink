@@ -94,7 +94,7 @@ function Chip({
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={`inline-flex items-center gap-1 rounded-full border px-3 py-[6px] text-[12.5px] font-medium transition ${
+      className={`inline-flex items-center gap-1 rounded-full border px-3 py-2 text-[13px] md:py-[6px] md:text-[12.5px] font-medium transition ${
         on
           ? "border-[#2563EB] bg-[#EFF4FF] text-[#1D4ED8]"
           : "border-[#E5E7EB] bg-white text-[#374151] hover:border-[#CBD5E1]"
@@ -159,7 +159,7 @@ export function ChipGroup({
             }}
             placeholder={customPlaceholder}
             maxLength={80}
-            className="w-[170px] rounded-full border border-dashed border-[#D1D5DB] px-3 py-[5px] text-[12.5px] outline-none focus:border-[#2563EB]"
+            className="w-full rounded-full border border-dashed sm:w-[170px] border-[#D1D5DB] px-3 py-[5px] text-[12.5px] outline-none focus:border-[#2563EB]"
           />
           {draft.trim() && (
             <button

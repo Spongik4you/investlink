@@ -37,20 +37,20 @@ export function StartupDirectorySection({
   return (
     <section>
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <div className="relative">
+        <div className="relative w-full sm:w-auto">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-[14px] w-[14px] -translate-y-1/2 text-[#9CA3AF]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search startups…"
-            className="w-[220px] rounded-[7px] border border-[#D1D5DB] py-[7px] pl-9 pr-3 text-[13px] outline-none focus:border-[#2563EB]"
+            className="w-full rounded-[7px] sm:w-[220px] border border-[#D1D5DB] py-[7px] pl-9 pr-3 text-[13px] outline-none focus:border-[#2563EB]"
           />
         </div>
 
         <select
           value={stage}
           onChange={(e) => setStage(e.target.value)}
-          className="rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[13px] text-[#374151] outline-none focus:border-[#2563EB]"
+          className="min-w-0 flex-1 rounded-[7px] border border-[#D1D5DB] px-3 py-[7px] text-[13px] text-[#374151] sm:flex-none outline-none focus:border-[#2563EB]"
         >
           <option value="">Funding stage</option>
           {fundingStages.map((fs) => (
@@ -60,7 +60,7 @@ export function StartupDirectorySection({
           ))}
         </select>
 
-        <span className="ml-auto text-[12.5px] text-[#9CA3AF]">
+        <span className="w-full text-[12.5px] text-[#9CA3AF] sm:ml-auto sm:w-auto">
           {filtered.length} {filtered.length === 1 ? "startup" : "startups"}
         </span>
       </div>

@@ -55,8 +55,16 @@ export async function POST(req: Request) {
 
   const dbUser = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { type: true, name: true },
+    select: { type: true, name: true, onboardingStatus: true },
   });
+
+  // Fără re-trimitere: ar suprascrie profilul editat între timp în setări.
+  if (dbUser?.onboardingStatus === "COMPLETED") {
+    return NextResponse.json(
+      { error: "Onboarding is already complete." },
+      { status: 409 },
+    );
+  }
 
   if (!dbUser || dbUser.type !== role) {
     return NextResponse.json(

@@ -52,7 +52,7 @@ export function EquityDonut({
           No equity declared yet. Add equity % when recording an investment.
         </div>
       ) : (
-        <div className="flex items-center gap-6">
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
           <div className="relative h-[160px] w-[160px] shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>

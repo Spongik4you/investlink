@@ -43,3 +43,12 @@ body {
   color: var(--gray-900);
   font-family: 'Inter', sans-serif;
 }
+/* Pe telefon, iOS Safari face zoom pe orice câmp cu font sub 16px.
+   Regula acoperă toate formularele (setări, filtre, auth, onboarding). */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}

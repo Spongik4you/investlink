@@ -82,7 +82,7 @@ function ConversationRow({ c, active, onClick }: { c: ConversationListItem; acti
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-3 px-4 py-[10px] text-left transition",
+        "flex w-full items-center gap-3 px-4 py-3 text-left transition md:py-[10px]",
         active ? "bg-[#EFF4FF]" : "hover:bg-[#F9FAFB]",
       )}
     >

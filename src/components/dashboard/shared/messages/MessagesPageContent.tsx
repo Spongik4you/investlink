@@ -80,8 +80,9 @@ export function MessagesPageContent({ role }: { role: "startup" | "expert" | "in
     if (window.matchMedia("(min-width: 768px)").matches) select(conversations[0].id);
   }, [selectedId, conversations, select]);
 
+  // Pe telefon mesageria ocupă tot spațiul de sub antet (anulează padding-ul din <main>).
   return (
-    <div className="flex h-[calc(100vh-60px-56px)] min-h-[480px] overflow-hidden rounded-[12px] border border-[#E8EBF0] bg-white">
+    <div className="-m-4 flex h-[calc(100dvh-60px)] min-h-[360px] overflow-hidden bg-white md:m-0 md:h-[calc(100dvh-60px-56px)] md:min-h-[480px] md:rounded-[12px] md:border md:border-[#E8EBF0]">
       {/* Lista */}
       <aside
         className={cn(

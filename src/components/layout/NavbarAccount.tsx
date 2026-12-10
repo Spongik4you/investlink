@@ -30,7 +30,7 @@ export function NavbarAccount() {
   const { data: session, status } = useSession();
 
   if (status === "loading") {
-    return <div className="h-9 w-[150px] animate-pulse rounded-md bg-slate-100" />;
+    return <div className="h-9 w-[100px] animate-pulse sm:w-[150px] rounded-md bg-slate-100" />;
   }
 
   if (!session?.user) {
@@ -38,13 +38,13 @@ export function NavbarAccount() {
       <div className="flex items-center gap-3">
         <Link
           href="/auth/signin"
-          className="text-sm font-semibold text-slate-600 hover:text-slate-900"
+          className="hidden text-sm font-semibold text-slate-600 hover:text-slate-900 sm:inline"
         >
           Sign In
         </Link>
         <Link
           href="/auth/signup"
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700"
+          className="whitespace-nowrap rounded-md bg-blue-600 px-3 py-2 text-sm sm:px-4 font-semibold text-white hover:bg-blue-700"
         >
           Get Started
         </Link>

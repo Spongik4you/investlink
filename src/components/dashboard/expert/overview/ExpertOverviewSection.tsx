@@ -41,7 +41,7 @@ function KpiCard({
   badgeTone?: "up" | "neutral";
 }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-5 py-[18px] shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-4 py-4 md:px-5 md:py-[18px] shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
       {badge && (
         <span
           className={`mb-[10px] inline-block rounded-full px-[8px] py-[2px] text-[11px] font-semibold ${
@@ -117,7 +117,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
   return (
     <div className="space-y-5">
       {/* ── KPI ── */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <KpiCard
           label="Active Collaborations"
           value={String(kpis.activeCollaborations)}

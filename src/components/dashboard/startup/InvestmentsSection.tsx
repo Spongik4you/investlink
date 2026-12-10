@@ -44,7 +44,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
 
   return (
     <section>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="text-[15px] font-bold text-[#1A1D23]">
             Investments
@@ -79,8 +79,8 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-[10px] border border-[#E8EBF0] bg-white">
-          <table className="w-full">
+        <div className="overflow-x-auto rounded-[10px] border border-[#E8EBF0] bg-white">
+          <table className="w-full min-w-[640px]">
             <thead>
               <tr className="border-b border-[#E8EBF0] bg-[#F9FAFB] text-left">
                 <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">
@@ -159,14 +159,14 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
                               setEditing(inv);
                               setModalOpen(true);
                             }}
-                            className="rounded-[6px] p-[6px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
+                            className="rounded-[6px] p-[10px] md:p-[6px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
                             aria-label="Edit"
                           >
                             <Pencil className="h-[15px] w-[15px]" />
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(inv.id)}
-                            className="rounded-[6px] p-[6px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#DC2626]"
+                            className="rounded-[6px] p-[10px] md:p-[6px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#DC2626]"
                             aria-label="Delete"
                           >
                             <Trash2 className="h-[15px] w-[15px]" />

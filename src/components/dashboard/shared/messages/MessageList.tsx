@@ -96,7 +96,7 @@ function Attachments({ items, mine, pending }: { items: ChatAttachmentDto[]; min
                 src={imgSrc(a)}
                 alt={a.name}
                 loading="lazy"
-                className={cn("block object-cover", images.length > 1 ? "h-[120px] w-[120px]" : "max-h-[260px] max-w-[260px]")}
+                className={cn("block object-cover", images.length > 1 ? "h-[120px] w-[120px]" : "max-h-[260px] max-w-full")}
               />
             </a>
           ))}
@@ -106,7 +106,7 @@ function Attachments({ items, mine, pending }: { items: ChatAttachmentDto[]; min
         <a
           key={a.id}
           href={pending ? undefined : a.url}
-          className="flex w-[240px] items-center gap-3 rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-left transition hover:border-[#BFDBFE] hover:bg-[#F8FAFF]"
+          className="flex w-[240px] max-w-full items-center gap-3 rounded-[10px] border border-[#E5E7EB] bg-white px-3 py-2 text-left transition hover:border-[#BFDBFE] hover:bg-[#F8FAFF]"
           title={`Download ${a.name}`}
         >
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-[#EFF4FF] text-[#2563EB]">
@@ -242,17 +242,17 @@ export function MessageList({
                         }
                       }}
                       maxLength={MAX_MESSAGE_LENGTH}
-                      className="min-h-[60px] w-full resize-y rounded-[10px] border border-[#2563EB] px-3 py-2 text-[13px] leading-relaxed outline-none"
+                      className="min-h-[60px] w-full resize-y rounded-[10px] border border-[#2563EB] px-3 py-2 text-[16px] leading-relaxed outline-none md:text-[13px]"
                     />
                     <div className="mt-1 flex items-center justify-end gap-2 text-[11.5px]">
-                      <span className="mr-auto text-[#9CA3AF]">Enter to save · Esc to cancel</span>
-                      <button onClick={editing.cancel} className="font-semibold text-[#6B7280] hover:underline">
+                      <span className="mr-auto hidden text-[#9CA3AF] md:inline">Enter to save · Esc to cancel</span>
+                      <button onClick={editing.cancel} className="px-2 py-[6px] font-semibold text-[#6B7280] hover:underline md:p-0">
                         Cancel
                       </button>
                       <button
                         onClick={editing.save}
                         disabled={editing.busy || (!editing.draft.trim() && m.attachments.length === 0)}
-                        className="flex items-center gap-1 rounded-[6px] bg-[#2563EB] px-2 py-[3px] font-semibold text-white disabled:opacity-50"
+                        className="flex items-center gap-1 rounded-[6px] bg-[#2563EB] px-3 py-[6px] font-semibold text-white disabled:opacity-50 md:px-2 md:py-[3px]"
                       >
                         {editing.busy && <Loader2 className="h-3 w-3 animate-spin" />}
                         Save
@@ -283,11 +283,11 @@ export function MessageList({
                       {m.attachments.length > 0 && <Attachments items={m.attachments} mine={mine} pending={pending || failed} />}
                     </div>
                     {modifiable && (
-                      <div className="flex shrink-0 gap-[2px] opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                      <div className="flex shrink-0 gap-[2px] opacity-0 transition group-hover:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
                         {hasText && (
                           <button
                             onClick={() => editing.start(m)}
-                            className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
+                            className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#2563EB] [@media(hover:none)]:p-2"
                             title="Edit (within 15 minutes)"
                             aria-label="Edit message"
                           >
@@ -296,7 +296,7 @@ export function MessageList({
                         )}
                         <button
                           onClick={() => onDelete(m.id)}
-                          className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#FEF2F2] hover:text-[#DC2626]"
+                          className="rounded-[6px] p-[5px] text-[#9CA3AF] hover:bg-[#FEF2F2] hover:text-[#DC2626] [@media(hover:none)]:p-2"
                           title="Delete (within 15 minutes)"
                           aria-label="Delete message"
                         >

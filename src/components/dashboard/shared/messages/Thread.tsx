@@ -223,8 +223,8 @@ export function Thread({
       )}
 
       {/* Antet */}
-      <div className="relative flex items-center gap-3 border-b border-[#F1F3F5] px-4 py-[10px]">
-        <button onClick={onBack} className="text-[#6B7280] hover:text-[#111827] md:hidden" aria-label="Back">
+      <div className="relative flex items-center gap-2 border-b border-[#F1F3F5] px-3 py-2 md:gap-3 md:px-4 md:py-[10px]">
+        <button onClick={onBack} className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827] md:hidden" aria-label="Back">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <Avatar text={header.members.find((m) => !m.me)?.initials ?? "?"} channel={!isDirect} size={34} />
@@ -259,7 +259,7 @@ export function Thread({
         )}
 
         {showMembers && (
-          <div className="absolute right-4 top-[52px] z-20 w-[280px] overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-white shadow-xl">
+          <div className="absolute right-3 top-[52px] z-20 w-[min(280px,calc(100%-24px))] overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-white shadow-xl">
             <div className="border-b border-[#F1F3F5] px-4 py-[10px] text-[12.5px] font-bold text-[#111827]">Members</div>
             <div className="max-h-[320px] overflow-y-auto py-1">
               {header.members.map((m) => (
@@ -292,7 +292,7 @@ export function Thread({
         <div
           ref={scrollRef}
           onScroll={onScroll}
-          className="h-full overflow-y-auto px-4 py-4"
+          className="h-full overflow-y-auto px-3 py-3 md:px-4 md:py-4"
           onClick={() => setShowMembers(false)}
         >
           {hasMore && (

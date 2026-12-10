@@ -112,8 +112,8 @@ export function InvestmentFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-[12px] bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center sm:p-4">
+      <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[16px] bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-xl sm:rounded-[12px] sm:p-6">
         <div className="mb-4 flex items-start justify-between">
           <h3 className="text-[16px] font-bold text-[#1A1D23]">
             {isEdit ? "Edit investment" : "Record investment"}

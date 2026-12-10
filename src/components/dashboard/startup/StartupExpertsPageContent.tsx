@@ -85,8 +85,8 @@ export function StartupExpertsPageContent({
             Track the status of invitations you&apos;ve sent.
           </div>
 
-          <div className="overflow-hidden rounded-[10px] border border-[#E8EBF0] bg-white">
-            <table className="w-full">
+          <div className="overflow-x-auto rounded-[10px] border border-[#E8EBF0] bg-white">
+            <table className="w-full min-w-[640px]">
               <thead>
                 <tr className="border-b border-[#E8EBF0] bg-[#F9FAFB] text-left">
                   <th className="px-4 py-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">

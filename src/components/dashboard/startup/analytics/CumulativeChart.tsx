@@ -88,7 +88,7 @@ export function CumulativeChart({ data }: { data: CumulativePoint[] }) {
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-[15px] font-bold text-[#1A1D23]">
             Capital over time
@@ -102,7 +102,7 @@ export function CumulativeChart({ data }: { data: CumulativePoint[] }) {
             <button
               key={r.key}
               onClick={() => setRange(r.key)}
-              className={`rounded-[6px] px-[10px] py-[4px] text-[12px] font-semibold transition ${
+              className={`rounded-[6px] px-3 py-2 text-[12px] md:px-[10px] md:py-[4px] font-semibold transition ${
                 range === r.key
                   ? "bg-white text-[#2563EB] shadow-sm"
                   : "text-[#9CA3AF] hover:text-[#374151]"

@@ -24,6 +24,19 @@ export async function POST(req: Request) {
 
   const role = parsed.data.role;
 
+  // Un cont care a terminat onboarding-ul nu își mai poate schimba rolul de aici
+  // (altfel ar ajunge înapoi în IN_PROGRESS, cu profilul vechi rămas orfan).
+  const current = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { onboardingStatus: true },
+  });
+  if (current?.onboardingStatus === "COMPLETED") {
+    return NextResponse.json(
+      { error: "Onboarding is already complete." },
+      { status: 409 },
+    );
+  }
+
   await prisma.user.update({
     where: { id: session.user.id },
     data: {

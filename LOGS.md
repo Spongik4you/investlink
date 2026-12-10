@@ -5,6 +5,216 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-10 · Onboarding: conturile deja înscrise nu se mai pot strica
+
+**Defect:**
+- `/onboarding` se deschidea și pentru conturile deja înscrise.
+- Butonul „Continue” din primul ecran apela `/api/onboarding/role`, care schimba tipul contului și îl punea înapoi pe `onboardingStatus: IN_PROGRESS`.
+- Efectul: dashboard-ul devenea inaccesibil (middleware-ul trimitea înapoi la onboarding), iar la alt rol profilul vechi rămânea orfan.
+- `/api/onboarding/complete` putea fi retrimis și suprascria profilul editat între timp din setări.
+
+**Ce s-a făcut:**
+- `src/app/onboarding/page.tsx`: citește starea din DB, nu din JWT (care poate fi învechit). Contul cu status `COMPLETED` e redirecționat la dashboard-ul rolului său.
+- `src/app/api/onboarding/role/route.ts` și `src/app/api/onboarding/complete/route.ts`: răspund cu 409 „Onboarding is already complete.” pentru conturile înscrise. Rolul și profilul se schimbă doar din setări.
+
+**Testat** (curl, ca Ana, cont de expert înscris):
+- `/onboarding` → 307 spre `/dashboard/expert`;
+- `POST /api/onboarding/role` cu `INVESTOR` → 409;
+- `POST /api/onboarding/complete` → 409;
+- delogat, `/onboarding` → 307 spre signin.
+
+Contul Anei a rămas `EXPERT` / `COMPLETED`, iar dashboard-ul răspunde cu 200. `tsc` trece.
+
+**Date verificate:** în DB, 18 conturi sunt `COMPLETED` și 2 `IN_PROGRESS`. Cele 2 nu au nici payload, nici profil, deci n-au terminat niciodată onboarding-ul și n-au fost afectate de defect.
+
+**Neverificat:**
+- Un cont nou, neînscris, care parcurge onboarding-ul cap-coadă după schimbare. Nu am creat conturi noi pe baza de date comună. Logica pentru conturile neînscrise nu s-a schimbat.
+- Pașii onboarding-ului pe telefon, din același motiv.
+
+---
+
+## 2026-12-10 · Mobil, etapa 4: finisare (site public, autentificare, ținte de atingere)
+
+**Ce s-a făcut:**
+- **Meniu pe telefon în site-ul public** (`Navbar.tsx`): sub 768px, linkurile Home / Investors / Startups / Experts / Pricing erau ascunse și nu exista nimic în loc, deci de pe telefon nu se putea naviga între paginile publice.
+  - A apărut butonul ☰, cu un meniu care se închide la navigare sau cu Esc.
+  - Delogat, meniul include și „Sign In”, care în bară e ascuns pe telefon, ca să încapă „Get Started”.
+- **`NavbarAccount.tsx`:** „Get Started” e mai compact pe telefon, iar placeholder-ul de încărcare e mai îngust.
+- **Ținte de atingere mai mari pe telefon:**
+  - 3M / 6M / 1Y / All din Analytics: de la 26px la 32px;
+  - ✎/🗑 din tabelul de investiții: de la 27px la 35px;
+  - chip-urile din setări: de la 33px la 36px, cu font de 13px;
+  - câmpul „Add your own” ocupă tot rândul.
+- **Filtrele din Browse:** numărul de rezultate („7 investors”) trece pe rândul lui pe telefon, deci listele de selectare nu se mai trunchiază („Investor ty…” → „Investor type”).
+
+**Fișiere:**
+- `src/components/layout/Navbar.tsx`, `NavbarAccount.tsx`
+- `src/components/dashboard/shared/settings/ui.tsx`
+- `startup/analytics/CumulativeChart.tsx`, `startup/InvestmentsSection.tsx`
+- cele 4 directoare Browse:
+  - `expert/StartupDirectorySection.tsx`
+  - `startup/ExpertDirectorySection.tsx`, `startup/InvestorBrowseSection.tsx`
+  - `investor/StartupBrowseSection.tsx`
+
+**Testat:**
+- `tsc` trece. Eslint nu are erori în fișierele modificate; cele 3 erori rămase există de dinainte, în `OnboardingFlowClient.tsx`, `ExpertStep1.tsx` și `InvestorStep1.tsx`.
+- Auditul de lățime pentru paginile publice (`/`, `/experts`, `/investors`, `/startups`, `/pricing`), autentificare (`signin`, `signup`, `error`) și `/onboarding` la 375px, plus `/`, `/pricing` și `signin` la 768px: fără depășiri.
+- Meniul public pe telefon: logat și delogat (cu „Sign In”); antetul se termină la 344 din 360px.
+- Modalul „Express Interest” se deschide de jos. L-am închis fără să trimit.
+- Filtrele din Browse arată „Investor type” întreg.
+- Auditul țintelor de atingere, pe dashboard-ul, analytics-ul, browse-ul și setările startup-ului.
+
+**Neverificat:**
+- **Pașii 1–6 din onboarding pe telefon:** nu i-am parcurs, pentru că butonul „Continue” din primul ecran apelează `/api/onboarding/role`.
+- Defectul de onboarding găsit aici a fost reparat imediat după; vezi intrarea de mai sus.
+- Nu am testat pe un telefon real (iOS Safari, Android Chrome).
+- Linkurile text („View all →”) rămân mici (18px), cum e normal pentru linkuri în text.
+
+---
+
+## 2026-12-10 · Mobil, etapa 3: paginile de conținut
+
+**Scop:** am verificat toate cele 31 de pagini din dashboard, pentru toate cele trei roluri, și am reparat ce nu merge pe telefon.
+
+**Cum s-a verificat:** un script care încarcă fiecare pagină într-un iframe de 375px și caută elementele care depășesc ecranul. Apoi am verificat vizual paginile cu conținut (multe sunt încă „coming soon”). Nicio pagină nu mai depășește lățimea, datorită etapei 1. Problemele rămase erau de înghesuire și de elemente tăiate.
+
+**Ce s-a făcut:**
+- **Tabelele de investiții** (Analytics) **și de experți** (startup):
+  - erau într-un container `overflow-hidden`, iar pe telefon coloanele din dreapta, cu butoanele ✎/🗑 și „End”, erau tăiate și nu se puteau folosi;
+  - acum se derulează orizontal (lățime minimă 640px);
+  - tabelele din dashboard-urile startup și investitor au lățimea minimă de 520px, ca să se deruleze în loc să se înghesuie.
+- **Ferestrele modale**:
+  - sunt 6: Record investment, Express interest, Apply, Invite, Contact și End collaboration;
+  - pe telefon devin panouri care urcă de jos, cu colțuri rotunjite sus și înălțime maximă 92% din ecran, cu derulare;
+  - țin cont de zona de jos a iPhone-ului;
+  - de la 640px în sus rămân centrate, ca înainte.
+- **Cardurile cu cifre** de pe dashboard-uri:
+  - sunt două pe rând pe telefon, în loc de unul (4 carduri ocupau un ecran întreg);
+  - la startup sunt 3 carduri, iar ultimul ocupă tot rândul;
+  - padding-ul e mai mic pe telefon.
+- **Analytics:**
+  - cercul de equity și legenda stau una sub alta pe telefon;
+  - antetul graficului „Capital over time” și cel al secțiunii „Investments” se pot rupe pe două rânduri.
+- **Filtrele din Browse** (toate cele 4 directoare): căutarea ocupă tot rândul, iar listele de selectare împart rândul următor.
+- **Fonturile din câmpuri:** o regulă globală în `globals.css` pune 16px pe toate câmpurile sub 768px, ca iOS să nu facă zoom (setări, filtre, autentificare, modale).
+
+**Fișiere:**
+- `src/app/globals.css`
+- tabele:
+  - `InvestmentsSection.tsx`, `StartupExpertsPageContent.tsx`
+  - `startup/overview/StartupOverviewSection.tsx`, `investor/overview/InvestorOverviewSection.tsx`
+  - `expert/overview/ExpertOverviewSection.tsx`
+  - `shared/DashboardSkeleton.tsx`
+- modale:
+  - `StartupDirectoryCardItem.tsx`, `ExpertDirectoryCardItem.tsx`
+  - `InvestorCardItem.tsx`, `InvestmentFormModal.tsx`
+  - `EndCollaborationButton.tsx`, `investor/StartupCardItem.tsx`
+- analytics: `EquityDonut.tsx`, `CumulativeChart.tsx`
+- filtre:
+  - `expert/StartupDirectorySection.tsx`
+  - `startup/ExpertDirectorySection.tsx`, `startup/InvestorBrowseSection.tsx`
+  - `investor/StartupBrowseSection.tsx`
+
+**Testat:**
+- `tsc` trece; eslint fără erori.
+- Auditul la 375px: toate cele 31 de pagini, ca Ana (expert), Andrei (investitor) și Plativo (startup), fără depășiri. La 768px: dashboard-ul și analytics-ul startup-ului.
+- Vizual: dashboard-urile, Browse, Opportunities, Portfolio, Applications, Investors, Analytics și setările.
+- Tabelul de investiții se derulează (640px într-un container de 326px).
+- Panoul „Record investment” se deschide de jos. L-am închis fără să salvez.
+- Câmpul de căutare are 16px pe telefon.
+
+**Neverificat:**
+- Celelalte 5 modale au primit aceeași schimbare, dar nu au fost deschise.
+- Nu am testat pe un telefon real.
+- Pe telefon, lista „Investor type” din Browse își trunchiază eticheta („Investor ty…”). Funcționează, dar arată tăiat.
+
+---
+
+## 2026-12-10 · Mobil, etapa 2: mesageria
+
+**Scop:** mesageria să fie folosibilă pe telefon. Comutarea listă ↔ conversație exista deja; lipseau spațiul, țintele de atingere, acțiunile pe touch și comportamentul tastaturii.
+
+**Ce s-a făcut:**
+- **Pe tot ecranul:** pe telefon, mesageria ocupă tot spațiul de sub antet, fără margini, ramă sau colțuri rotunjite. Pe desktop rămâne cardul de dinainte.
+- **Conversații:** rândurile din listă sunt mai înalte (64px), iar butonul „înapoi” are acum 40×40px.
+- **Antetul și lista de membri** sunt mai compacte; lista de membri nu depășește ecranul.
+- **Editare și ștergere pe touch:** pe dispozitivele fără hover, butoanele ✎ și 🗑 sunt mereu vizibile și mai mari. Înainte apăreau doar la hover, deci pe telefon nu se puteau folosi.
+- **Câmpul de scriere:**
+  - Pe telefon, Enter face rând nou și se trimite cu butonul, ca în aplicațiile de chat. Cu tastatură fizică, Enter trimite în continuare.
+  - Font de 16px, ca iOS să nu facă zoom.
+  - Butoanele 📎 și Trimite au 44px.
+  - Ține cont de zona de jos a iPhone-ului.
+  - Indiciul „Enter to send…” e ascuns pe telefon.
+  - Lista de fișiere atașate are înălțimea limitată.
+  - Același lucru și la editarea unui mesaj: 16px, butoane mai mari, fără indiciul de tastatură.
+- **Atașamente:** imaginile și fișierele nu mai depășesc lățimea bulei.
+- **Viewport:** am adăugat `interactive-widget=resizes-content` (`src/app/layout.tsx`). Pe Android, tastatura micșorează pagina, deci câmpul de scriere rămâne deasupra ei.
+
+**Fișiere:**
+- `src/components/dashboard/shared/messages/`: `MessagesPageContent.tsx`, `ConversationList.tsx`, `Thread.tsx`, `MessageList.tsx`, `Composer.tsx`
+- `src/app/layout.tsx`
+
+**Testat:**
+- `tsc` trece; eslint fără erori.
+- În browser, la 375px, ca Ana:
+  - lista ocupă tot ecranul, iar rândurile au 64px;
+  - „General” se deschide pe tot ecranul și nimic nu iese în lateral;
+  - câmpul de scriere stă jos, are 16px și 44px înălțime, iar butonul Trimite are 44px;
+  - „înapoi” revine la listă.
+- Meta tag-ul viewport apare în HTML.
+- Pe desktop, mesageria arată ca înainte.
+
+**Neverificat:**
+- Comportamentul real al tastaturii pe iOS Safari și Android. Pe iOS, `interactive-widget` nu e suportat, iar Safari derulează singur pagina.
+- Nu am trimis mesaje de test, ca să nu umplu conversațiile.
+
+---
+
+## 2026-12-10 · Mobil, etapa 1: scheletul dashboard-ului și onboarding-ul
+
+**Scop:** pe telefon, meniul lateral fix (220px) înghesuia conținutul dashboard-ului pe ~130px, pe toate paginile și la toate rolurile. La onboarding, panoul cu pași ocupa tot ecranul și împingea formularul în afara lui.
+
+**Ce s-a făcut:**
+- **Dashboard** (`DashboardLayoutClient.tsx`, comun pentru startup, expert și investitor), sub 768px (`md`):
+  - meniul lateral devine un sertar care se deschide din butonul ☰;
+  - sertarul se închide prin fundalul întunecat, butonul ✕, tasta Esc sau la navigare;
+  - de la `md` în sus rămâne fix, ca înainte.
+- **Antetul:**
+  - titlul se trunchiază;
+  - subtitlul se ascunde sub `sm`;
+  - căutarea apare doar de la `lg` (oricum nu funcționa încă);
+  - padding-ul conținutului e 16px pe telefon și 28px pe desktop;
+  - înălțimea folosește `h-dvh`, ca bara browserului pe iOS și Android să nu taie conținutul.
+- **Clopoțelul de notificări:** lista nu mai depășește lățimea ecranului.
+- **Mesageria:** înălțimea panoului se adaptează la padding-ul mai mic de pe telefon. Layout-ul propriu-zis rămâne pentru etapa 2.
+- **Onboarding** (`onboarding.module.css`, `@media (max-width: 860px)`):
+  - panoul întunecat devine o bară subțire cu logo și rol;
+  - formularul ocupă tot ecranul;
+  - grilele cu 2–3 coloane trec pe o coloană;
+  - butoanele Back / Continue sunt lipite jos, ținând cont de zona de jos a iPhone-ului;
+  - câmpurile „Other” au font de 16px, ca iOS să nu facă zoom.
+
+**Fișiere:**
+- `src/components/dashboard/shared/DashboardLayoutClient.tsx`
+- `NotificationBell.tsx`
+- `messages/MessagesPageContent.tsx`
+- `src/app/onboarding/onboarding.module.css`
+
+**Testat:**
+- `tsc` trece; eslint fără erori.
+- În browser, la 375px, ca Ana (expert):
+  - pe Browse și Messages nimic nu depășește lățimea ecranului;
+  - sertarul se deschide (264px), navighează la Portfolio și se închide singur.
+- Onboarding la 375px: bara de sus și formularul pe toată lățimea.
+- La 768px meniul e fix, iar butonul ☰ e ascuns.
+
+**Neverificat:**
+- Pașii 1–6 ai onboarding-ului, cu butoanele lipite jos, nu au fost parcurși pe telefon (contul de test e deja înscris).
+- Nu a fost testat pe un telefon real (iOS Safari).
+- Paginile investitorului și startup-ului folosesc același schelet, dar nu au fost deschise separat.
+
+---
+
 ## 2026-12-10 · Setări complete pentru toate rolurile + răspunsuri de onboarding recuperate
 
 **Scop:** tot ce completează omul la onboarding se poate modifica în setări, pentru startup, expert și investitor. Neschimbabile: emailul, rolul și „How did you hear about us”.

@@ -53,7 +53,7 @@ function KpiCard({
   badgeTone?: "up" | "neutral";
 }) {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-5 py-[18px] shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
+    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-4 py-4 md:px-5 md:py-[18px] shadow-[0_1px_3px_rgba(0,0,0,.06),0_1px_8px_rgba(0,0,0,.04)]">
       {badge && (
         <span
           className={`mb-[10px] inline-block rounded-full px-[8px] py-[2px] text-[11px] font-semibold ${
@@ -132,7 +132,7 @@ export function InvestorOverviewSection({
   return (
     <div className="space-y-5">
       {/* ── KPI: doar fapte, fără valoare estimată sau scor de risc ── */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <KpiCard
           label="Total Invested"
           value={formatUsdShort(kpis.totalInvestedUsd)}
@@ -193,7 +193,7 @@ export function InvestorOverviewSection({
               />
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full">
+                <table className="w-full min-w-[520px]">
                   <thead>
                     <tr className="border-b border-[#F1F3F5] text-left">
                       <th className="pb-[10px] text-[11px] font-semibold uppercase tracking-[0.04em] text-[#9CA3AF]">

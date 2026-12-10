@@ -17,7 +17,7 @@ function Bar({ w, h = 12 }: { w: string; h?: number }) {
 
 function KpiCard() {
   return (
-    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-5 py-[18px]">
+    <div className="rounded-[10px] border border-[#E8EBF0] bg-white px-4 py-4 md:px-5 md:py-[18px]">
       <Bar w="40%" h={10} />
       <div className="mt-3">
         <Bar w="60%" h={24} />
@@ -58,7 +58,7 @@ export default function DashboardSkeleton() {
       </div>
 
       {/* rând KPI */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         <KpiCard />
         <KpiCard />
         <KpiCard />

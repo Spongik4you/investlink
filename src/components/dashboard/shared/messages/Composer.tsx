@@ -9,6 +9,11 @@ import { Avatar, cn } from "./ui";
 import type { UploadsApi } from "./use-uploads";
 import type { SendPayload } from "./use-thread";
 
+/** Dispozitiv doar cu touch (telefon/tabletă fără tastatură): fără hover, pointer grosier. */
+function isTouchOnly() {
+  return typeof window !== "undefined" && window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+}
+
 type Member = ConversationHeader["members"][number];
 
 /** `@cuvânt` chiar înaintea cursorului → căutăm un membru. */
@@ -95,7 +100,7 @@ export function Composer({
   }
 
   return (
-    <div className="border-t border-[#F1F3F5] px-4 py-3">
+    <div className="border-t border-[#F1F3F5] px-3 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-4 md:pb-3">
       {uploads.error && (
         <div className="mb-2 flex items-center gap-2 text-[12px] text-[#DC2626]">
           <AlertCircle className="h-[14px] w-[14px] shrink-0" />
@@ -107,7 +112,7 @@ export function Composer({
       )}
 
       {uploads.uploads.length > 0 && (
-        <div className="mb-2 flex flex-wrap gap-2">
+        <div className="mb-2 flex max-h-[120px] flex-wrap gap-2 overflow-y-auto">
           {uploads.uploads.map((u) => (
             <div
               key={u.key}
@@ -141,7 +146,7 @@ export function Composer({
 
       <div className="relative flex items-end gap-2">
         {popoverOpen && (
-          <div className="absolute bottom-full left-0 z-20 mb-2 w-[260px] overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-white py-1 shadow-xl" role="listbox">
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(260px,100%)] overflow-hidden rounded-[10px] border border-[#E5E7EB] bg-white py-1 shadow-xl" role="listbox">
             {candidates.map((m, i) => (
               <button
                 key={m.id}
@@ -167,7 +172,7 @@ export function Composer({
           <>
             <button
               onClick={() => fileRef.current?.click()}
-              className="flex h-[40px] w-[36px] shrink-0 items-center justify-center rounded-[9px] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
+              className="flex h-[44px] w-[40px] shrink-0 md:h-[40px] md:w-[36px] items-center justify-center rounded-[9px] text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#2563EB]"
               aria-label="Attach files"
               title="Attach files (max 10 MB each)"
             >
@@ -224,7 +229,8 @@ export function Composer({
                 return;
               }
             }
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            // Pe telefon (fără tastatură fizică) Enter face rând nou; se trimite cu butonul.
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing && !isTouchOnly()) {
               e.preventDefault();
               submit();
             }
@@ -232,19 +238,19 @@ export function Composer({
           rows={1}
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder={placeholder}
-          className="max-h-[140px] min-h-[40px] flex-1 resize-none rounded-[9px] border border-[#D1D5DB] px-3 py-[9px] text-[13px] leading-snug outline-none focus:border-[#2563EB] [field-sizing:content]"
+          className="max-h-[140px] min-h-[44px] flex-1 md:min-h-[40px] resize-none rounded-[9px] border border-[#D1D5DB] px-3 py-[9px] text-[16px] leading-snug outline-none md:text-[13px] focus:border-[#2563EB] [field-sizing:content]"
         />
         <button
           onClick={submit}
           disabled={!canSend}
-          className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-[9px] bg-[#2563EB] text-white transition hover:bg-[#1d4ed8] disabled:opacity-40"
+          className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[9px] bg-[#2563EB] md:h-[40px] md:w-[40px] text-white transition hover:bg-[#1d4ed8] disabled:opacity-40"
           aria-label="Send"
           title={uploads.busy ? "Waiting for uploads to finish" : "Send"}
         >
           {uploads.busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <SendHorizontal className="h-4 w-4" />}
         </button>
       </div>
-      <div className="mt-1 text-[10.5px] text-[#9CA3AF]">
+      <div className="mt-1 hidden text-[10.5px] text-[#9CA3AF] md:block">
         Enter to send · Shift+Enter for a new line{mentionable ? " · @ to mention" : ""}
         {attachmentsEnabled ? " · paste or drop files" : ""}
       </div>

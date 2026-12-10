@@ -1,7 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { Menu, X } from "lucide-react";
 
 import { NavbarAccount } from "./NavbarAccount";
 
@@ -20,6 +23,19 @@ function isActive(pathname: string, href: string) {
 
 export default function Navbar() {
   const pathname = usePathname();
+  // Meniul de pe telefon (sub md linkurile din bară sunt ascunse).
+  const [open, setOpen] = useState(false);
+  // „Sign In” e ascuns în bară pe telefon; delogat, apare în meniu.
+  const { status } = useSession();
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/80 backdrop-blur">
@@ -66,8 +82,55 @@ export default function Navbar() {
           })}
         </nav>
 
-        <NavbarAccount />
+        <div className="flex items-center gap-1">
+          <NavbarAccount />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="public-mobile-nav"
+            className="grid h-11 w-11 place-items-center rounded-md text-slate-700 hover:bg-slate-50 md:hidden"
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
+
+      {open && (
+        <nav
+          id="public-mobile-nav"
+          className="border-t border-slate-100 bg-white px-4 pb-3 pt-2 shadow-sm md:hidden"
+        >
+          {links.map((l) => {
+            const active = isActive(pathname, l.href);
+            return (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={
+                  active
+                    ? "block rounded-md bg-blue-50 px-3 py-3 text-[15px] font-semibold text-blue-700"
+                    : "block rounded-md px-3 py-3 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
+                }
+              >
+                {l.label}
+              </Link>
+            );
+          })}
+          {status === "unauthenticated" && (
+            <Link
+              href="/auth/signin"
+              onClick={() => setOpen(false)}
+              className="mt-1 block rounded-md border-t border-slate-100 px-3 py-3 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              Sign In
+            </Link>
+          )}
+        </nav>
+      )}
     </header>
   );
 }
