@@ -6,8 +6,10 @@ import {
 } from "@/components/dashboard/shared/directory";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Clock, Loader2, Send, X } from "lucide-react";
+import { Clock, Loader2, Send } from "lucide-react";
 import type { ExpertDirectoryCard } from "@/lib/dashboard/get-expert-directory";
+
+import { Sheet } from "@/components/dashboard/shared/Sheet";
 
 const AVATAR_GRADIENTS = [
   "linear-gradient(135deg,#60a5fa,#2563eb)",
@@ -162,27 +164,13 @@ export function ExpertDirectoryCardItem({
         </div>
       )}
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/25 p-2 sm:items-center sm:p-4">
-          <div className="glass relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[30px] px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 sm:rounded-[26px] sm:p-6">
-            <div aria-hidden className="absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-ink/15 sm:hidden" />
-            <div className="mb-4 flex items-start justify-between">
-              <div>
-                <h3 className="text-[16px] font-bold text-ink">
-                  Invite {expert.fullName}
-                </h3>
-                <p className="text-[12.5px] text-ink-4">
-                  Send a collaboration invitation. They can accept or decline.
-                </p>
-              </div>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="icon-btn h-9 w-9"
-                aria-label="Close"
-              >
-                <X className="h-[18px] w-[18px]" />
-              </button>
-            </div>
+      <Sheet
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        busy={submitting}
+        title={<>Invite {expert.fullName}</>}
+        description={<>Send a collaboration invitation. They can accept or decline.</>}
+      >
 
             <div className="mb-3">
               <label className="mb-1 block text-[12px] font-semibold text-ink-2">
@@ -237,9 +225,7 @@ export function ExpertDirectoryCardItem({
                 Send invitation
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Sheet>
     </>
   );
 }

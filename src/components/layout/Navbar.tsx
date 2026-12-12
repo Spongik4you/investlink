@@ -38,11 +38,11 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/80 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        {/* Logo (aici pui icon-ul nou, vezi punctul 3) */}
+    <header className="fixed inset-x-3 top-2 z-50 md:top-3">
+      {/* Capsulă de sticlă metalică, ca topbarul din dashboard. */}
+      <div className="glass-metal mx-auto flex h-[60px] max-w-6xl items-center justify-between rounded-full pl-3 pr-2">
         <Link href="/" className="group flex items-center gap-2 font-bold text-slate-900">
-          <div className="grid h-9 w-9 place-items-center rounded-md bg-blue-700 text-white
+          <div className="grid h-9 w-9 place-items-center rounded-full bg-accent bg-linear-to-b from-white/30 to-transparent text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.5)]
                         transition-transform duration-200 group-hover:scale-105" aria-hidden="true">
             <svg
                 viewBox="0 0 24 24"
@@ -63,7 +63,7 @@ export default function Navbar() {
           <span className="text-lg font-bold tracking-tight text-slate-900">InvestLink</span>
         </Link>
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-1 md:flex">
           {links.map((l) => {
             const active = isActive(pathname, l.href);
             return (
@@ -72,8 +72,8 @@ export default function Navbar() {
                 href={l.href}
                 className={
                   active
-                    ? "rounded-md bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"
-                    : "rounded-md px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                    ? "rounded-full bg-ink/[0.08] px-4 py-2 text-sm font-semibold text-accent"
+                    : "rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-ink/5 hover:text-slate-900"
                 }
               >
                 {l.label}
@@ -90,7 +90,7 @@ export default function Navbar() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="public-mobile-nav"
-            className="grid h-11 w-11 place-items-center rounded-md text-slate-700 hover:bg-slate-50 md:hidden"
+            className="icon-btn h-11 w-11 md:hidden"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -100,7 +100,7 @@ export default function Navbar() {
       {open && (
         <nav
           id="public-mobile-nav"
-          className="border-t border-slate-100 bg-white px-4 pb-3 pt-2 shadow-sm md:hidden"
+          className="glass pop-in mt-2 origin-top-right rounded-[28px] p-2 md:hidden"
         >
           {links.map((l) => {
             const active = isActive(pathname, l.href);
@@ -112,8 +112,8 @@ export default function Navbar() {
                 aria-current={active ? "page" : undefined}
                 className={
                   active
-                    ? "block rounded-md bg-blue-50 px-3 py-3 text-[15px] font-semibold text-blue-700"
-                    : "block rounded-md px-3 py-3 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
+                    ? "block rounded-[20px] bg-ink/[0.07] px-4 py-3 text-[15px] font-semibold text-accent"
+                    : "block rounded-[20px] px-4 py-3 text-[15px] font-semibold text-slate-700 hover:bg-ink/5"
                 }
               >
                 {l.label}
@@ -124,7 +124,7 @@ export default function Navbar() {
             <Link
               href="/auth/signin"
               onClick={() => setOpen(false)}
-              className="mt-1 block rounded-md border-t border-slate-100 px-3 py-3 text-[15px] font-semibold text-slate-700 hover:bg-slate-50"
+              className="block rounded-[20px] px-4 py-3 text-[15px] font-semibold text-slate-700 hover:bg-ink/5"
             >
               Sign In
             </Link>

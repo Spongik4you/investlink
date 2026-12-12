@@ -33,6 +33,9 @@
   --color-danger-hover: #B00012;
   --color-danger-soft: #FDECEE;
 
+  /* Mișcarea iOS: pornește repede, se așază lin. */
+  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
+
   --radius-card: 16px;
   --radius-control: 10px;
 
@@ -43,6 +46,7 @@
 /* ── Materiale (Liquid Glass) ────────────────────────────────────────────
    glass       → panouri plutitoare: meniuri, bara de jos, meniul lateral, ferestre
    glass-metal → sticlă cu reflexe argintii: topbarul
+   glass-clear → sticlă mai transparentă: bara de jos, butoane pe fundal colorat
    icon-btn    → buton rotund mic, cu luciu metalic
    Atenție: un element cu backdrop-filter îi „orbește” pe cei din interiorul lui.
    Dacă înăuntru se deschide alt panou de sticlă, pune materialul pe un strat
@@ -61,22 +65,36 @@
     0 10px 34px rgb(20 24 34 / 0.13);
 }
 
+/* Sticlă mai transparentă: bara de jos de pe telefon, butoane peste fundal colorat. */
+@utility glass-clear {
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background-color: rgb(250 250 252 / 0.44);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.04) 45%, rgb(255 255 255 / 0.2));
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 1px rgb(255 255 255 / 0.4),
+    0 0 0 0.5px rgb(20 24 34 / 0.14),
+    0 10px 30px rgb(20 24 34 / 0.13);
+}
+
 @utility glass-metal {
-  border: 1px solid rgb(255 255 255 / 0.7);
-  background-color: rgb(244 245 248 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  background-color: rgb(244 245 248 / 0.24);
   background-image:
-    linear-gradient(180deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0) 48%, rgb(120 128 145 / 0.1)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 48%, rgb(120 128 145 / 0.08)),
     linear-gradient(
       104deg,
-      rgb(255 255 255 / 0.5) 0%,
-      rgb(193 199 211 / 0.42) 20%,
-      rgb(255 255 255 / 0.62) 38%,
-      rgb(186 193 206 / 0.4) 60%,
-      rgb(255 255 255 / 0.55) 80%,
-      rgb(200 206 217 / 0.42) 100%
+      rgb(255 255 255 / 0.36) 0%,
+      rgb(193 199 211 / 0.3) 20%,
+      rgb(255 255 255 / 0.44) 38%,
+      rgb(186 193 206 / 0.28) 60%,
+      rgb(255 255 255 / 0.4) 80%,
+      rgb(200 206 217 / 0.3) 100%
     );
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(185%);
+  backdrop-filter: blur(14px) saturate(185%);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 1),
     inset 0 -1px 0 rgb(110 118 135 / 0.2),
@@ -97,13 +115,13 @@
     inset 0 0 0 1px rgb(255 255 255 / 0.6),
     0 0 0 0.5px rgb(20 24 34 / 0.2),
     0 2px 6px rgb(20 24 34 / 0.12);
-  transition: filter 0.15s, transform 0.15s;
+  transition: filter 0.15s, scale 0.2s var(--ease-ios);
   &:hover {
     filter: brightness(1.03);
     color: var(--color-ink);
   }
   &:active {
-    transform: scale(0.94);
+    scale: 0.9;
   }
 }
 
@@ -119,10 +137,121 @@
 /* „Reduce transparency” din sistem → suprafețe pline. */
 @media (prefers-reduced-transparency: reduce) {
   .glass,
+  .glass-clear,
   .glass-metal {
     background-color: #f7f7f9;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/* ── Animații ────────────────────────────────────────────────────────────
+   Doar CSS. Cu „Reduce motion” activ în sistem, toate devin instantanee. */
+@keyframes rise-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+@keyframes pop-in {
+  from { opacity: 0; scale: 0.88; }
+}
+@keyframes sheet-up {
+  from { translate: 0 calc(100% + 24px); }
+}
+@keyframes sheet-down {
+  to { translate: 0 calc(100% + 24px); }
+}
+@keyframes window-in {
+  from { opacity: 0; scale: 0.94; }
+}
+@keyframes window-out {
+  to { opacity: 0; scale: 0.96; }
+}
+@keyframes scrim-in {
+  from { background-color: transparent; }
+}
+@keyframes scrim-out {
+  to { background-color: transparent; }
+}
+@keyframes reveal {
+  from { opacity: 0; translate: 0 28px; }
+}
+
+/* Conținutul paginii: fiecare bloc nou (pagină, tab, sfârșit de încărcare) apare lin. */
+@utility page-stage {
+  & > :not(dialog) {
+    animation: rise-in 0.4s var(--ease-ios) backwards;
+  }
+}
+
+/* Carduri și rânduri care apar pe rând. */
+@utility stagger {
+  & > :not(dialog) {
+    animation: rise-in 0.45s var(--ease-ios) backwards;
+  }
+  & > :nth-child(2) { animation-delay: 35ms; }
+  & > :nth-child(3) { animation-delay: 70ms; }
+  & > :nth-child(4) { animation-delay: 105ms; }
+  & > :nth-child(5) { animation-delay: 140ms; }
+  & > :nth-child(6) { animation-delay: 175ms; }
+  & > :nth-child(n + 7) { animation-delay: 210ms; }
+}
+
+/* Meniuri mici: cresc din butonul care le-a deschis (cu origin-*). */
+@utility pop-in {
+  animation: pop-in 0.28s var(--ease-ios) backwards;
+}
+
+@utility rise-in {
+  animation: rise-in 0.35s var(--ease-ios) backwards;
+}
+
+@utility sheet-scrim {
+  animation: scrim-in 0.3s ease-out backwards;
+  &[data-state="closing"] {
+    animation: scrim-out 0.28s ease-in forwards;
+  }
+}
+
+@utility sheet-panel {
+  transition: translate 0.4s var(--ease-ios);
+  animation: sheet-up 0.48s var(--ease-ios) backwards;
+  &[data-state="closing"] {
+    animation: sheet-down 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+  @media (min-width: 640px) {
+    animation: window-in 0.3s var(--ease-ios) backwards;
+    &[data-state="closing"] {
+      animation: window-out 0.18s ease-in forwards;
+    }
+  }
+}
+
+/* Pagina publică: blocurile apar la derulare (browserele fără suport le arată direct). */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    animation: reveal linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0% entry 130px;
+  }
+}
+
+/* Orice buton din dashboard cedează puțin la apăsare. */
+@layer base {
+  .app-backdrop button:not(:disabled):active {
+    scale: 0.97;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  .reveal {
+    animation: none !important;
   }
 }
 

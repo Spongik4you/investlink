@@ -54,10 +54,10 @@ export default function PlatformFeatures() {
       {FEATURES.map((f) => (
         <div
           key={f.title}
-          className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md"
+          className="reveal rounded-[24px] border border-line bg-white p-6 shadow-card transition-shadow hover:shadow-float"
         >
-          <span className="grid h-10 w-10 place-items-center rounded-lg bg-blue-50">
-            <f.Icon className="h-5 w-5 text-blue-600" />
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-accent-soft">
+            <f.Icon className="h-5 w-5 text-accent" />
           </span>
           <h3 className="mt-4 font-semibold text-slate-900">{f.title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-slate-600">

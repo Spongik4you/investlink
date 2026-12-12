@@ -8,10 +8,10 @@ import { Info } from "lucide-react";
  */
 export default function BetaNotice() {
   return (
-    <div className="rounded-xl border border-blue-100 bg-blue-50 p-5 md:p-6">
+    <div className="reveal rounded-[24px] border border-accent-line bg-accent-soft p-5 md:p-6">
       <div className="flex gap-3">
         <div className="mt-[2px] shrink-0">
-          <Info className="h-5 w-5 text-blue-600" />
+          <Info className="h-5 w-5 text-accent" />
         </div>
         <div>
           <h3 className="text-sm font-bold text-slate-900">

@@ -54,7 +54,7 @@ export function AccountMenu({
   return (
     <div className="relative" ref={ref}>
       {open && (
-        <div className="glass absolute bottom-[calc(100%+8px)] left-0 z-50 w-full overflow-hidden rounded-[22px]">
+        <div className="glass pop-in origin-bottom-left absolute bottom-[calc(100%+8px)] left-0 z-50 w-full overflow-hidden rounded-[22px]">
           <div className="border-b border-ink/[0.07] px-3 py-[10px]">
             <div className="truncate text-[12.5px] font-semibold text-ink">
               {fullName}

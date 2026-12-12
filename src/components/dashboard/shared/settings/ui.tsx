@@ -365,7 +365,7 @@ export function SaveBar({
   // Apare doar când e ceva de spus: modificări nesalvate, o eroare sau „Saved”.
   if (!dirty && !error && !savedAt) return null;
   return (
-    <div className="glass sticky bottom-[calc(var(--tabbar-h)+8px)] z-10 flex items-center justify-end gap-2 rounded-full p-2 pl-5 md:bottom-4">
+    <div className="glass rise-in sticky bottom-[calc(var(--tabbar-h)+8px)] z-10 flex items-center justify-end gap-2 rounded-full p-2 pl-5 md:bottom-4">
       {error && (
         <span className="mr-auto min-w-0 rounded-[9px] bg-danger-soft px-3 py-[6px] text-[12.5px] text-danger">{error}</span>
       )}

@@ -9,7 +9,7 @@ type StatProps = {
 };
 
 const Stat = ({ value, label, Icon }: StatProps) => (
-  <div className="rounded-xl border border-slate-100 bg-white p-4 text-center shadow-sm transition hover:-translate-y-1 hover:border-slate-200 hover:shadow-lg">
+  <div className="rounded-[24px] border border-line bg-white p-4 text-center shadow-card transition-shadow hover:shadow-float">
     <IconCircle Icon={Icon} tone="blue" />
     <div className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
       {value}

@@ -9,14 +9,14 @@ import Link from "next/link";
  */
 export default function Hero() {
   return (
-    <section className="bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 md:py-13">
-        <div className="flex flex-col items-center text-center">
-          <div className="rounded-full border border-blue-100 bg-blue-50 px-4 py-1 text-xs font-semibold text-blue-700">
+    <section className="app-backdrop -mt-[76px] pt-[76px]">
+      <div className="mx-auto max-w-6xl px-4 py-16 md:py-24">
+        <div className="stagger flex flex-col items-center text-center">
+          <div className="glass-clear rounded-full px-4 py-[6px] text-xs font-semibold text-accent">
             Free while in beta
           </div>
 
-          <h1 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight md:text-5xl">
+          <h1 className="mt-5 max-w-3xl text-4xl font-extrabold tracking-tight md:text-5xl">
             Where Investors, Startups and <br className="hidden md:block" />
             Experts Build the Future <br className="hidden md:block" />
             Together
@@ -30,13 +30,13 @@ export default function Hero() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/auth/signup"
-              className="inline-flex items-center justify-center rounded-md bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700"
+              className="inline-flex items-center justify-center rounded-full bg-accent bg-linear-to-b from-white/25 to-transparent px-6 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45),0_6px_18px_rgb(10_102_232/0.3)] transition hover:bg-accent-hover active:scale-[0.97]"
             >
               Create your account →
             </Link>
             <Link
               href="/investors"
-              className="inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-900 hover:bg-slate-50"
+              className="glass-clear inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-slate-900 transition hover:brightness-105 active:scale-[0.97]"
             >
               Explore Opportunities
             </Link>

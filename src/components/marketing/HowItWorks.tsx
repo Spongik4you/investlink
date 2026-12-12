@@ -41,13 +41,13 @@ export default function HowItWorks() {
       {FLOWS.map((flow) => (
         <div
           key={flow.title}
-          className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm"
+          className="reveal rounded-[24px] border border-white bg-white p-6 shadow-card"
         >
           <h3 className="text-lg font-bold text-slate-900">{flow.title}</h3>
           <ol className="mt-4 space-y-3">
             {flow.steps.map((s, i) => (
               <li key={s} className="flex gap-3 text-sm text-slate-600">
-                <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full bg-blue-50 text-[11px] font-bold text-blue-700">
+                <span className="grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">
                   {i + 1}
                 </span>
                 <span className="leading-snug">{s}</span>

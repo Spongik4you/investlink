@@ -3,6 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { LayoutGrid, List } from "lucide-react";
 
+import { SlidingPill } from "./SlidingPill";
+
 export type DirectoryLayout = "grid" | "list";
 
 function cn(...c: Array<string | false | null | undefined>) {
@@ -43,10 +45,11 @@ export function LayoutToggle({
       onClick={() => onChange(v)}
       aria-label={label}
       aria-pressed={value === v}
+      data-on={value === v}
       title={label}
       className={cn(
-        "flex h-9 w-9 items-center justify-center rounded-full transition md:h-8 md:w-8",
-        value === v ? "bg-surface text-accent shadow-sm" : "text-ink-4 hover:text-ink-2",
+        "relative flex h-9 w-9 items-center justify-center rounded-full transition md:h-8 md:w-8",
+        value === v ? "bg-surface text-accent group-data-[pill=on]/seg:bg-transparent" : "text-ink-4 hover:text-ink-2",
       )}
     >
       <Icon className="h-4 w-4" />
@@ -54,7 +57,8 @@ export function LayoutToggle({
   );
 
   return (
-    <div className="flex shrink-0 gap-[2px] rounded-full bg-ink/[0.07] p-[3px]">
+    <div className="group/seg relative flex shrink-0 gap-[2px] rounded-full bg-ink/[0.07] p-[3px]">
+      <SlidingPill active={value} className="bg-surface shadow-[0_1px_4px_rgba(0,0,0,0.14)]" />
       {btn("grid", "Grid view", LayoutGrid)}
       {btn("list", "List view", List)}
     </div>
@@ -70,11 +74,11 @@ export function DirectoryResults({
   children: ReactNode;
 }) {
   return layout === "list" ? (
-    <div className="divide-y divide-line-soft overflow-hidden rounded-card border border-line bg-surface">
+    <div className="stagger divide-y divide-line-soft overflow-hidden rounded-card border border-line bg-surface">
       {children}
     </div>
   ) : (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {children}
     </div>
   );

@@ -15,7 +15,7 @@ export default function IconTile({
       : "bg-purple-50 text-purple-600";
 
   return (
-    <div className={`mb-2 inline-flex h-12 w-12 items-center justify-center rounded-md ${styles}`}>
+    <div className={`mb-2 inline-flex h-12 w-12 items-center justify-center rounded-full ${styles}`}>
       <Icon className="h-6 w-6" strokeWidth={2.2} />
     </div>
   );

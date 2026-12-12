@@ -21,8 +21,8 @@ export default async function HomePage() {
       <Hero />
 
       {/* Statistici reale — componenta nu randează nimic sub prag. */}
-      <section className="bg-white pb-12">
-        <div className="mx-auto max-w-6xl px-4">
+      <section className="bg-white pt-12">
+        <div className="mx-auto max-w-6xl px-4 has-[*]:pb-12">
           <StatsRow stats={stats} />
         </div>
       </section>
@@ -64,7 +64,7 @@ export default async function HomePage() {
             ].map((x) => (
               <div
                 key={x.t}
-                className="rounded-md border border-slate-100 bg-white p-6 shadow-sm"
+                className="reveal rounded-[24px] border border-white bg-white p-6 shadow-card"
               >
                 <IconTile Icon={x.icon} tone={x.tone as IconTone} />
                 <h3 className="text-md mt-0 font-semibold text-slate-900">
@@ -104,11 +104,11 @@ export default async function HomePage() {
               <Link
                 key={x.t}
                 href={x.href}
-                className="group rounded-xl border border-slate-100 bg-white p-6 shadow-sm transition hover:border-blue-200 hover:shadow-md"
+                className="reveal group rounded-[24px] border border-line bg-white p-6 shadow-card transition-shadow hover:shadow-float"
               >
                 <h3 className="font-semibold">{x.t}</h3>
                 <p className="mt-2 text-sm text-slate-600">{x.d}</p>
-                <div className="mt-3 text-sm font-semibold text-blue-600">
+                <div className="mt-3 text-sm font-semibold text-accent">
                   Learn more{" "}
                   <span className="inline-block transition-transform group-hover:translate-x-1">
                     →
@@ -165,7 +165,7 @@ export default async function HomePage() {
           />
 
           <div className="mx-auto mt-10 grid max-w-3xl gap-6 md:grid-cols-2">
-            <div className="rounded-xl border border-blue-100 bg-blue-50 p-6 text-center">
+            <div className="reveal rounded-[24px] border border-accent-line bg-accent-soft p-6 text-center">
               <div className="text-3xl font-extrabold text-slate-900">$1</div>
               <div className="mt-1 text-sm text-slate-600">per month</div>
               <div className="mt-4 font-semibold text-slate-900">Basic Plan</div>
@@ -177,7 +177,7 @@ export default async function HomePage() {
               </span>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
+            <div className="reveal rounded-[24px] border border-line bg-white p-6 text-center shadow-card">
               <div className="text-3xl font-extrabold text-slate-900">
                 1–1.5%
               </div>
@@ -196,7 +196,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-blue-600 py-16">
+      <section className="bg-accent bg-[radial-gradient(60%_90%_at_15%_0%,rgb(255_255_255/0.28),transparent_70%),radial-gradient(60%_90%_at_90%_100%,rgb(0_24_92/0.45),transparent_70%)] py-20">
         <div className="mx-auto max-w-3xl px-4 text-center">
           <h2 className="text-3xl font-extrabold tracking-tight text-white md:text-4xl">
             Start Building Your Future Today
@@ -208,13 +208,13 @@ export default async function HomePage() {
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/auth/signup"
-              className="inline-flex items-center justify-center rounded-md bg-white px-6 py-3 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+              className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold text-accent shadow-float transition active:scale-[0.97]"
             >
               Create your account →
             </Link>
             <Link
               href="/pricing"
-              className="inline-flex items-center justify-center rounded-md border border-blue-400 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-500"
+              className="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/15 px-6 py-3 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.45)] backdrop-blur-md transition hover:bg-white/25 active:scale-[0.97]"
             >
               See pricing plans
             </Link>

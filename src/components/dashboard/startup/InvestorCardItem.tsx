@@ -6,8 +6,10 @@ import {
 } from "@/components/dashboard/shared/directory";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, MapPin, Send, X } from "lucide-react";
+import { Loader2, MapPin, Send } from "lucide-react";
 import type { InvestorForStartupCard } from "@/lib/dashboard/get-investors-for-startup";
+
+import { Sheet } from "@/components/dashboard/shared/Sheet";
 
 const GRADIENTS = [
   "linear-gradient(135deg,#60a5fa,#2563eb)",
@@ -180,28 +182,13 @@ export function InvestorCardItem({
         </div>
       )}
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/25 p-2 sm:items-center sm:p-4">
-          <div className="glass relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[30px] px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 sm:rounded-[26px] sm:p-6">
-            <div aria-hidden className="absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-ink/15 sm:hidden" />
-            <div className="mb-4 flex items-start justify-between">
-              <div>
-                <h3 className="text-[16px] font-bold text-ink">
-                  Express interest to {investor.name}
-                </h3>
-                <p className="text-[12.5px] text-ink-4">
-                  They can accept or decline. This starts a conversation, not an
-                  investment.
-                </p>
-              </div>
-              <button
-                onClick={() => setModalOpen(false)}
-                className="icon-btn h-9 w-9"
-                aria-label="Close"
-              >
-                <X className="h-[18px] w-[18px]" />
-              </button>
-            </div>
+      <Sheet
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        busy={submitting}
+        title={<>Express interest to {investor.name}</>}
+        description={<>They can accept or decline. This starts a conversation, not an investment.</>}
+      >
 
             <div className="mb-4">
               <label className="mb-1 block text-[12px] font-semibold text-ink-2">
@@ -244,9 +231,7 @@ export function InvestorCardItem({
                 Send interest
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Sheet>
     </>
   );
 }

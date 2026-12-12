@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { MoreHorizontal, TrendingUp, X, type LucideIcon } from "lucide-react";
 
 import { NotificationBell } from "./NotificationBell";
 import { AccountMenu } from "./AccountMenu";
+import { useDragToDismiss } from "./Sheet";
+import { SlidingPill } from "./SlidingPill";
 import { UnreadMessagesBadge } from "./messages/UnreadMessagesBadge";
 import type { ReactNode } from "react";
 
@@ -86,7 +88,16 @@ export function DashboardLayoutClient<TPageKey extends string>({
   const currentPage = getPageFromPathname(pathname);
   // Pe telefon, meniul complet e un panou de sticlă care urcă de jos (din „More”); pe ecrane ≥ md e fix.
   const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
+  const menuRef = useRef<HTMLElement>(null);
+  const closeMenu = () => {
+    // După o tragere cu degetul: panoul continuă din poziția în care a rămas.
+    if (menuRef.current) {
+      menuRef.current.style.transition = "";
+      menuRef.current.style.translate = "";
+    }
+    setMenuOpen(false);
+  };
+  const menuDrag = useDragToDismiss(menuRef, closeMenu, menuOpen);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -151,8 +162,9 @@ export function DashboardLayoutClient<TPageKey extends string>({
 
       <aside
         id="dashboard-nav"
+        ref={menuRef}
         className={cn(
-          "fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-50 flex max-h-[86dvh] shrink-0 flex-col transition-[translate,visibility] duration-300 ease-out",
+          "fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-50 flex max-h-[86dvh] shrink-0 flex-col transition-[translate,visibility] duration-[420ms] ease-ios",
           "md:visible md:relative md:inset-auto md:z-40 md:my-3 md:ml-3 md:max-h-none md:w-[232px] md:translate-y-0",
           menuOpen ? "translate-y-0" : "invisible translate-y-[calc(100%+24px)]",
         )}
@@ -160,7 +172,8 @@ export function DashboardLayoutClient<TPageKey extends string>({
         {/* Sticla e un strat separat, ca meniul de cont să-și poată face propriul blur. */}
         <div aria-hidden className="glass absolute inset-0 -z-10 rounded-[32px] md:rounded-[24px]" />
         {/* Logo -> site public. Sesiunea rămâne; e doar navigare. */}
-        <div className="flex items-center px-3 pb-2 pt-4">
+        <div {...menuDrag} className="relative flex touch-none items-center px-3 pb-2 pt-5 md:touch-auto md:pt-4">
+          <div aria-hidden className="absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-ink/20 md:hidden" />
           <Link
             href="/"
             onClick={closeMenu}
@@ -215,7 +228,7 @@ export function DashboardLayoutClient<TPageKey extends string>({
         </header>
 
         <main className="h-full scroll-pt-[var(--header-h)] overflow-y-auto [scrollbar-width:thin] px-4 pb-[calc(var(--tabbar-h)+16px)] pt-[var(--header-h)] md:px-7 md:pb-8">
-          <div className="mx-auto w-full max-w-[1200px]">{children}</div>
+          <div className="page-stage mx-auto w-full max-w-[1200px]">{children}</div>
         </main>
       </div>
 
@@ -223,8 +236,9 @@ export function DashboardLayoutClient<TPageKey extends string>({
       {!hideTabBar && (
         <nav
           aria-label="Tabs"
-          className="glass fixed inset-x-3 bottom-[calc(8px+env(safe-area-inset-bottom))] z-30 flex rounded-full p-1 md:hidden"
+          className="glass-clear group/seg rise-in fixed inset-x-3 bottom-[calc(8px+env(safe-area-inset-bottom))] z-30 flex rounded-full p-1 md:hidden"
         >
+          <SlidingPill active={moreActive ? "more" : currentPage} className="bg-ink/[0.08]" />
           {tabItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentPage === item.key;
@@ -232,10 +246,11 @@ export function DashboardLayoutClient<TPageKey extends string>({
               <Link
                 key={item.key}
                 href={item.href}
+                data-on={isActive}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-full text-[10.5px] font-semibold transition-colors",
-                  isActive ? "bg-ink/[0.07] text-accent" : "text-ink-2",
+                  isActive ? "bg-ink/[0.08] text-accent group-data-[pill=on]/seg:bg-transparent" : "text-ink-2",
                 )}
               >
                 <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.2 : 1.8} />
@@ -254,9 +269,10 @@ export function DashboardLayoutClient<TPageKey extends string>({
               onClick={() => setMenuOpen(true)}
               aria-expanded={menuOpen}
               aria-controls="dashboard-nav"
+              data-on={moreActive}
               className={cn(
-                "flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-full text-[10.5px] font-semibold transition-colors",
-                moreActive ? "bg-ink/[0.07] text-accent" : "text-ink-2",
+                "relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-full text-[10.5px] font-semibold transition-colors",
+                moreActive ? "bg-ink/[0.08] text-accent group-data-[pill=on]/seg:bg-transparent" : "text-ink-2",
               )}
             >
               <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={moreActive ? 2.2 : 1.8} />

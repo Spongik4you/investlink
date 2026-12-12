@@ -12,6 +12,8 @@ import {
 } from "recharts";
 import type { CumulativePoint } from "@/lib/dashboard/get-investment-analytics";
 
+import { SlidingPill } from "@/components/dashboard/shared/SlidingPill";
+
 type Range = "3M" | "6M" | "1Y" | "ALL";
 
 const RANGES: { key: Range; label: string; months: number | null }[] = [
@@ -97,14 +99,16 @@ export function CumulativeChart({ data }: { data: CumulativePoint[] }) {
             Cumulative capital raised.
           </div>
         </div>
-        <div className="flex gap-1 rounded-full bg-fill p-[3px]">
+        <div className="group/seg relative flex gap-1 rounded-full bg-fill p-[3px]">
+          <SlidingPill active={range} className="bg-surface shadow-[0_1px_4px_rgba(0,0,0,0.14)]" />
           {RANGES.map((r) => (
             <button
               key={r.key}
               onClick={() => setRange(r.key)}
-              className={`rounded-full px-3 py-2 text-[12px] md:px-[10px] md:py-[4px] font-semibold transition ${
+              data-on={range === r.key}
+              className={`relative rounded-full px-3 py-2 text-[12px] md:px-[10px] md:py-[4px] font-semibold transition ${
                 range === r.key
-                  ? "bg-surface text-accent shadow-sm"
+                  ? "bg-surface text-accent group-data-[pill=on]/seg:bg-transparent"
                   : "text-ink-4 hover:text-ink-2"
               }`}
             >

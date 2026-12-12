@@ -5,6 +5,37 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-12 · UI etapa 4: animații, bare mai transparente, sticlă pe pagina principală
+
+**Ce s-a făcut:**
+- **Topbar și bara de jos:** mai transparente. Bara de jos are materialul ei (`glass-clear`); ferestrele și meniurile au rămas cum erau.
+- **Pagina principală:** navbar-capsulă din sticlă metalică (pe toate paginile publice), meniu de telefon din sticlă, butoane rotunde, carduri cu colțuri de 24px, fundal discret în hero. Blocurile apar la derulare. Conținutul paginilor Investors, Startups, Experts și Pricing nu a fost restilizat.
+- **Ferestre:** toate cele 6 folosesc acum `shared/Sheet.tsx` (element `<dialog>`):
+  - urcă de jos pe telefon, se măresc din centru pe laptop, cu animație și la închidere;
+  - se închid cu X, Escape, apăsare pe fundal și tragere în jos (telefon);
+  - nu se închid cât timp se trimite ceva;
+  - la „Record investment”, dacă s-a scris ceva, fundalul și tragerea nu mai închid, ca să nu se piardă datele. X, Cancel și Escape închid.
+- **Panoul „More”:** se închide și prin tragere în jos.
+- **Taburi, bara de jos, grilă/listă, perioada graficului:** pastila activă alunecă (`SlidingPill.tsx`). Taburile răspund la apăsare fără să aștepte serverul.
+- **Restul:** meniurile cresc din butonul lor, cardurile apar pe rând, paginile intră lin, butoanele cedează la apăsare.
+- **Telefon:** titlurile taburilor nu se mai taie („Collaborations” la expert).
+- Fără bibliotecă nouă, doar CSS. Cu „Reduce motion” activ în sistem, animațiile devin instantanee.
+
+**Fișiere:** `src/app/globals.css`, `src/app/(public)/layout.tsx`, `src/app/(public)/page.tsx`, `components/layout/Navbar.tsx`, `components/layout/NavbarAccount.tsx`, `components/marketing/*` (Hero, BetaNotice, HowItWorks, PlatformFeatures, RoadmapSection, StatsRow), `components/ui/IconTile.tsx`, `dashboard/shared/` (nou: `Sheet`, `SlidingPill`, `PageTabsNav`; modificat: `DashboardLayoutClient`, `PageTabs`, `directory`, `NotificationBell`, `AccountMenu`, `EndCollaborationButton`, `settings/ui`, `messages/Thread`, `messages/Composer`), cardurile din directoare, `InvestmentFormModal`, `CumulativeChart`
+
+**Testat:**
+- `tsc`, eslint pe dashboard și `npm run build`: fără erori.
+- Vizual, laptop și telefon (375px): startup, expert și investitor, plus pagina principală. Fără derulare orizontală pe paginile măsurate.
+- Foaia: Escape, fundal, tragere lentă scurtă (revine), tragere lungă și gest rapid (închid), date păstrate în formularul de investiții.
+
+**Neverificat / de știut:**
+- Nu s-a testat pe un iPhone real sau în Safari; tragerea a fost simulată.
+- Fluiditatea nu a putut fi apreciată: panoul de previzualizare rulează animațiile lent.
+- Ferestrele „End collaboration” și „Express interest” către investitor (startup) folosesc aceeași componentă, dar nu au fost deschise.
+- Serverul dev nu a observat o dată modificarea din `globals.css`; a fost nevoie de repornire.
+
+---
+
 ## 2026-12-12 · Mesagerie: timpul real repornit (pachetele noi Ably)
 
 **Defect:** Ably refuza des pachetul `ably` 2.30 (eroarea 40168, cont cu tarifare MAU). Conexiunea cădea, iar mesageria trecea pe verificare periodică, deci mesajele apăreau cu întârziere.

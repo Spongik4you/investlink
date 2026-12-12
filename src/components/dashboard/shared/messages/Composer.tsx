@@ -146,7 +146,7 @@ export function Composer({
 
       <div className="relative flex items-end gap-2">
         {popoverOpen && (
-          <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(260px,100%)] glass overflow-hidden rounded-[20px] py-1" role="listbox">
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(260px,100%)] glass pop-in origin-bottom-left overflow-hidden rounded-[20px] py-1" role="listbox">
             {candidates.map((m, i) => (
               <button
                 key={m.id}

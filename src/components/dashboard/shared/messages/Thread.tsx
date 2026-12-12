@@ -259,7 +259,7 @@ export function Thread({
         )}
 
         {showMembers && (
-          <div className="absolute right-3 top-[52px] z-20 w-[min(280px,calc(100%-24px))] glass overflow-hidden rounded-[24px]">
+          <div className="absolute right-3 top-[52px] z-20 w-[min(280px,calc(100%-24px))] glass pop-in origin-top-right overflow-hidden rounded-[24px]">
             <div className="border-b border-line-soft px-4 py-[10px] text-[12.5px] font-bold text-ink">Members</div>
             <div className="max-h-[320px] overflow-y-auto py-1">
               {header.members.map((m) => (

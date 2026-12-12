@@ -31,7 +31,7 @@ const NEXT = [
 export default function RoadmapSection() {
   return (
     <div className="grid gap-6 md:grid-cols-2">
-      <div className="rounded-xl border border-emerald-100 bg-white p-6 shadow-sm">
+      <div className="reveal rounded-[24px] border border-emerald-100 bg-white p-6 shadow-card">
         <div className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-emerald-50">
             <Check className="h-4 w-4 text-emerald-600" />
@@ -51,7 +51,7 @@ export default function RoadmapSection() {
         </ul>
       </div>
 
-      <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+      <div className="reveal rounded-[24px] border border-white bg-white p-6 shadow-card">
         <div className="flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-100">
             <Clock className="h-4 w-4 text-slate-500" />

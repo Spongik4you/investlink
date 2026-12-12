@@ -123,7 +123,7 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="glass absolute right-0 top-[56px] z-50 w-[min(340px,calc(100vw-40px))] overflow-hidden rounded-[26px]">
+        <div className="glass pop-in absolute right-0 origin-top-right top-[56px] z-50 w-[min(340px,calc(100vw-40px))] overflow-hidden rounded-[26px]">
           <div className="flex items-center justify-between border-b border-ink/[0.07] px-4 py-[10px]">
             <div className="text-[13px] font-bold text-ink">
               Notifications
