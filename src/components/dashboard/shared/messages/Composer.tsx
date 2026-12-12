@@ -146,7 +146,7 @@ export function Composer({
 
       <div className="relative flex items-end gap-2">
         {popoverOpen && (
-          <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(260px,100%)] overflow-hidden rounded-card border border-line bg-surface py-1 shadow-xl" role="listbox">
+          <div className="absolute bottom-full left-0 z-20 mb-2 w-[min(260px,100%)] glass overflow-hidden rounded-[20px] py-1" role="listbox">
             {candidates.map((m, i) => (
               <button
                 key={m.id}
@@ -172,7 +172,7 @@ export function Composer({
           <>
             <button
               onClick={() => fileRef.current?.click()}
-              className="flex h-[44px] w-[40px] shrink-0 md:h-[40px] md:w-[36px] items-center justify-center rounded-[9px] text-ink-3 hover:bg-fill hover:text-accent"
+              className="icon-btn h-[44px] w-[44px] md:h-[40px] md:w-[40px]"
               aria-label="Attach files"
               title="Attach files (max 10 MB each)"
             >
@@ -238,12 +238,12 @@ export function Composer({
           rows={1}
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder={placeholder}
-          className="max-h-[140px] min-h-[44px] flex-1 md:min-h-[40px] resize-none rounded-[9px] border border-line-strong px-3 py-[9px] text-[16px] leading-snug outline-none md:text-[13px] focus:border-accent [field-sizing:content]"
+          className="max-h-[140px] min-h-[44px] flex-1 md:min-h-[40px] resize-none rounded-[22px] border border-line-strong px-4 py-[9px] text-[16px] leading-snug outline-none md:text-[13px] focus:border-accent [field-sizing:content]"
         />
         <button
           onClick={submit}
           disabled={!canSend}
-          className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[9px] bg-accent md:h-[40px] md:w-[40px] text-white transition hover:bg-accent-hover disabled:opacity-40"
+          className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full bg-accent md:h-[40px] md:w-[40px] text-white transition hover:bg-accent-hover disabled:opacity-40"
           aria-label="Send"
           title={uploads.busy ? "Waiting for uploads to finish" : "Send"}
         >

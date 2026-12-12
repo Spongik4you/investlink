@@ -49,7 +49,7 @@ export function ExpertPortfolioSection({
         </div>
 
         {data.active.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
+          <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
               <Briefcase className="h-5 w-5 text-accent" />
             </div>
@@ -68,7 +68,7 @@ export function ExpertPortfolioSection({
                 className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card"
               >
                 <div className="mb-[14px] flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-accent-soft text-[14px] font-bold text-accent">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-[14px] font-bold text-accent">
                     {initialsFrom(c.startupName)}
                   </div>
                   <div className="min-w-0 flex-1">

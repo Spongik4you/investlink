@@ -40,6 +40,92 @@
   --shadow-float: 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
+/* ── Materiale (Liquid Glass) ────────────────────────────────────────────
+   glass       → panouri plutitoare: meniuri, bara de jos, meniul lateral, ferestre
+   glass-metal → sticlă cu reflexe argintii: topbarul
+   icon-btn    → buton rotund mic, cu luciu metalic
+   Atenție: un element cu backdrop-filter îi „orbește” pe cei din interiorul lui.
+   Dacă înăuntru se deschide alt panou de sticlă, pune materialul pe un strat
+   separat (absolute inset-0 -z-10), nu pe părinte. */
+@utility glass {
+  --color-ink-4: #66666b; /* griul terțiar e prea șters pe sticlă */
+  border: 1px solid rgb(255 255 255 / 0.65);
+  background-color: rgb(250 250 252 / 0.66);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08) 40%, rgb(255 255 255 / 0.28));
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  backdrop-filter: blur(24px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 1px rgb(255 255 255 / 0.5),
+    0 0 0 0.5px rgb(20 24 34 / 0.12),
+    0 10px 34px rgb(20 24 34 / 0.13);
+}
+
+@utility glass-metal {
+  border: 1px solid rgb(255 255 255 / 0.7);
+  background-color: rgb(244 245 248 / 0.5);
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0) 48%, rgb(120 128 145 / 0.1)),
+    linear-gradient(
+      104deg,
+      rgb(255 255 255 / 0.5) 0%,
+      rgb(193 199 211 / 0.42) 20%,
+      rgb(255 255 255 / 0.62) 38%,
+      rgb(186 193 206 / 0.4) 60%,
+      rgb(255 255 255 / 0.55) 80%,
+      rgb(200 206 217 / 0.42) 100%
+    );
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 1),
+    inset 0 -1px 0 rgb(110 118 135 / 0.2),
+    0 0 0 0.5px rgb(20 24 34 / 0.14),
+    0 8px 26px rgb(20 24 34 / 0.1);
+}
+
+@utility icon-btn {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: var(--color-ink-2);
+  background-image: linear-gradient(160deg, #ffffff 0%, #f1f2f5 45%, #dfe2e8 100%);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    0 0 0 0.5px rgb(20 24 34 / 0.2),
+    0 2px 6px rgb(20 24 34 / 0.12);
+  transition: filter 0.15s, transform 0.15s;
+  &:hover {
+    filter: brightness(1.03);
+    color: var(--color-ink);
+  }
+  &:active {
+    transform: scale(0.94);
+  }
+}
+
+/* Fundalul aplicației: foarte discret colorat, ca sticla să aibă ce reflecta. */
+@utility app-backdrop {
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(60% 50% at 0% 0%, rgb(10 102 232 / 0.1), transparent 70%),
+    radial-gradient(50% 45% at 100% 0%, rgb(150 160 182 / 0.26), transparent 70%),
+    radial-gradient(60% 50% at 80% 100%, rgb(10 102 232 / 0.06), transparent 70%);
+}
+
+/* „Reduce transparency” din sistem → suprafețe pline. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-metal {
+    background-color: #f7f7f9;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

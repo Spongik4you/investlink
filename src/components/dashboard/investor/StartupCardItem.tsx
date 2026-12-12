@@ -73,7 +73,7 @@ export function StartupCardItem({
         <DirectoryRow
           avatar={
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[14px] font-bold text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[14px] font-bold text-white"
               style={{ background: gradientFor(startup.startupProfileId) }}
             >
               {initialsFrom(startup.companyName)}
@@ -94,13 +94,13 @@ export function StartupCardItem({
           }
           action={
             sent ? (
-              <div className="flex w-full items-center justify-center rounded-[9px] bg-success-soft px-2 py-[7px] text-[12px] font-semibold text-success">
+              <div className="flex w-full items-center justify-center rounded-full bg-success-soft px-2 py-[7px] text-[12px] font-semibold text-success">
                 Interest sent
               </div>
             ) : (
               <button
                 onClick={() => setModalOpen(true)}
-                className="flex w-full items-center justify-center rounded-[9px] bg-accent px-2 py-[7px] text-[12px] font-semibold text-white hover:bg-accent-hover"
+                className="flex w-full items-center justify-center rounded-full bg-accent px-2 py-[7px] text-[12px] font-semibold text-white hover:bg-accent-hover"
               >
                 Express interest
               </button>
@@ -111,7 +111,7 @@ export function StartupCardItem({
         <div className="flex flex-col rounded-card border border-line bg-surface p-5 shadow-card">
           <div className="mb-3 flex items-center gap-3">
             <div
-              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-[15px] font-bold text-white"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[15px] font-bold text-white"
               style={{ background: gradientFor(startup.startupProfileId) }}
             >
               {initialsFrom(startup.companyName)}
@@ -160,13 +160,13 @@ export function StartupCardItem({
           </div>
 
           {sent ? (
-            <div className="flex w-full items-center justify-center rounded-[9px] bg-success-soft px-3 py-[7px] text-[12.5px] font-semibold text-success">
+            <div className="flex w-full items-center justify-center rounded-full bg-success-soft px-3 py-[7px] text-[12.5px] font-semibold text-success">
               Interest sent
             </div>
           ) : (
             <button
               onClick={() => setModalOpen(true)}
-              className="flex w-full items-center justify-center rounded-[9px] bg-accent px-3 py-[7px] text-[12.5px] font-semibold text-white hover:bg-accent-hover"
+              className="flex w-full items-center justify-center rounded-full bg-accent px-3 py-[7px] text-[12.5px] font-semibold text-white hover:bg-accent-hover"
             >
               Express Interest
             </button>
@@ -175,8 +175,8 @@ export function StartupCardItem({
       )}
 
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/30 backdrop-blur-[2px] sm:items-center sm:p-4">
-          <div className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-[20px] bg-surface px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 shadow-float sm:rounded-[20px] sm:p-6">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/25 p-2 sm:items-center sm:p-4">
+          <div className="glass relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-[30px] px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-6 sm:rounded-[26px] sm:p-6">
             <div aria-hidden className="absolute left-1/2 top-2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-ink/15 sm:hidden" />
             <div className="mb-4 flex items-start justify-between">
               <div>
@@ -190,10 +190,10 @@ export function StartupCardItem({
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="text-ink-4 hover:text-ink-2"
+                className="icon-btn h-9 w-9"
                 aria-label="Close"
               >
-                <X className="h-5 w-5" />
+                <X className="h-[18px] w-[18px]" />
               </button>
             </div>
 
@@ -221,14 +221,14 @@ export function StartupCardItem({
               <button
                 onClick={() => setModalOpen(false)}
                 disabled={submitting}
-                className="rounded-[9px] px-4 py-2 text-[13px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
+                className="rounded-full px-4 py-2 text-[13px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={submit}
                 disabled={submitting}
-                className="flex items-center gap-[6px] rounded-[9px] bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+                className="flex items-center gap-[6px] rounded-full bg-accent px-4 py-2 text-[13px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

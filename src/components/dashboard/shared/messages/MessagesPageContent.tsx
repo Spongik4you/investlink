@@ -80,9 +80,9 @@ export function MessagesPageContent({ role }: { role: "startup" | "expert" | "in
     if (window.matchMedia("(min-width: 768px)").matches) select(conversations[0].id);
   }, [selectedId, conversations, select]);
 
-  // Pe telefon mesageria ocupă tot spațiul dintre antet și bara de taburi (anulează padding-ul din <main>).
+  // Pe telefon mesageria merge până jos, iar lista se derulează pe sub bara de taburi (anulează padding-ul din <main>).
   return (
-    <div className="-mx-4 -mb-[calc(var(--tabbar-h)+16px)] -mt-4 flex h-[calc(100dvh-var(--header-h)-var(--tabbar-h))] min-h-[320px] overflow-hidden bg-surface md:m-0 md:h-[calc(100dvh-var(--header-h)-56px)] md:min-h-[480px] md:rounded-card md:border md:border-line md:shadow-card">
+    <div className="-mx-4 -mb-[calc(var(--tabbar-h)+16px)] flex h-[calc(100dvh-var(--header-h))] min-h-[320px] overflow-hidden rounded-t-[24px] bg-surface md:m-0 md:h-[calc(100dvh-var(--header-h)-32px)] md:min-h-[480px] md:rounded-card md:border md:border-line md:shadow-card">
       {/* Lista */}
       <aside
         className={cn(
@@ -91,7 +91,7 @@ export function MessagesPageContent({ role }: { role: "startup" | "expert" | "in
         )}
       >
         <div className="border-b border-line-soft px-4 py-[14px] text-[14px] font-bold text-ink">Conversations</div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto pb-[var(--tabbar-h)] md:pb-0">
           {conversations === null && !listError ? (
             <div className="flex justify-center py-10">
               <Loader2 className="h-5 w-5 animate-spin text-ink-4" />

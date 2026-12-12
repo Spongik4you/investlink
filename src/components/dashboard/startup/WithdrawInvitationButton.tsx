@@ -60,7 +60,7 @@ export function WithdrawInvitationButton({
       <button
         onClick={withdraw}
         disabled={submitting}
-        className="inline-flex items-center gap-[4px] rounded-[6px] bg-danger px-[8px] py-[3px] text-[11.5px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
+        className="inline-flex items-center gap-[4px] rounded-full bg-danger px-[8px] py-[3px] text-[11.5px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
       >
         {submitting ? (
           <Loader2 className="h-3 w-3 animate-spin" />

@@ -59,7 +59,7 @@ export function RoundBreakdown({
       </div>
 
       {!hasAnyRoundDeclared ? (
-        <div className="flex h-[220px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 text-center text-[12.5px] text-ink-4">
+        <div className="flex h-[220px] items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-4 text-center text-[12.5px] text-ink-4">
           No rounds specified yet. Add a round when recording an investment to
           see the breakdown.
         </div>

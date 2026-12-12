@@ -58,7 +58,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
             setEditing(null);
             setModalOpen(true);
           }}
-          className="flex items-center gap-[6px] rounded-[9px] bg-accent px-4 py-[8px] text-[13px] font-semibold text-white hover:bg-accent-hover"
+          className="flex items-center gap-[6px] rounded-full bg-accent px-4 py-[8px] text-[13px] font-semibold text-white hover:bg-accent-hover"
         >
           <Plus className="h-4 w-4" />
           Record investment
@@ -66,7 +66,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
       </div>
 
       {data.investments.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-5 py-12 text-center">
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
             <TrendingUp className="h-5 w-5 text-accent" />
           </div>
@@ -138,7 +138,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
                           <button
                             onClick={() => del(inv.id)}
                             disabled={deletingId === inv.id}
-                            className="flex items-center gap-1 rounded-[6px] bg-danger px-[8px] py-[3px] text-[11px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
+                            className="flex items-center gap-1 rounded-full bg-danger px-[8px] py-[3px] text-[11px] font-semibold text-white hover:bg-danger-hover disabled:opacity-50"
                           >
                             {deletingId === inv.id && (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -147,7 +147,7 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-[6px] px-[8px] py-[3px] text-[11px] font-medium text-ink-4 hover:text-ink-2"
+                            className="rounded-full px-[8px] py-[3px] text-[11px] font-medium text-ink-4 hover:text-ink-2"
                           >
                             Cancel
                           </button>
@@ -159,14 +159,14 @@ export function InvestmentsSection({ data }: { data: StartupInvestmentsData }) {
                               setEditing(inv);
                               setModalOpen(true);
                             }}
-                            className="rounded-[6px] p-[10px] md:p-[6px] text-ink-4 hover:bg-fill hover:text-accent"
+                            className="rounded-full p-[10px] md:p-[7px] text-ink-4 hover:bg-fill hover:text-accent"
                             aria-label="Edit"
                           >
                             <Pencil className="h-[15px] w-[15px]" />
                           </button>
                           <button
                             onClick={() => setConfirmDeleteId(inv.id)}
-                            className="rounded-[6px] p-[10px] md:p-[6px] text-ink-4 hover:bg-fill hover:text-danger"
+                            className="rounded-full p-[10px] md:p-[7px] text-ink-4 hover:bg-fill hover:text-danger"
                             aria-label="Delete"
                           >
                             <Trash2 className="h-[15px] w-[15px]" />

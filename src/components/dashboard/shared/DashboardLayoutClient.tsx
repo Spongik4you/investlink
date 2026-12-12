@@ -84,7 +84,7 @@ export function DashboardLayoutClient<TPageKey extends string>({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const currentPage = getPageFromPathname(pathname);
-  // Pe telefon, meniul complet e un sertar (deschis din „More”); pe ecrane ≥ md e fix.
+  // Pe telefon, meniul complet e un panou de sticlă care urcă de jos (din „More”); pe ecrane ≥ md e fix.
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = () => setMenuOpen(false);
 
@@ -123,7 +123,7 @@ export function DashboardLayoutClient<TPageKey extends string>({
           onClick={closeMenu}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "flex items-center gap-[10px] rounded-[8px] px-[10px] py-[8px] text-[14px] font-medium transition-colors md:py-[7px] md:text-[13.5px]",
+            "flex items-center gap-[12px] rounded-[16px] px-[14px] py-[12px] text-[15px] font-medium transition-colors md:gap-[10px] md:rounded-full md:px-3 md:py-[8px] md:text-[13.5px]",
             isActive ? "bg-accent/10 font-semibold text-accent" : "text-ink-2 hover:bg-ink/5",
           )}
         >
@@ -136,15 +136,15 @@ export function DashboardLayoutClient<TPageKey extends string>({
 
   return (
     <div
-      className="flex h-dvh bg-canvas text-ink [--header-h:56px] md:[--header-h:64px]"
-      style={{ ["--tabbar-h" as string]: hideTabBar ? "0px" : "calc(56px + env(safe-area-inset-bottom))" }}
+      className="app-backdrop flex h-dvh text-ink [--header-h:76px] md:[--header-h:92px]"
+      style={{ ["--tabbar-h" as string]: hideTabBar ? "0px" : "calc(76px + env(safe-area-inset-bottom))" }}
     >
-      {/* Fundalul din spatele sertarului (doar pe telefon). */}
+      {/* Fundalul din spatele panoului „More” (doar pe telefon). */}
       <div
         aria-hidden
         onClick={closeMenu}
         className={cn(
-          "fixed inset-0 z-40 bg-black/30 transition-opacity duration-200 md:hidden",
+          "fixed inset-0 z-40 bg-black/20 transition-opacity duration-200 md:hidden",
           menuOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -152,20 +152,22 @@ export function DashboardLayoutClient<TPageKey extends string>({
       <aside
         id="dashboard-nav"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-dvh w-[272px] max-w-[85vw] shrink-0 flex-col overflow-y-auto bg-surface shadow-float transition-transform duration-200 ease-out",
-          "md:static md:z-auto md:w-[232px] md:translate-x-0 md:border-r md:border-line md:bg-surface/70 md:shadow-none md:backdrop-blur-xl",
-          menuOpen ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-x-2 bottom-[calc(8px+env(safe-area-inset-bottom))] z-50 flex max-h-[86dvh] shrink-0 flex-col transition-[translate,visibility] duration-300 ease-out",
+          "md:visible md:relative md:inset-auto md:z-40 md:my-3 md:ml-3 md:max-h-none md:w-[232px] md:translate-y-0",
+          menuOpen ? "translate-y-0" : "invisible translate-y-[calc(100%+24px)]",
         )}
       >
+        {/* Sticla e un strat separat, ca meniul de cont să-și poată face propriul blur. */}
+        <div aria-hidden className="glass absolute inset-0 -z-10 rounded-[32px] md:rounded-[24px]" />
         {/* Logo -> site public. Sesiunea rămâne; e doar navigare. */}
         <div className="flex items-center px-3 pb-2 pt-4">
           <Link
             href="/"
             onClick={closeMenu}
-            className="group flex flex-1 items-center gap-[10px] rounded-[10px] px-2 py-2 transition hover:bg-ink/5"
+            className="group flex flex-1 items-center gap-[10px] rounded-full px-2 py-2 transition hover:bg-ink/5"
             title="Go to InvestLink home"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-accent shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent bg-linear-to-b from-white/30 to-transparent shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_2px_6px_rgba(10,102,232,0.35)]">
               <TrendingUp className="h-4 w-4 text-white" />
             </div>
             <span className="text-[16px] font-semibold tracking-tight text-ink">InvestLink</span>
@@ -174,49 +176,54 @@ export function DashboardLayoutClient<TPageKey extends string>({
             type="button"
             onClick={closeMenu}
             aria-label="Close menu"
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink-3 hover:bg-fill md:hidden"
+            className="icon-btn h-10 w-10 md:hidden"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <nav aria-label="Main" className="space-y-[2px] px-3 pt-2">
-          {renderItems(mainItems)}
-        </nav>
+        {/* Pe telefon fiecare secțiune e un grup rotunjit, ca în meniurile iOS. */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-3">
+          <nav aria-label="Main" className="rounded-[22px] bg-ink/[0.05] p-1 md:mt-2 md:space-y-[2px] md:bg-transparent md:p-0">
+            {renderItems(mainItems)}
+          </nav>
 
-        <div className="px-5 pb-[6px] pt-6 text-[11px] font-semibold text-ink-4">Account</div>
-        <nav aria-label="Account" className="space-y-[2px] px-3">
-          {renderItems(accountItems)}
-        </nav>
+          <div className="hidden px-3 pb-[6px] pt-6 text-[11px] font-semibold text-ink-3 md:block">Account</div>
+          <nav aria-label="Account" className="mt-3 rounded-[22px] bg-ink/[0.05] p-1 md:mt-0 md:space-y-[2px] md:bg-transparent md:p-0">
+            {renderItems(accountItems)}
+          </nav>
+        </div>
 
-        <div className="mt-auto px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
+        <div className="shrink-0 p-3">
           <AccountMenu fullName={navData.fullName} roleLabel={navData.roleLabel}>
             <Avatar initials={navData.initials} avatarUrl={navData.avatarUrl} />
           </AccountMenu>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-[var(--header-h)] shrink-0 items-center gap-3 border-b border-line/70 bg-canvas/80 px-4 backdrop-blur-xl md:px-8">
+      <div className="relative min-w-0 flex-1">
+        {/* Topbarul plutește peste conținut: paginile se derulează pe sub sticlă. */}
+        <header className="absolute inset-x-3 top-2 z-30 flex h-[56px] items-center gap-3 pl-5 pr-2 md:inset-x-7 md:top-3 md:h-[64px] md:pl-6 md:pr-3">
+          <div aria-hidden className="glass-metal absolute inset-0 -z-10 rounded-full" />
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-[20px] font-bold tracking-tight text-ink md:text-[22px]">
+            <h1 className="truncate text-[19px] font-bold tracking-tight text-ink md:text-[20px]">
               {meta.title}
             </h1>
-            <div className="hidden truncate text-[12.5px] text-ink-3 md:block">{subtitle}</div>
+            <div className="hidden truncate text-[12px] text-ink-3 md:block">{subtitle}</div>
           </div>
           <NotificationBell />
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 pb-[calc(var(--tabbar-h)+16px)] pt-4 md:px-8 md:pb-8 md:pt-6">
+        <main className="h-full scroll-pt-[var(--header-h)] overflow-y-auto [scrollbar-width:thin] px-4 pb-[calc(var(--tabbar-h)+16px)] pt-[var(--header-h)] md:px-7 md:pb-8">
           <div className="mx-auto w-full max-w-[1200px]">{children}</div>
         </main>
       </div>
 
-      {/* Bara de taburi de jos, ca în iOS (doar pe telefon). */}
+      {/* Bara de taburi: capsulă de sticlă plutitoare, ca în iOS (doar pe telefon). */}
       {!hideTabBar && (
         <nav
           aria-label="Tabs"
-          className="fixed inset-x-0 bottom-0 z-30 flex border-t border-line/80 bg-surface/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+          className="glass fixed inset-x-3 bottom-[calc(8px+env(safe-area-inset-bottom))] z-30 flex rounded-full p-1 md:hidden"
         >
           {tabItems.map((item) => {
             const Icon = item.icon;
@@ -227,8 +234,8 @@ export function DashboardLayoutClient<TPageKey extends string>({
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "relative flex h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[10.5px] font-medium",
-                  isActive ? "text-accent" : "text-ink-4",
+                  "relative flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-full text-[10.5px] font-semibold transition-colors",
+                  isActive ? "bg-ink/[0.07] text-accent" : "text-ink-2",
                 )}
               >
                 <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.2 : 1.8} />
@@ -248,8 +255,8 @@ export function DashboardLayoutClient<TPageKey extends string>({
               aria-expanded={menuOpen}
               aria-controls="dashboard-nav"
               className={cn(
-                "flex h-14 flex-1 flex-col items-center justify-center gap-[3px] text-[10.5px] font-medium",
-                moreActive ? "text-accent" : "text-ink-4",
+                "flex h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-[2px] rounded-full text-[10.5px] font-semibold transition-colors",
+                moreActive ? "bg-ink/[0.07] text-accent" : "text-ink-2",
               )}
             >
               <MoreHorizontal className="h-[22px] w-[22px]" strokeWidth={moreActive ? 2.2 : 1.8} />

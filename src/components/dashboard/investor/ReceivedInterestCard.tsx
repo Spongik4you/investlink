@@ -50,7 +50,7 @@ export function ReceivedInterestCard({
   return (
     <div className="rounded-card border border-line bg-surface p-5 shadow-card">
       <div className="mb-3 flex items-start gap-3">
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-[14px] font-bold text-accent">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-[14px] font-bold text-accent">
           {initialsFrom(interest.startup.companyName)}
         </div>
         <div className="min-w-0 flex-1">
@@ -117,7 +117,7 @@ export function ReceivedInterestCard({
           <button
             onClick={() => respond("accept")}
             disabled={submitting !== null}
-            className="flex flex-1 items-center justify-center gap-[6px] rounded-[9px] bg-accent px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-[6px] rounded-full bg-accent px-3 py-2 text-[12.5px] font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
           >
             {submitting === "accept" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -129,7 +129,7 @@ export function ReceivedInterestCard({
           <button
             onClick={() => respond("decline")}
             disabled={submitting !== null}
-            className="flex flex-1 items-center justify-center gap-[6px] rounded-[9px] border border-line-strong px-3 py-2 text-[12.5px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
+            className="flex flex-1 items-center justify-center gap-[6px] rounded-full border border-line-strong px-3 py-2 text-[12.5px] font-semibold text-ink-3 hover:bg-fill disabled:opacity-50"
           >
             {submitting === "decline" ? (
               <Loader2 className="h-4 w-4 animate-spin" />

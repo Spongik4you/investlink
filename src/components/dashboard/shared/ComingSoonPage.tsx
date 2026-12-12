@@ -14,7 +14,7 @@ export function ComingSoonPage({
   description?: string;
 }) {
   return (
-    <div className="flex min-h-[400px] flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-6 py-16 text-center">
+    <div className="flex min-h-[400px] flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-6 py-16 text-center">
       <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft">
         <Construction className="h-6 w-6 text-accent" />
       </div>

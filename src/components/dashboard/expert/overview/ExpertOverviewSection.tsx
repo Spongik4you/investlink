@@ -98,7 +98,7 @@ function EmptyState({
   hint: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 py-8 text-center">
+    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-4 py-8 text-center">
       <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft">
         {icon}
       </div>
@@ -174,7 +174,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                     className="flex items-center gap-3 rounded-[8px] border border-line-soft p-3"
                   >
                     <div
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px] text-[13px] font-bold text-white"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-white"
                       style={{ background: gradientFor(c.id) }}
                     >
                       {initialsFrom(c.startupName)}
@@ -248,7 +248,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
             action={
               <Link
                 href="/dashboard/expert/startups?tab=discover"
-                className="whitespace-nowrap rounded-[9px] border border-line px-[10px] py-[5px] text-[12px] font-semibold text-ink-3 transition hover:bg-fill hover:text-ink"
+                className="whitespace-nowrap rounded-full border border-line px-[10px] py-[5px] text-[12px] font-semibold text-ink-3 transition hover:bg-fill hover:text-ink"
               >
                 Browse
               </Link>
@@ -270,7 +270,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                   >
                     <div className="mb-[6px] flex items-center gap-[9px]">
                       <div
-                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[11px] font-bold text-white"
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
                         style={{ background: gradientFor(s.startupProfileId) }}
                       >
                         {initialsFrom(s.companyName)}
@@ -356,7 +356,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
                 </div>
                 <Link
                   href="/dashboard/expert/settings"
-                  className="inline-flex items-center gap-[6px] rounded-[9px] bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
+                  className="inline-flex items-center gap-[6px] rounded-full bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
                 >
                   <UserCog className="h-[14px] w-[14px]" />
                   Complete profile
@@ -391,7 +391,7 @@ export function ExpertOverviewSection({ data }: { data: ExpertOverviewData }) {
 
             <Link
               href="/dashboard/expert/startups"
-              className="inline-flex items-center gap-1 rounded-[9px] bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
+              className="inline-flex items-center gap-1 rounded-full bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
             >
               Opportunities
               <ArrowRight className="h-[13px] w-[13px]" />

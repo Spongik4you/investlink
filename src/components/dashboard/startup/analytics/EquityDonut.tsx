@@ -48,7 +48,7 @@ export function EquityDonut({
       </div>
 
       {!hasAnyEquityDeclared ? (
-        <div className="flex h-[200px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 text-center text-[12.5px] text-ink-4">
+        <div className="flex h-[200px] items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-4 text-center text-[12.5px] text-ink-4">
           No equity declared yet. Add equity % when recording an investment.
         </div>
       ) : (

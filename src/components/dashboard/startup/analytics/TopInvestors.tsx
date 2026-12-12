@@ -17,7 +17,7 @@ export function TopInvestors({ data }: { data: TopInvestorItem[] }) {
       </div>
 
       {data.length === 0 ? (
-        <div className="flex h-[200px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill text-[12.5px] text-ink-4">
+        <div className="flex h-[200px] items-center justify-center rounded-card border border-dashed border-line-strong bg-fill text-[12.5px] text-ink-4">
           No investments recorded yet.
         </div>
       ) : (

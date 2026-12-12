@@ -70,14 +70,14 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search experts…"
-            className="w-full rounded-[10px] border border-transparent bg-fill py-[7px] pl-9 pr-3 text-[13px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface sm:w-[240px]"
+            className="w-full rounded-full border border-transparent bg-surface/80 shadow-[0_0_0_0.5px_rgb(20_24_34/0.14)] py-[8px] pl-9 pr-3 text-[13px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface sm:w-[240px]"
           />
         </div>
 
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-transparent bg-surface/80 shadow-[0_0_0_0.5px_rgb(20_24_34/0.14)] px-4 py-[8px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Category</option>
           {categories.map((c) => (
@@ -90,7 +90,7 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
         <select
           value={availability}
           onChange={(e) => setAvailability(e.target.value)}
-          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-transparent bg-surface/80 shadow-[0_0_0_0.5px_rgb(20_24_34/0.14)] px-4 py-[8px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Availability</option>
           {availabilities.map((a) => (
@@ -103,7 +103,7 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
         <select
           value={maxRate}
           onChange={(e) => setMaxRate(e.target.value)}
-          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-transparent bg-surface/80 shadow-[0_0_0_0.5px_rgb(20_24_34/0.14)] px-4 py-[8px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           {RATE_OPTIONS.map((r) => (
             <option key={r.value} value={r.value}>
@@ -121,7 +121,7 @@ export function ExpertDirectorySection({ experts, categories }: Props) {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center text-[13px] text-ink-4">
+        <div className="rounded-card border border-dashed border-line-strong bg-fill px-5 py-10 text-center text-[13px] text-ink-4">
           No experts match your filters. Try widening the search.
         </div>
       ) : (

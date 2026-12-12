@@ -109,7 +109,7 @@ function Attachments({ items, mine, pending }: { items: ChatAttachmentDto[]; min
           className="flex w-[240px] max-w-full items-center gap-3 rounded-card border border-line bg-surface px-3 py-2 text-left transition hover:border-accent-line hover:bg-accent-soft"
           title={`Download ${a.name}`}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px] bg-accent-soft text-accent">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
             <FileText className="h-[18px] w-[18px]" />
           </span>
           <span className="min-w-0 flex-1">
@@ -252,7 +252,7 @@ export function MessageList({
                       <button
                         onClick={editing.save}
                         disabled={editing.busy || (!editing.draft.trim() && m.attachments.length === 0)}
-                        className="flex items-center gap-1 rounded-[6px] bg-accent px-3 py-[6px] font-semibold text-white disabled:opacity-50 md:px-2 md:py-[3px]"
+                        className="flex items-center gap-1 rounded-full bg-accent px-3 py-[6px] font-semibold text-white disabled:opacity-50 md:px-2 md:py-[3px]"
                       >
                         {editing.busy && <Loader2 className="h-3 w-3 animate-spin" />}
                         Save
@@ -287,7 +287,7 @@ export function MessageList({
                         {hasText && (
                           <button
                             onClick={() => editing.start(m)}
-                            className="rounded-[6px] p-[5px] text-ink-4 hover:bg-fill hover:text-accent [@media(hover:none)]:p-2"
+                            className="rounded-full p-[6px] text-ink-4 hover:bg-fill hover:text-accent [@media(hover:none)]:p-2"
                             title="Edit (within 15 minutes)"
                             aria-label="Edit message"
                           >
@@ -296,7 +296,7 @@ export function MessageList({
                         )}
                         <button
                           onClick={() => onDelete(m.id)}
-                          className="rounded-[6px] p-[5px] text-ink-4 hover:bg-danger-soft hover:text-danger [@media(hover:none)]:p-2"
+                          className="rounded-full p-[6px] text-ink-4 hover:bg-danger-soft hover:text-danger [@media(hover:none)]:p-2"
                           title="Delete (within 15 minutes)"
                           aria-label="Delete message"
                         >

@@ -110,10 +110,10 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-[8px] border border-line bg-fill transition hover:bg-fill"
+        className="icon-btn relative h-10 w-10"
         aria-label="Notifications"
       >
-        <Bell className="h-4 w-4 text-ink-2" />
+        <Bell className="h-[18px] w-[18px]" />
         {/* Badge DOAR dacă există necitite — fără punct decorativ permanent. */}
         {unread > 0 && (
           <span className="absolute -right-[3px] -top-[3px] flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-white bg-accent px-[3px] text-[10px] font-bold leading-none text-white">
@@ -123,8 +123,8 @@ export function NotificationBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[44px] z-50 w-[min(340px,calc(100vw-24px))] overflow-hidden rounded-card border border-line bg-surface shadow-xl">
-          <div className="flex items-center justify-between border-b border-line-soft px-4 py-[10px]">
+        <div className="glass absolute right-0 top-[56px] z-50 w-[min(340px,calc(100vw-40px))] overflow-hidden rounded-[26px]">
+          <div className="flex items-center justify-between border-b border-ink/[0.07] px-4 py-[10px]">
             <div className="text-[13px] font-bold text-ink">
               Notifications
             </div>
@@ -153,8 +153,8 @@ export function NotificationBell() {
                 <button
                   key={n.id}
                   onClick={() => openNotification(n)}
-                  className={`flex w-full gap-[10px] border-b border-line-soft px-4 py-3 text-left transition last:border-0 hover:bg-fill ${
-                    n.readAt ? "" : "bg-accent-soft"
+                  className={`flex w-full gap-[10px] border-b border-ink/[0.07] px-4 py-3 text-left transition last:border-0 hover:bg-ink/5 ${
+                    n.readAt ? "" : "bg-accent/[0.08]"
                   }`}
                 >
                   <span
@@ -183,7 +183,7 @@ export function NotificationBell() {
           <Link
             href={`/dashboard/${role}/notifications`}
             onClick={() => setOpen(false)}
-            className="block border-t border-line-soft px-4 py-[10px] text-center text-[12px] font-semibold text-accent hover:bg-fill"
+            className="block border-t border-ink/[0.07] px-4 py-[10px] text-center text-[12px] font-semibold text-accent hover:bg-ink/5"
           >
             See all notifications
           </Link>

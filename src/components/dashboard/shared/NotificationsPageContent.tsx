@@ -100,7 +100,7 @@ export function NotificationsPageContent() {
         {unread > 0 && (
           <button
             onClick={markAllRead}
-            className="flex items-center gap-[6px] rounded-[9px] border border-line-strong px-3 py-[7px] text-[12.5px] font-semibold text-ink-3 hover:bg-fill"
+            className="flex items-center gap-[6px] rounded-full border border-line-strong px-3 py-[7px] text-[12.5px] font-semibold text-ink-3 hover:bg-fill"
           >
             <Check className="h-[14px] w-[14px]" />
             Mark all read
@@ -109,7 +109,7 @@ export function NotificationsPageContent() {
       </div>
 
       {items.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-12 text-center">
+        <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-5 py-12 text-center">
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
             <BellOff className="h-5 w-5 text-accent" />
           </div>

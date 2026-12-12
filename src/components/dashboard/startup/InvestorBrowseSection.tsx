@@ -55,14 +55,14 @@ export function InvestorBrowseSection({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search investors…"
-            className="w-full rounded-[10px] border border-transparent bg-fill py-[7px] pl-9 pr-3 text-[13px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface sm:w-[240px]"
+            className="w-full rounded-full border border-transparent bg-surface/80 shadow-[0_0_0_0.5px_rgb(20_24_34/0.14)] py-[8px] pl-9 pr-3 text-[13px] outline-none transition placeholder:text-ink-4 focus:border-accent/40 focus:bg-surface sm:w-[240px]"
           />
         </div>
 
         <select
           value={type}
           onChange={(e) => setType(e.target.value)}
-          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-transparent bg-surface/80 shadow-[0_0_0_0.5px_rgb(20_24_34/0.14)] px-4 py-[8px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Investor type</option>
           {investorTypes.map((t) => (
@@ -75,7 +75,7 @@ export function InvestorBrowseSection({
         <select
           value={sector}
           onChange={(e) => setSector(e.target.value)}
-          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-[10px] border border-transparent bg-fill px-3 py-[7px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
+          className="min-w-0 flex-1 basis-[calc(50%-4px)] rounded-full border border-transparent bg-surface/80 shadow-[0_0_0_0.5px_rgb(20_24_34/0.14)] px-4 py-[8px] text-[13px] text-ink-2 outline-none focus:border-accent/40 focus:bg-surface sm:flex-none sm:basis-auto"
         >
           <option value="">Sector</option>
           {sectors.map((s) => (
@@ -94,7 +94,7 @@ export function InvestorBrowseSection({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center text-[13px] text-ink-4">
+        <div className="rounded-card border border-dashed border-line-strong bg-fill px-5 py-10 text-center text-[13px] text-ink-4">
           No investors match your filters.
         </div>
       ) : (

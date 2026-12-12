@@ -45,7 +45,7 @@ export function LayoutToggle({
       aria-pressed={value === v}
       title={label}
       className={cn(
-        "flex h-8 w-9 items-center justify-center rounded-[6px] transition",
+        "flex h-9 w-9 items-center justify-center rounded-full transition md:h-8 md:w-8",
         value === v ? "bg-surface text-accent shadow-sm" : "text-ink-4 hover:text-ink-2",
       )}
     >
@@ -54,7 +54,7 @@ export function LayoutToggle({
   );
 
   return (
-    <div className="flex shrink-0 gap-[2px] rounded-[8px] bg-fill p-[3px]">
+    <div className="flex shrink-0 gap-[2px] rounded-full bg-ink/[0.07] p-[3px]">
       {btn("grid", "Grid view", LayoutGrid)}
       {btn("list", "List view", List)}
     </div>

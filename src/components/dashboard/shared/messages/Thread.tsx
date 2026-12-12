@@ -224,7 +224,7 @@ export function Thread({
 
       {/* Antet */}
       <div className="relative flex items-center gap-2 border-b border-line-soft px-3 py-2 md:gap-3 md:px-4 md:py-[10px]">
-        <button onClick={onBack} className="-ml-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] text-ink-3 hover:bg-fill hover:text-ink md:hidden" aria-label="Back">
+        <button onClick={onBack} className="icon-btn h-10 w-10 md:hidden" aria-label="Back">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <Avatar text={header.members.find((m) => !m.me)?.initials ?? "?"} channel={!isDirect} size={34} />
@@ -251,7 +251,7 @@ export function Thread({
         {!isDirect && (
           <button
             onClick={() => setShowMembers((s) => !s)}
-            className="flex items-center gap-[6px] rounded-[9px] border border-line px-[10px] py-[6px] text-[12px] font-semibold text-ink-2 hover:bg-fill"
+            className="flex items-center gap-[6px] icon-btn h-9 px-3 text-[12px] font-semibold"
           >
             <Users className="h-[14px] w-[14px]" />
             {header.members.length}
@@ -259,7 +259,7 @@ export function Thread({
         )}
 
         {showMembers && (
-          <div className="absolute right-3 top-[52px] z-20 w-[min(280px,calc(100%-24px))] overflow-hidden rounded-card border border-line bg-surface shadow-xl">
+          <div className="absolute right-3 top-[52px] z-20 w-[min(280px,calc(100%-24px))] glass overflow-hidden rounded-[24px]">
             <div className="border-b border-line-soft px-4 py-[10px] text-[12.5px] font-bold text-ink">Members</div>
             <div className="max-h-[320px] overflow-y-auto py-1">
               {header.members.map((m) => (
@@ -274,7 +274,7 @@ export function Thread({
                   {m.canDirect && (
                     <button
                       onClick={() => openDirect(m.id)}
-                      className="rounded-[6px] p-[6px] text-ink-3 hover:bg-accent-soft hover:text-accent"
+                      className="rounded-full p-[6px] text-ink-3 hover:bg-accent-soft hover:text-accent"
                       title={`Message ${m.name}`}
                     >
                       <MessageSquare className="h-4 w-4" />

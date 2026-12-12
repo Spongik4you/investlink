@@ -5,6 +5,48 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-12 · UI etapa 3: sticlă (Liquid Glass), topbar metalic, butoane rotunde
+
+**Scop:** aspect ca în iOS 26/27: blur, sticlă, puțin metalic, butoane mici rotunde. Făcut și verificat pe startup (laptop și telefon).
+
+**De știut:** topbarul, meniul, bara de jos și ferestrele sunt componente comune, deci expertul și investitorul au primit deja același aspect. O versiune separată doar pentru startup ar fi însemnat cod dublat.
+
+**Ce s-a făcut:**
+- **Materiale noi** în `globals.css`:
+  - `glass`: panouri de sticlă (blur 24px, saturație, margine luminoasă);
+  - `glass-metal`: sticlă cu reflexe argintii, pentru topbar;
+  - `icon-btn`: buton rotund mic, cu luciu metalic;
+  - `app-backdrop`: fundal foarte discret colorat, ca sticla să aibă ce reflecta;
+  - cu „Reduce transparency” activ în sistem, sticla devine suprafață plină.
+- **Topbar (toate paginile):** capsulă plutitoare metalică. Paginile se derulează pe sub ea; înainte nu trecea nimic pe dedesubt și blurul nu se vedea.
+- **Laptop:** meniul lateral e un panou de sticlă plutitor, cu colțuri de 24px.
+- **Telefon:**
+  - bara de jos e o capsulă de sticlă plutitoare;
+  - „More” deschide un panou de sticlă care urcă de jos, cu paginile în grupuri rotunjite (înainte era un sertar din stânga);
+  - lista de conversații se derulează pe sub bara de jos.
+- **Butoane:** clopoțel, închidere, înapoi, atașare, trimitere, editare și ștergere sunt rotunde. Butoanele cu text (Invite, Save, Accept…), taburile, căutarea și filtrele sunt capsule. Avatarele cu inițiale sunt rotunde.
+- **Panouri de sticlă:** notificări, meniul de cont, membrii conversației, mențiuni, bara de salvare și cele 6 ferestre (pe telefon plutesc, cu toate colțurile rotunjite).
+
+**Fișiere:**
+- `src/app/globals.css`
+- `shared/`: `DashboardLayoutClient`, `NotificationBell`, `AccountMenu`, `PageTabs`, `directory`, `settings/ui`, `messages/*`
+- cardurile, secțiunile și ferestrele din dashboard (doar clase de stil)
+
+**Testat:**
+- `tsc` și eslint pe dashboard: fără erori.
+- Browser, ca Plativo, pe laptop: Dashboard (derulare, notificări, meniul de cont), Messages, Investors → Discover, Analytics.
+- Browser, ca Plativo, la 375px: Dashboard, panoul „More”, Experts → Discover cu fereastra „Invite”, Messages și o conversație, Settings cu bara de salvare. Nu s-a trimis și nu s-a salvat nimic.
+- Curl: dashboard, Startups și Settings pentru expert și investitor răspund cu 200 și au topbarul nou.
+
+**Neverificat / de știut:**
+- Nu a fost testat pe un iPhone real sau în Safari, doar în Chromium la 375px.
+- Expertul și investitorul nu au fost văzuți vizual.
+- Refracția adevărată din Liquid Glass (îndoirea imaginii la margini) nu e posibilă în Safari din CSS; efectul e făcut din blur, saturație și reflexe.
+- Ferestrele tot nu se închid cu Escape sau cu apăsare pe fundal. Urmează în etapa de animații.
+- Problema cu timpul real din mesagerie, găsită aici, e rezolvată în intrarea de mai sus.
+
+---
+
 ## 2026-12-10 · UI etapa 2: setări grupate (iOS), foi modale, titluri curățate
 
 **Ce s-a făcut:**

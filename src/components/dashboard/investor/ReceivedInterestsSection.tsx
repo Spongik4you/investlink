@@ -22,7 +22,7 @@ export function ReceivedInterestsSection({
       </div>
 
       {data.pending.length === 0 ? (
-        <div className="mb-8 flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
+        <div className="mb-8 flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
           <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
             <Inbox className="h-5 w-5 text-accent" />
           </div>

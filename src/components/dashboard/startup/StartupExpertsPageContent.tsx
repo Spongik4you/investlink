@@ -41,7 +41,7 @@ export function StartupExpertsPageContent({
         </div>
 
         {collaborations.active.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
+          <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-5 py-10 text-center">
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft">
               <Users className="h-5 w-5 text-accent" />
             </div>

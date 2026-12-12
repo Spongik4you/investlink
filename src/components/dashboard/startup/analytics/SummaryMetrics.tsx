@@ -18,7 +18,7 @@ function Card({
 }) {
   return (
     <div className="rounded-card border border-line bg-surface p-5">
-      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-[8px] bg-accent-soft">
+      <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft">
         {icon}
       </div>
       <div className="text-[24px] font-bold leading-tight text-ink">

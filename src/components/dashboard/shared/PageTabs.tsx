@@ -27,7 +27,7 @@ export function PageTabs<K extends string>({
   return (
     // Control segmentat, ca în iOS: pe telefon ocupă toată lățimea, pe desktop doar cât îi trebuie.
     <nav aria-label="Sections" className="mb-6">
-      <div className="flex w-full gap-[2px] rounded-[10px] bg-ink/[0.06] p-[3px] sm:inline-flex sm:w-auto">
+      <div className="flex w-full gap-[2px] rounded-full bg-ink/[0.07] p-[3px] sm:inline-flex sm:w-auto">
         {tabs.map((t, i) => {
           const isActive = t.key === active;
           // Primul tab e implicit: URL curat, fără ?tab=.
@@ -39,7 +39,7 @@ export function PageTabs<K extends string>({
               scroll={false}
               aria-current={isActive ? "page" : undefined}
               className={cn(
-                "flex min-w-0 flex-1 items-center justify-center gap-[6px] whitespace-nowrap rounded-[8px] px-4 py-[7px] text-[13px] font-semibold transition sm:flex-none",
+                "flex min-w-0 flex-1 items-center justify-center gap-[6px] whitespace-nowrap rounded-full px-4 py-[8px] text-[13px] font-semibold transition sm:flex-none",
                 isActive ? "bg-surface text-ink shadow-[0_1px_3px_rgba(0,0,0,0.12)]" : "text-ink-3 hover:text-ink",
               )}
             >

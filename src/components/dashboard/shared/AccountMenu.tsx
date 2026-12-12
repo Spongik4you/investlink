@@ -54,8 +54,8 @@ export function AccountMenu({
   return (
     <div className="relative" ref={ref}>
       {open && (
-        <div className="absolute bottom-[calc(100%+8px)] left-0 z-50 w-[196px] overflow-hidden rounded-card border border-line bg-surface shadow-xl">
-          <div className="border-b border-line-soft px-3 py-[10px]">
+        <div className="glass absolute bottom-[calc(100%+8px)] left-0 z-50 w-full overflow-hidden rounded-[22px]">
+          <div className="border-b border-ink/[0.07] px-3 py-[10px]">
             <div className="truncate text-[12.5px] font-semibold text-ink">
               {fullName}
             </div>
@@ -67,7 +67,7 @@ export function AccountMenu({
           <Link
             href={settingsHref}
             onClick={() => setOpen(false)}
-            className="flex w-full items-center gap-[9px] px-3 py-[9px] text-[12.5px] font-medium text-ink-2 transition hover:bg-fill"
+            className="flex w-full items-center gap-[9px] px-3 py-[9px] text-[12.5px] font-medium text-ink-2 transition hover:bg-ink/5"
           >
             <UserCog className="h-[15px] w-[15px] text-ink-4" />
             Profile settings
@@ -81,7 +81,7 @@ export function AccountMenu({
               signOut({ callbackUrl: "/" });
             }}
             disabled={signingOut}
-            className="flex w-full items-center gap-[9px] border-t border-line-soft px-3 py-[9px] text-[12.5px] font-medium text-danger transition hover:bg-danger-soft disabled:opacity-60"
+            className="flex w-full items-center gap-[9px] border-t border-ink/[0.07] px-3 py-[9px] text-[12.5px] font-medium text-danger transition hover:bg-danger-soft disabled:opacity-60"
           >
             {signingOut ? (
               <Loader2 className="h-[15px] w-[15px] animate-spin" />
@@ -98,8 +98,8 @@ export function AccountMenu({
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`flex w-full items-center gap-[10px] rounded-[8px] px-2 py-[6px] text-left transition ${
-          open ? "bg-fill" : "hover:bg-fill"
+        className={`flex w-full items-center gap-[10px] rounded-full px-2 py-[6px] text-left transition ${
+          open ? "bg-ink/5" : "hover:bg-ink/5"
         }`}
       >
         {children}

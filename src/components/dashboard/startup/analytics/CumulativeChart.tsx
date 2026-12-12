@@ -80,7 +80,7 @@ export function CumulativeChart({ data }: { data: CumulativePoint[] }) {
 
   if (data.length === 0) {
     return (
-      <div className="flex h-[260px] items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill text-[13px] text-ink-4">
+      <div className="flex h-[260px] items-center justify-center rounded-card border border-dashed border-line-strong bg-fill text-[13px] text-ink-4">
         No investment data yet.
       </div>
     );
@@ -97,12 +97,12 @@ export function CumulativeChart({ data }: { data: CumulativePoint[] }) {
             Cumulative capital raised.
           </div>
         </div>
-        <div className="flex gap-1 rounded-[8px] bg-fill p-[3px]">
+        <div className="flex gap-1 rounded-full bg-fill p-[3px]">
           {RANGES.map((r) => (
             <button
               key={r.key}
               onClick={() => setRange(r.key)}
-              className={`rounded-[6px] px-3 py-2 text-[12px] md:px-[10px] md:py-[4px] font-semibold transition ${
+              className={`rounded-full px-3 py-2 text-[12px] md:px-[10px] md:py-[4px] font-semibold transition ${
                 range === r.key
                   ? "bg-surface text-accent shadow-sm"
                   : "text-ink-4 hover:text-ink-2"

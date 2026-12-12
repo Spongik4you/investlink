@@ -110,7 +110,7 @@ function EmptyState({
   hint: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-line-strong bg-fill px-4 py-8 text-center">
+    <div className="flex flex-col items-center justify-center rounded-card border border-dashed border-line-strong bg-fill px-4 py-8 text-center">
       <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-full bg-accent-soft">
         {icon}
       </div>
@@ -219,7 +219,7 @@ export function InvestorOverviewSection({
                         <td className="py-[11px]">
                           <div className="flex items-center gap-[9px]">
                             <div
-                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] text-[10.5px] font-bold text-white"
+                              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10.5px] font-bold text-white"
                               style={{ background: gradientFor(row.startupProfileId) }}
                             >
                               {initialsFrom(row.companyName)}
@@ -261,7 +261,7 @@ export function InvestorOverviewSection({
           action={
             <Link
               href="/dashboard/investor/startups?tab=discover"
-              className="whitespace-nowrap rounded-[9px] border border-line px-[10px] py-[5px] text-[12px] font-semibold text-ink-3 transition hover:bg-fill hover:text-ink"
+              className="whitespace-nowrap rounded-full border border-line px-[10px] py-[5px] text-[12px] font-semibold text-ink-3 transition hover:bg-fill hover:text-ink"
             >
               Browse all
             </Link>
@@ -283,7 +283,7 @@ export function InvestorOverviewSection({
                 >
                   <div className="mb-[6px] flex items-center gap-[9px]">
                     <div
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[11px] font-bold text-white"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
                       style={{ background: gradientFor(s.startupProfileId) }}
                     >
                       {initialsFrom(s.companyName)}
@@ -344,7 +344,7 @@ export function InvestorOverviewSection({
 
             <Link
               href="/dashboard/investor/startups"
-              className="inline-flex items-center gap-1 rounded-[9px] bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
+              className="inline-flex items-center gap-1 rounded-full bg-accent px-[13px] py-[7px] text-[12.5px] font-semibold text-white transition hover:bg-accent-hover"
             >
               Startup interest
               <ArrowRight className="h-[13px] w-[13px]" />
