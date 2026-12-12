@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { InboundMessage } from "ably";
+import type { InboundMessage } from "@ably/pubsub-device";
 
 import type { ChatAttachmentDto, ChatMessageDto, ConversationHeader } from "@/lib/messaging/types";
 import { convChannel } from "@/lib/realtime/channels";

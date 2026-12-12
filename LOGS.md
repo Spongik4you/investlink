@@ -5,6 +5,27 @@ Format: data · ce s-a schimbat · fișiere atinse · observații.
 
 ---
 
+## 2026-12-12 · Mesagerie: timpul real repornit (pachetele noi Ably)
+
+**Defect:** Ably refuza des pachetul `ably` 2.30 (eroarea 40168, cont cu tarifare MAU). Conexiunea cădea, iar mesageria trecea pe verificare periodică, deci mesajele apăreau cu întârziere.
+
+**Ce s-a făcut:**
+- `ably` a fost înlocuit cu `@ably/pubsub-device` (browser) și `@ably/pubsub-server` (server), versiunea 3.4.
+- `new Ably.Realtime` → `createClient`; `new Ably.Rest` → `createHttpClient`. Logica de token, canale și reconectare e neschimbată.
+
+**Fișiere:** `package.json`, `package-lock.json`, `src/lib/realtime/server.ts`, `shared/messages/realtime-client.ts`, `shared/messages/use-thread.ts`
+
+**Testat:**
+- `tsc`, eslint pe fișierele de mesagerie și `npm run build`: fără erori.
+- Browser, ca Plativo: token acceptat din prima (201), fără erori 400 în 20 de secunde, fără iconița „offline”.
+- Server → browser: un eveniment publicat de server a ajuns în browser la ~0,25 s după răspuns.
+
+**Neverificat / de știut:**
+- Pachetele noi cer oficial Node ≥ 22, iar local rulăm Node 20.20. Merge (token și publicare testate), dar `npm install` afișează avertismente `EBADENGINE`. Recomandat: trecerea la Node 22, local și pe server.
+- Nu s-a trimis un mesaj nou între două conturi și nu s-a testat reînnoirea token-ului după 10 minute.
+
+---
+
 ## 2026-12-12 · UI etapa 3: sticlă (Liquid Glass), topbar metalic, butoane rotunde
 
 **Scop:** aspect ca în iOS 26/27: blur, sticlă, puțin metalic, butoane mici rotunde. Făcut și verificat pe startup (laptop și telefon).

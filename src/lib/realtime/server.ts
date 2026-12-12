@@ -1,4 +1,4 @@
-import Ably from "ably";
+import { createHttpClient, type PubSubHttpClient } from "@ably/pubsub-server";
 
 import { convChannel, type ConvEvents, typingChannel, userChannel, type UserEvents } from "./channels";
 
@@ -7,13 +7,13 @@ import { convChannel, type ConvEvents, typingChannel, userChannel, type UserEven
  * Fără ABLY_API_KEY (local) totul e no-op, iar clienții rămân pe polling.
  */
 
-const globalForAbly = globalThis as unknown as { ablyRest?: Ably.Rest };
+const globalForAbly = globalThis as unknown as { ablyHttp?: PubSubHttpClient };
 
-function rest(): Ably.Rest | null {
+function rest(): PubSubHttpClient | null {
   const key = process.env.ABLY_API_KEY;
   if (!key) return null;
-  globalForAbly.ablyRest ??= new Ably.Rest({ key });
-  return globalForAbly.ablyRest;
+  globalForAbly.ablyHttp ??= createHttpClient({ key });
+  return globalForAbly.ablyHttp;
 }
 
 export function realtimeEnabled() {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import type { InboundMessage, Realtime, TokenRequest } from "ably";
+import type { InboundMessage, PubSubClient, TokenRequest } from "@ably/pubsub-device";
 
 import { typingChannel, TYPING_EVENT, userChannel } from "@/lib/realtime/channels";
 
@@ -16,8 +16,8 @@ import { typingChannel, TYPING_EVENT, userChannel } from "@/lib/realtime/channel
  */
 export type RealtimeStatus = "connecting" | "live" | "offline" | "disabled";
 
-let client: Realtime | null = null;
-let initPromise: Promise<Realtime | null> | null = null;
+let client: PubSubClient | null = null;
+let initPromise: Promise<PubSubClient | null> | null = null;
 let status: RealtimeStatus = "connecting";
 const statusListeners = new Set<() => void>();
 const reconnectListeners = new Set<() => void>();
@@ -34,7 +34,7 @@ async function fetchToken(): Promise<TokenRequest> {
   return res.json();
 }
 
-export function initRealtime(): Promise<Realtime | null> {
+export function initRealtime(): Promise<PubSubClient | null> {
   if (initPromise) return initPromise;
   initPromise = (async () => {
     try {
@@ -45,9 +45,9 @@ export function initRealtime(): Promise<Realtime | null> {
         return null;
       }
       let firstToken: TokenRequest | null = await res.json();
-      const Ably = await import("ably");
+      const { createClient } = await import("@ably/pubsub-device");
 
-      const c = new Ably.Realtime({
+      const c = createClient({
         authCallback: (_params, callback) => {
           if (firstToken) {
             const t = firstToken;
